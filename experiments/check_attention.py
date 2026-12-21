@@ -62,17 +62,23 @@ def metrics(x, times=TIMES):
                 pair_rate=rate(base), radius_rate=rate(radius),
                 drift=np.max(np.abs(norm(x, axis=2)-1.)))
 
+def initial_data(triangle):
+    """Use exactly the same score matrix and starting points for each block."""
+    x0, a = generate(SEED, N, 6)
+    if triangle:
+        # Three projected directions spaced by 120 degrees rule out
+        # every common open half-space in the leading plane.
+        angle = 2*np.pi*np.arange(3)/3
+        length = norm(x0[:3, :2], axis=1, keepdims=True)
+        x0[:3, :2] = length*np.column_stack([np.cos(angle), np.sin(angle)])
+        assert norm((x0[:3, :2]/length).sum(axis=0)) < 1.e-14
+    return x0, a
+
+
 def run_cases(triangle):
     for name, b in MATRICES.items():
         v = block_diag(LAMBDA*np.eye(M), b)
-        x0, a = generate(SEED, N, len(v))
-        if triangle:
-            # Three projected directions spaced by 120 degrees rule out
-            # every common open half-space in the leading plane.
-            angle = 2*np.pi*np.arange(3)/3
-            length = norm(x0[:3, :2], axis=1, keepdims=True)
-            x0[:3, :2] = length*np.column_stack([np.cos(angle), np.sin(angle)])
-            assert norm((x0[:3, :2]/length).sum(axis=0)) < 1.e-14
+        x0, a = initial_data(triangle)
         history = solve(x0, a, v)
         values = metrics(history)
         print(name)
@@ -93,7 +99,7 @@ def run_cases(triangle):
 
 
 def controls():
-    """Check the exceptional orbit on page 5 and a simple-top counterexample."""
+    """Check the exceptional orbit with incommensurate rotations and a simple-top counterexample."""
     j = np.array([[0., -1.], [1., 0.]])
     v = block_diag(np.eye(2), -np.eye(2)+j, -np.eye(2)+np.sqrt(2.)*j)
     x0 = np.zeros((2, 6))

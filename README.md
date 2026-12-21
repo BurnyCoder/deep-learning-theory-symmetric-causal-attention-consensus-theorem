@@ -1,14 +1,31 @@
-# Symmetric Causal Attention Consensus Theorem
+# Almost-sure consensus in causal self-attention with symmetric value matrices
 
-A Lean 4 proof of the symmetric case of Conjecture 2 in [Clustering in Causal Attention Masking](https://arxiv.org/abs/2411.04990) by Karagodin, Polyanskiy and Rigollet. For the continuous causal attention equation, the first token determines the common limit of all tokens for almost every initialization under the spectral assumptions below.
+[Read the paper](paper/causal-attention.pdf) · [LaTeX source](paper/causal-attention.tex) · [Source bundle](archive/causal-attention-source.tar.gz) · [Lean theorem](SymmetricConjecture2.lean#L3133) · [Verification log](verification.txt) · [Numerical examples](experiments/check_attention.py)
 
-The main theorem is `CSA.symmetric_conjecture_two` in [SymmetricConjecture2.lean](SymmetricConjecture2.lean#L3133). The file contains all local definitions and proofs in dependency order. Its imports are all from Mathlib.
+**Preprint, 21 December 2026.** For a continuous causal attention head with a symmetric value matrix, a positive largest eigenvalue of multiplicity at least two forces almost every initial sequence to converge to the normalized leading projection of its first token. The result holds for every finite length and each fixed score matrix.
 
-[Lean theorem](SymmetricConjecture2.lean#L3133) · [Verification log](verification.txt) · [Manuscript](paper/causal-attention.pdf) · [LaTeX source](paper/causal-attention.tex) · [Numerical checks](experiments/check_attention.py) · [Original Lean archive](archive/SymmetricConjecture2-Lean4.zip)
+## What is proved and what is verified
 
-**Scope of verification.** The manuscript predates the formalization. Its first page describes the verification status at that time. The Lean proof establishes the sufficient conditions for symmetric consensus in Theorem 1, including the precise limit. The converse, nonsymmetric extensions, exceptional-set dimension and token spacing are separate claims in the manuscript.
+| Result in the paper | Scope | Verification |
+| --- | --- | --- |
+| Theorem 1 | Global existence and uniqueness for every initial configuration, and the almost-everywhere limit for symmetric values | [Lean 4 source](SymmetricConjecture2.lean) and [kernel replay](ReplayProof.lean) |
+| Theorem 2 | Sharp exceptional-set dimension bound and converse when consensus is required for every score matrix | Mathematical proof in Sections 2–4 |
+| Theorem 3 | Vector spacing asymptotic and generic logarithmic decay exponent | Mathematical proof in Section 5 |
+| Theorem 8 | Extension to a semisimple real leading eigenvalue with a strict real-part gap and a common period within each lower spectral group | Mathematical proof in Appendix A |
 
-## What the theorem says
+The full nonsymmetric Conjecture 2 is outside these results. The formal theorem is `CSA.symmetric_conjecture_two`. Section 6 explains how the definitions match the paper and where the two proofs use different arguments. The preprint has not undergone peer review. OpenAI ChatGPT and Codex were used to develop the arguments, write the formalization and numerical code, research prior work, and prepare the manuscript.
+
+## Relation to prior work
+
+- [Karagodin, Polyanskiy and Rigollet, NeurIPS 2024](https://proceedings.neurips.cc/paper_files/paper/2024/file/d18d208fa9c333483e5724ade7beff0f-Paper-Conference.pdf) prove the identity-value case in Theorem 4.1 and propose the more general Conjecture 2 in Section 4.
+- [Yi, Section 6 and Appendix B](https://arxiv.org/abs/2611.39030) gives the common-half-space result, almost-sure consensus for $n\le m$ or $d-m=1$, the instability of nonconsensus equilibria, and decay bounds. Here $m$ is the dimension of the leading eigenspace. Theorem 1 covers symmetric values also when $n>m$, $d-m\ge 2$, and the projected tokens have no common open half-space.
+- [Nguyen et al.](https://arxiv.org/abs/2611.18088) study spectral reduction in the distinct-eigenvalue setting. [Rodríguez Abella, Silvestre and Tabuada](https://arxiv.org/abs/2412.02682v2) treat causal consensus under other hypotheses. [Chen et al.](https://arxiv.org/abs/2504.14697v3) study a related noncausal mean-field question.
+- [Google DeepMind's formalization of the 2024 paper](https://github.com/google-deepmind/formal-papers-2024/blob/386f845dce130a8604f86e8df99303918c544a9f/arxiv/2411.04990/README.md) includes an identity-value proof and a proposition defining Conjecture 2. This repository imports Mathlib directly and proves a symmetric specialization. We make no claim to the first encoding of the conjecture.
+- The two decay scales already appear in [Yi, Proposition 6.6](https://arxiv.org/abs/2611.39030). The refinement in Theorem 3 is a simultaneous vector limit $e^{\lambda t/2}(x_i-x_j)\to(i-j)b$ with one nonzero vector $b$ almost surely. Its proof uses the classical [Cesàro matrix diagonalization, Eq. (3.6)](https://arxiv.org/abs/2210.08091).
+
+See the [paper](paper/causal-attention.pdf) for the full comparison and bibliography. Priority and interpretation of the model require independent review.
+
+## The formal statement
 
 Let $E$ be a finite-dimensional real inner product space. Fix any two linear operators $Q,K$ on $E$, any real $\beta$, and a symmetric linear operator $V$. Suppose $\lambda>0$ bounds all eigenvalues of $V$ from above and $L=\ker(V-\lambda I)$ has dimension at least two. The dimension condition implies that $\lambda$ is itself an eigenvalue.
 
@@ -36,7 +53,7 @@ $$
 
 Here $P_L$ is orthogonal projection onto $L$. The paper calls this the normalized $L$-component. Lean uses zero-based indexing, so $u_0$ is the paper's first token. The exceptional set can depend on the fixed operators and $\beta$.
 
-## Reproduce the checks
+## Reproduce the Lean checks
 
 Use Lean and Lake through [elan](https://github.com/leanprover/elan). The project pins Lean 4.24.0 and Mathlib v4.24.0. Run the following from the repository root.
 
@@ -51,17 +68,32 @@ The script computes source hashes, compiles the entire proof with warnings treat
 
 [verification.txt](verification.txt) records the run. The build used the pinned dependency sources and Mathlib cache already on disk via Lake's local package overrides. The archive contains no compiled proof objects. The checked source is identified by its SHA-256 digest in the log.
 
-## Numerical experiments
+The [original Lean archive](archive/SymmetricConjecture2-Lean4.zip) preserves the initial stand-alone proof package. The current manuscript and replication instructions are in this repository.
 
-Run the six numerical examples and two controls from the repository root with Python 3, NumPy and SciPy.
+## Build the paper
+
+The [submission source bundle](archive/causal-attention-source.tar.gz) contains only `causal-attention.tex` and the vector figure `spacing.pdf`. Extract the two files into one directory and run `pdflatex causal-attention.tex` three times. References are embedded in the TeX file. A full TeX Live installation includes the required packages. No Lean installation, Python environment, or network access is needed for this step.
+
+With GNU Make from the repository root, use the commands below. The second command recreates the source bundle with GNU tar and gzip.
 
 ```bash
-python3 experiments/check_attention.py
+make -C paper paper
+make -C paper source
 ```
 
-[Recorded output](experiments/results.txt) was generated with NumPy 2.3.5 and SciPy 1.17.0. The examples include symmetric, Jordan and rotating lower blocks. The script checks numerical accuracy and explores the draft's spacing prediction. The Lean proof is independent of these simulations.
+The preprint uses an anonymous byline and links to this public repository. Those links identify the project. This version is not blinded for double-anonymous review.
 
-To rebuild the manuscript, run `pdflatex causal-attention.tex` twice in the `paper` directory.
+## Reproduce the figure and numerical table
+
+Run the following from the repository root in a Python environment. The recorded run used Python 3.12.16 and the [pinned packages](experiments/requirements.txt).
+
+```bash
+python3 -m pip install -r experiments/requirements.txt
+python3 experiments/check_attention.py
+python3 experiments/plot_spacing.py
+```
+
+The [complete output](experiments/results.txt) contains all six runs and two controls. The input generator uses seed 20261221. Table 1 reports the two negative log slopes and the final full-vector discrepancy. Figure 1 uses the symmetric run with three prescribed leading directions and is saved as [spacing.pdf](paper/spacing.pdf). Floating-point results may vary by platform. These examples illustrate finite-time behavior and play no role in the Lean proof.
 
 ## Audit the statement
 
@@ -82,10 +114,7 @@ To rebuild the manuscript, run `pdflatex causal-attention.tex` twice in the `pap
 - **Sections 21–23** obtain a global solution by modifying the vector field away from the product of spheres, then prove unit norm is preserved. The modification equals the original field on the invariant set. The angular measure calculation gives the surface law in the theorem.
 - **Sections 24–26** use Mathlib's spectral theorem to reconstruct the original symmetric operator. They identify the projection, recover the original attention ODE, and discharge all intermediate hypotheses.
 
-## Scope and sources
+## Verification dependencies
 
-This is a proof of the symmetric specialization of Conjecture 2. It does not settle the general nonsymmetric case or the draft's additional statements about necessity, exceptional-set dimension or rescaled token spacing. Formal verification checks the encoded statement. Interpretation of the paper and priority of the result remain matters for independent review.
-
-- Karagodin, Polyanskiy and Rigollet, [Clustering in Causal Attention Masking](https://arxiv.org/abs/2411.04990), NeurIPS 2024. The [author-hosted PDF](https://people.lids.mit.edu/yp/homepage/data/2024_transformers_causal.pdf) gives the equation on page 3 and Conjecture 2 on page 5.
 - [Lean 4.24.0 kernel replay implementation](https://github.com/leanprover/lean4/blob/v4.24.0/src/Lean/Replay.lean).
 - [Mathlib at the pinned revision](https://github.com/leanprover-community/mathlib4/tree/f897ebcf72cd16f89ab4577d0c826cd14afaafc7).
