@@ -16,6 +16,9 @@
 \newcommand{\paperbyline}{Libor Burian also known as Burny}
 \newcommand{\repourl}{https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem}
 \newcommand{\proofrev}{4a15e9421008373643d1335b4680f9c930697e1f}
+\newcommand{\bridgerev}{f3f0450742c90333135340a37d10726942c03bc9}
+\newcommand{\proofnumerics}{9d246fa8dc6a725b831913cd6afd34db9b5cf9d6}
+\newcommand{\mlref}[3]{\href{https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/#1.lean\#L#2}{#3}}
 \newcommand{\proofline}[2]{\href{\repourl/blob/\proofrev/SymmetricConjecture2.lean\#L#1}{\code{#2}}}
 \hypersetup{hypertexnames=false,colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal,
   pdftitle={\papertitle},pdfauthor={\paperbyline},pdfsubject={Continuous-depth causal self-attention},
@@ -74,7 +77,7 @@ This covers sequences longer than the dimension of the leading eigenspace
 even when the leading projections share no open half-space. A spectral
 argument shows that a token which stays on the opposite side of the limit
 as its predecessors converge must approach an unstable equilibrium.
-A separate Lean~4 proof verifies well-posedness and the almost-everywhere
+The Lean~4 formalization verifies well-posedness and the almost-everywhere
 limit. For two or more tokens we also prove a converse, a sharp lower bound
 of \(m-1\) on the codimension of the exceptional set, and the spacing law
 \(e^{\lambda t/2}(x_i-x_j)\to(i-j)b\) for a common nonzero vector \(b\)
@@ -135,7 +138,9 @@ Their Conjecture~2 allows a more general orthogonal splitting
 for some \(\delta>0\). This is the uniform form of the strict inequality
 for nonzero \(y\), by compactness. We use the authors' phrase
 \textquotedblleft normalized \(L\)-component\textquotedblright~\cite[Conjecture~2]{KPR}
-in the sense of \eqref{eq:limit}. For symmetric \(V\), the spectral theorem
+in the sense of \eqref{eq:limit}. As in~\cite[item~9 of the accompanying README]{DM},
+we project onto \(L\) despite the complementary-space subscript in the
+displayed formula of~\cite{KPR}. For symmetric \(V\), the spectral theorem
 gives \eqref{eq:deficit}. The inequality also permits rotations on
 \(L^\perp\).
 
@@ -236,38 +241,88 @@ and its index dependence. For instance, if \(\Delta<\lambda/2\), the
 first token still has appreciable motion on a scale at which the whole
 sequence looks like equally spaced points on a line.
 
-The proof follows the earliest token that could fail to converge exponentially.
-Section~\ref{sec:row} reduces its dynamics to a forced linear equation with
-a common scalar coefficient. Section~\ref{sec:direction} selects a limiting
-ray even when the complementary component comes arbitrarily close to zero.
-Section~\ref{sec:dimension} counts initializations approaching unstable limits.
-Section~\ref{sec:spacing} proves the asymptotics. Appendix~\ref{app:extension}
-gives a partial nonsymmetric extension. These additional results have
-mathematical proofs here and are outside the statement checked in Lean.
+Sections~\ref{sec:row}--\ref{sec:dimension} follow the proof of
+Theorem~\ref{thm:main} in Lean, grouping the lemmas by their role.
+The \href{\repourl/tree/main/guide}{companion guide} gives the
+calculations and corresponding Lean declarations together.
+We use physical time throughout the symmetric proof. Only after proving
+Theorem~\ref{thm:main} do we pass to the additional arguments for
+Theorems~\ref{thm:sharp} and~\ref{thm:spacing} and the extension in
+Appendix~\ref{app:extension}.
 
-\section{A token with converging predecessors}\label{sec:row}
-The vector field in \eqref{eq:csa} is analytic and tangent to the compact
-manifold \(\M_n\). Hence its flow exists uniquely for all real times.
-Write \(E=L^\perp,\ B=V|_E,\ C=B-\lambda I_E\). Every eigenvalue of \(C\)
-is negative. Differentiating the normalized matrix exponential, as
-in~\cite[Appendix~B.1]{KPR} and~\cite[Theorem~2.1]{Yi}, gives
-\begin{equation}\label{eq:first}
- x_1(t)=\Nor(e^{tV}x_1(0))
-       =\Nor\big(Px_1(0)+e^{tC}(I-P)x_1(0)\big).
-\end{equation}
-The set defined by \(Px_1(0)=0\) is empty or has codimension \(m\). Outside it,
-\(x_1\) converges exponentially to \(\xi\). This proves the claims of
-Theorem~\ref{thm:main} when \(n=1\).
+\section{The flow in an aligned eigenbasis}\label{sec:row}
+\subsection{Coordinates and existence}
+Choose an orthonormal eigenbasis ordered by decreasing eigenvalue~\cite{Axler,Mathlib}.
+Write \(e\) for the first basis vector and \(\mu_a\) for the eigenvalues
+in the remaining coordinates. At least one \(\mu_j=\lambda\).
+Otherwise \((\mu_a-\lambda)z_a=0\) would force every vector
+in \(L\) to be supported on the first coordinate alone, contradicting
+\(m\ge2\) (\proofline{3102}{repeated}). The coordinate map preserves
+inner products, takes \(V\) to the diagonal value operator and takes \(P\)
+to retention of the coordinates with eigenvalue \(\lambda\).
+Precomposing both score arguments with the inverse coordinate map
+preserves the logits, hence transports the whole equation
+(\proofline{2921}{basis\_rep}, \proofline{3007}{Represents.drift}).
 
-Set \(W=L\cap\xi^\perp\). For each token write
+Use the maximum coordinate norm on lists for estimates. The sphere
+constraint still uses the Euclidean norm. Let \(F\) be the velocity
+in~\eqref{eq:csa}, and put
 \[
- x_i=u_i\xi+z_i+y_i,\qquad
- u_i=\ip{\xi}{Px_i},\quad z_i=Px_i-u_i\xi\in W,\quad y_i=(I-P)x_i\in E .
+ c(X)=\min\{1,\max\{0,2-\norm X_\infty\}\},\qquad F_*(X)=c(X)F(X).
 \]
-Fix \(i\ge2\) and assume \(x_j(t)=\xi+O(e^{-\gamma t})\) for all \(j<i\)
-with a common \(\gamma>0\). Denote \(q=p_{ii}\),
-\(H=\lambda\sum_{j<i}p_{ij}u_j\), and \(\alpha_i=\ip{x_i}{h_i}\).
-Projecting the equation gives
+On the radius-two ball \(F\) is bounded by \(M\) and Lipschitz with
+constant \(K\), by analyticity and compactness. Clipping is 1-Lipschitz.
+If \(X\) is in this ball, write
+\[
+ F_*(X)-F_*(Y)=(c(X)-c(Y))F(X)+c(Y)(F(X)-F(Y)).
+\]
+The two terms are bounded by \(M\norm{X-Y}_\infty\) and
+\(K\norm{X-Y}_\infty\), respectively, since the second vanishes for
+\(Y\) outside. Interchange the points if necessary. Thus \(F_*\)
+is globally bounded and Lipschitz. Picard--Lindel\"of~\cite{Teschl,AnalysisTools} gives solutions
+on \((-r,r)\) for every \(r>0\), using spatial radius \(Mr\) about
+the start. Uniqueness on overlaps gives a single solution
+(\proofline{2574}{whole}).
+
+For each row set \(f_i=\norm{x_i}^2-1\), \(\alpha_i=\ip{x_i}{h_i}\).
+The modified equation gives
+\[
+ \dot f_i=2c(X)(\alpha_i-\alpha_i\norm{x_i}^2)
+         =-2c(X)\alpha_i f_i.
+\]
+The coefficient is bounded on every compact time interval. Since
+\(f_i(0)=0\), Gr\"onwall~\cite{AnalysisTools} gives \(f_i=0\). Thus \(c(X)=1\) along the
+solution (\proofline{2631}{keepUnit}). For the original equation on
+unit configurations Gr\"onwall bounds distances at \(T\ge0\) by
+\(e^{KT}\) times starting distances, proving uniqueness and continuous
+dependence. The same estimate for two rows with a common history
+gives uniqueness row by row. Hence initial agreement before position
+\(i\) gives agreement there for all later times
+(\proofline{1995}{System.causal}).
+
+\subsection{Fixing the first direction}
+For now suppose \(a=Px_1(0)\ne0\) and set \(r=\norm a\), \(\xi=a/r\).
+With \(w=a-re\), use the fixed reflection (\proofline{2076}{mirror})
+\[
+ Mx=x-\frac{2\ip{w}{x}}{\ip{w}{w}}w
+ \quad(w\ne0),\qquad M=I\quad(w=0).
+\]
+Since \(\norm a^2=r^2\), \(2\ip{w}{a}=2r^2-2r\ip{e}{a}=\norm w^2\).
+Consequently \(Ma=re\). The identity \(\ip{w}{Mx}=-\ip{w}{x}\)
+gives \(M^2=I\), and expansion gives \(\ip{Mx}{My}=\ip{x}{y}\).
+As \(w\in L\), \(\ip{w}{Vx}=\lambda\ip{w}{x}\) and \(Vw=\lambda w\),
+so \(MV=VM\). Likewise \(MP=PM\). Use the transformed score
+\(\widetilde s(x,y)=s(Mx,My)\). Then
+\(\widetilde s(Mx,My)=s(x,y)\), and applying \(M\) to the velocity gives
+the transformed velocity (\proofline{2243}{Row.rotate}). In these
+coordinates \(\xi=e\), and undoing the reflection takes \(e\) to \(\xi\).
+
+Write \(W=L\cap\xi^\perp,\ E=L^\perp,\ B=V|_E,\ C=B-\lambda I_E\) and
+\(x_i=u_i\xi+z_i+y_i\) with \(z_i\in W,\ y_i\in E\). Write \(b_{ia}\)
+for the coordinates of \(z_i+y_i\). For any row set
+\(q=p_{ii}\), \(H=\lambda\sum_{j<i}p_{ij}u_j\),
+\(G_a=\mu_a\sum_{j<i}p_{ij}b_{ja}\). Projecting the pull and subtracting
+the radial term gives
 \begin{equation}\label{eq:rows}
 \begin{aligned}
  \dot u_i&=(\lambda q-\alpha_i)u_i+H,\\
@@ -275,160 +330,331 @@ Projecting the equation gives
  \dot y_i&=(qB-\alpha_i I)y_i+\sum_{j<i}p_{ij}By_j .
 \end{aligned}
 \end{equation}
+In particular \(\dot b_{ia}=(\mu_a q-\alpha_i)b_{ia}+G_a\).
+Whenever \(\ell=-u_i\ne0\), put \(v_a=b_{ia}/\ell\). Since
+\(\dot\ell=(\lambda q-\alpha_i)\ell-H\), the quotient rule gives
+\begin{equation}\label{eq:slope}
+ \dot v_a=\frac{\ell\dot b_{ia}-b_{ia}\dot\ell}{\ell^2}
+ =\underbrace{\big((\mu_a-\lambda)q+H/\ell\big)}_{c_a}v_a
+   +\underbrace{G_a/\ell}_{g_a}.
+\end{equation}
+The radial terms have cancelled (\proofline{1134}{Row.quot}).
+
+Call a quantity \emph{fast} if its absolute value is eventually bounded
+by \(e^{-\rho t}\) for some \(\rho>0\). A fixed multiplier is absorbed
+by halving the exponent. Thus finite sums and bounded multiples of
+fast quantities are fast. Call a row \emph{good} if it stays unit,
+converges to \(\xi\) and has fast \(b_{ia}\) for all \(a\).
+This gives exponential convergence since eventually
+\(1-u_i=\sum_a b_{ia}^2/(1+u_i)\).
+
+For the first token \(q=1\), \(H=G_a=0\) and
+\[
+ \alpha_1=\lambda u_1^2+\sum_a\mu_a b_{1a}^2
+ \le\lambda(u_1^2+\sum_a b_{1a}^2)=\lambda.
+\]
+Hence \((u_1^2)^\cdot=2(\lambda-\alpha_1)u_1^2\ge0\).
+Initially \(u_1=r>0\), so continuity prevents a change of sign.
+Equation~\eqref{eq:slope} gives \(\dot v_a=(\mu_a-\lambda)v_a\).
+For \(\mu_a=\lambda\) the ratio starts at zero, and both it and its
+negative are nondecreasing. Thus it stays zero. Otherwise the scalar
+damping estimate below applies with \(c=\lambda-\mu_a\) and \(g=0\),
+so the ratio is fast. Thus \(b_{1a}=-u_1v_a\) is fast and
+\(u_1=(1-\sum_a b_{1a}^2)^{1/2}\to1\), proving
+\proofline{1858}{first}. Equivalently, recovering the vector from
+these ratios yields the familiar formula
+\cite[Appendix~B.1]{KPR}, \cite[Theorem~2.1]{Yi}
+\begin{equation}\label{eq:first}
+ x_1(t)=\Nor(e^{tV}x_1(0))
+       =\Nor\big(Px_1(0)+e^{tC}(I-P)x_1(0)\big).
+\end{equation}
+
+\subsection{Capture by a good prefix}
+We record the scalar comparison used below. A differentiable function
+with strictly positive derivative whenever it meets a level cannot
+cross that level downwards. Apply this to a difference for a moving
+barrier~\cite{AnalysisTools}. If \(\dot f=bf+g\), \(b\le-c<0\), \(|g|\le e^{-\rho t}\)
+eventually, take \(k=\min(c,\rho)/2\) and \(D=Me^{-kt}\).
+Choose a late \(T\) so that \(e^{-(\rho-k)t}<c-k\) for \(t\ge T\)
+and \(M\ge1\) so that \(D(T)>|f(T)|\). At \(f^2=D^2\),
+\[
+ (f^2)^\cdot\le-2cD^2+2D|g|<-2kD^2=(D^2)^\cdot .
+\]
+Thus \(f\) is fast (\proofline{244}{fast\_stable}).
 
 \begin{lemma}[Capture, cf.\ {\cite[Lemma~B.1]{Yi}}]\label{lem:capture}
-Either \(x_i\) converges exponentially to \(\xi\), or there is an
-\(\epsilon>0\) such that \(u_i(t)\le-\epsilon\) for all large \(t\).
+For \(i\ge2\) with a good prefix, either row \(i\) is good or
+\(u_i(t)\le-\epsilon\) for some \(\epsilon>0\) and all large \(t\).
 \end{lemma}
 \begin{proof}
-For every allowed entry \(p_{ij}\ge e^{-2\norm A}/i\), where \(\norm A\)
-is the operator norm. Thus \(H\ge h>0\) eventually. Since the coefficient
-of \(u_i\) is bounded, we can choose \(\epsilon>0\) so that
-\(\dot u_i\ge h/2\) on \(|u_i|\le\epsilon\) at late times. A late visit
-to \(u_i\ge-\epsilon\) forces \(u_i\ge\epsilon\) permanently after a
-finite interval. On this positive side put
-\(Z_i=z_i/u_i,\ Y_i=y_i/u_i,\ \Gamma=H/u_i\). Then
+Every allowed weight has a positive minimum on the compact set of
+unit configurations. Eventually \(u_j\ge1/2\) for all \(j<i\), so
+\(H\ge h>0\), and \(G_a\) is fast for each \(a\).
+If \(|\lambda q-\alpha_i|\le K\), put \(\epsilon=h/(2(K+1))\).
+For \(|u_i|\le\epsilon\) we have \(\dot u_i\ge h-K\epsilon\ge h/2\).
+Once above \(-\epsilon\) late enough the row cannot cross back, and
+must reach \(+\epsilon\) in finite time, after which it stays above.
+There \(\ell=-u_i\), \(c_a=(\mu_a-\lambda)q-H/u_i\le-h\)
+and \(|g_a|\le |G_a|/\epsilon\). The scalar estimate makes
+\(v_a\), hence \(b_{ia}\), fast. The positive square root gives
+\(u_i\to1\) as for the first row (\proofline{1167}{Row.good}).
+\end{proof}
+For later use the same quotient rule in the positive coordinates
+\(Z_i=z_i/u_i,\ Y_i=y_i/u_i,\ \Gamma=H/u_i\) gives
 \begin{equation}\label{eq:positive}
 \begin{aligned}
  \dot Z_i&=-\Gamma Z_i+\frac{\lambda}{u_i}\sum_{j<i}p_{ij}z_j,\\
- \dot Y_i&=(qC-\Gamma I)Y_i+\frac{1}{u_i}\sum_{j<i}p_{ij}By_j .
+ \dot Y_i&=(qC-\Gamma I)Y_i+\frac1{u_i}\sum_{j<i}p_{ij}By_j .
 \end{aligned}
 \end{equation}
-Here \(\Gamma\ge h/\norm P\) and both forcing terms are exponentially
-small. The second propagator from \(r\) to \(t\) is
-\(\exp(C\int_r^t q)\exp(-\int_r^t\Gamma)\), with bounded first factor.
-Variation of constants gives exponential decay of both ratios, allowing
-a smaller exponent in case of resonance. Normalize
-\(\xi+Z_i+Y_i\) to recover \(x_i\).
-\end{proof}
 
-\subsection{The opposite hemisphere}
-Suppose henceforth that \(u_i\le-\epsilon\) eventually. Change time on the
-\emph{whole prefix} \((x_1,\ldots,x_i)\) by \(ds/dt=q,\ s(0)=0\).
-The new vector field is the old one divided by \(q\). The bounds
-\(e^{-2\norm A}/i\le q\le1\) give a complete flow and preserve exponential
-convergence. Write \(\ell=-u_i,\ w=z_i/\ell,\ v=y_i/\ell\) on this tail.
-A prime denotes \(d/ds\). Equation~\eqref{eq:rows} becomes
-\begin{equation}\label{eq:negative}
- w'=aw+f,\qquad v'=(C+aI)v+g,\qquad a=\frac{H}{q\ell},
-\end{equation}
-where
+\section{Selection of a group and convergence of its length}\label{sec:direction}
+Take the negative alternative of Lemma~\ref{lem:capture}.
+On this side the inverse of the slope map in~\eqref{eq:slope} is
+\(x_i=(-\xi+v)/S(v)\), where \(S(v)=(1+\norm v^2)^{1/2}=1/\ell\).
+Write \(Y\) for the prefix, \(Y_*\) for the prefix of copies of
+\(\xi\), and \(C_a(Y,v)=(\mu_a-\lambda)q+HS(v)\) so \(c_a=C_a(Y,v)\).
+These are analytic functions. All \(v_a,c_a\) are bounded,
+\(g_a\) is fast and
 \[
- f=\frac{\lambda}{q\ell}\sum_{j<i}p_{ij}z_j,\qquad
- g=\frac{1}{q\ell}\sum_{j<i}p_{ij}By_j .
+ c_a-c_b=(\mu_a-\mu_b)q,\qquad q\ge q_0>0.
 \]
-The scalar \(a\) is bounded above and bounded away from zero, \(w,v\)
-are bounded, and \(f,g=O(e^{-\gamma s})\). Boundedness in the expanding
-\(w\)-equation entails
-\begin{equation}\label{eq:w}
- w(s)=-\int_s^\infty \exp\!\left(-\int_s^r a(\tau)\,d\tau\right)f(r)\,dr
-       =O(e^{-\gamma s}).
-\end{equation}
-In particular \(x_i=\Nor(-\xi+w+v)\) is close to \(-\xi\) whenever
-\(s\) is large and \(v\) is small. The identity
-\(p_{ij}/q=\exp(x_i^\top A(x_j-x_i))\) then gives
-\begin{equation}\label{eq:a0}
- a(s)\longrightarrow a_0:=\lambda(i-1)\exp(-2\xi^\top A\xi)
- \quad\text{along every sequence with }s\to\infty,\ v(s)\to0 .
-\end{equation}
-It is important that this is a conditional limit. We have yet to prove
-that the last token has any limit at all.
+The following energy estimate allows division even when the dominant
+group becomes small.
 
-\section{Selecting a direction and a radius}\label{sec:direction}
-In one complementary dimension the remaining motion is already scalar,
-as in~\cite[Theorem~6.5]{Yi}. With several dimensions, normalizing \(v\)
-too early can amplify the additive error \(g\) in \eqref{eq:negative}.
-The following argument compares all spectral groups with one additional
-decaying scalar. Its size bounds the denominator in the comparison.
-
-\begin{lemma}[Spectral direction]\label{lem:ray}
-Suppose \(C\) is symmetric and \(v\) is a bounded solution of
-\eqref{eq:negative} with \(a\) bounded, \(g=O(e^{-\gamma s})\), and
-\eqref{eq:a0}. Either \(v\to0\), or \(v\) is eventually nonzero and
-\(\Nor(v)\to e\) for a unit eigenvector \(e\) of \(C\).
+\begin{lemma}[Persistent group]\label{lem:ray}
+Suppose some \(v_a\) does not tend to zero. Choose \(j\) with largest
+\(\mu_j\) among such indices. Set \(I=\{a:\mu_a=\mu_j\}\),
+\(P_0=\sum_{a\in I}v_a^2\), \(F_0=\sum_a v_a^2\).
+For each \(s>0\) there is a \(K_s>0\) with \(P_0\ge K_s e^{-st}\)
+eventually.
 \end{lemma}
 \begin{proof}
-The conclusion is immediate if \(E=\{0\}\).
-Decompose \(v\) into orthogonal components \(v_j\) for the distinct
-eigenvalues \(\rho_j\) of \(C\), and denote the components of \(g\) by
-\(g_j\). Choose \(0<\eta<\gamma\) with
-\(\rho_*=-a_0-\eta\) different from all \(\rho_j\). Adjoin
-\(v_*=e^{-\eta s}\), \(g_*=0\). The equations are
-\(v_j'=b_jv_j+g_j\), where \(b_j=a+\rho_j\) on the original groups and
-\(b_*=-\eta\). Put
+Put \(b=2c_j\). Differentiating the sums of squares gives
 \[
- D=\sum_j\norm{v_j}^2,\qquad M_j=\frac{\norm{v_j}^2}{D},
- \qquad U=\sum_{j\in J_+}M_j .
+ \dot P_0=bP_0+G,\quad G=2\sum_{a\in I}v_ag_a,\qquad
+ \dot F_0=bF_0+2\sum_a(c_a-c_j)v_a^2+2\sum_a v_ag_a\le bF_0+E_0,
 \]
-Both sums defining \(D\) and the mass distribution include the extra
-coordinate. Here \(J_+,J_-\) form any nontrivial cut into higher and lower
-values of \(\rho\). Differentiating gives
-\begin{equation}\label{eq:cut}
- U'=2\sum_{j\in J_+,\,k\in J_-} M_jM_k(b_j-b_k)
-             +O\!\left(\frac{\norm g}{\sqrt D}\right).
-\end{equation}
-Indeed, the two forcing terms from differentiating the numerator and
-denominator are each bounded by \(2\norm g/\sqrt D\). This is
-\(O(e^{-(\gamma-\eta)s})\) since \(D\ge e^{-2\eta s}\).
+where \(G\) is fast. In \(E_0\) keep only terms with \(\mu_a>\mu_j\)
+from the middle sum and all terms from the last sum. Thus \(E_0\to0\)
+by the choice of \(j\). There is an \(m_0>0\) with \(P_0>m_0\)
+arbitrarily late since \(|v_j|\le\sqrt{P_0}\)
+(\proofline{645}{Diagonal.select}).
 
-Let \(d_0>0\) be the least gap between the distinct \(\rho\)'s.
-Across the cut \(b_j-b_k\ge d_0\) for two original groups.
-For pairs involving the extra coordinate, use
-\(b_*=a+\rho_*+(a_0-a)\). By \eqref{eq:a0}, there are \(r_0>0\) and
-\(s_0\) such that \(|a-a_0|<d_0/4\) for \(s\ge s_0,\ \norm v\le r_0\).
-Otherwise a sequence contradicts that limit. When \(\norm v>r_0\),
-\(M_*\le r_0^{-2}e^{-2\eta s}\), and all \(b_j\) are bounded. Hence,
-with \(c,\sigma>0\) independent of \(s\),
-\begin{equation}\label{eq:cutbound}
-                 U'\ge cU(1-U)-O(e^{-\sigma s}).
-\end{equation}
-The negative part of \(U'\) is integrable. Since \(0\le U\le1\), the
-positive part is integrable too. Thus \(U\) has a limit, which must be
-zero or one by integration of \eqref{eq:cutbound}. The nested cuts show
-that exactly one \(M_j\) tends to one.
+Take \(0<\rho\le s\) with \(|G|\le e^{-\rho t}\) eventually, and
+\(k=\rho/2\). For some \(\delta>0\), eventually
+\(F_0<\delta\Rightarrow b\ge-k/2\). Indeed, as \(t\to\infty\)
+and \(F_0\to0\) together, continuity gives \(b\to b_0=2C_j(Y_*,0)\).
+This proves the assertion if \(b_0\ge0\). If \(b_0<0\), take a small
+\(0<\delta\le m_0\) so \(b<b_0/2\) at late contacts \(F_0=\delta\).
+Then \(\dot F_0\le b_0\delta/2+E_0<0\) at these contacts. Since
+\(F_0\ge P_0>m_0\) arbitrarily late, it cannot drop below \(\delta\)
+and stay there, nor can it cross back upwards. Thus it eventually
+stays above \(\delta\) (\proofline{385}{stay\_away}).
 
-If \(M_*\to1\), then \(\norm v=o(e^{-\eta s})\). Otherwise the dominant
-component \(v_j\) satisfies \(\norm{v_j}\ge e^{-\eta s}/2\) eventually.
-Its normalized derivative has norm at most
-\(\norm{g_j}/\norm{v_j}=O(e^{-(\gamma-\eta)s})\), because the scalar
-multiple of \(v_j\) disappears. Thus its direction converges. All other
-components are \(o(\norm{v_j})\), which proves the assertion.
+Take \(|b|\le D\), \(K=k\delta/(D+1)\), \(B_0=e^{-kt}(K+F_0)\).
+At a late contact \(P_0=B_0\),
+\[
+\begin{aligned}
+ \dot P_0-\dot B_0
+ &=b B_0+G-e^{-kt}[\dot F_0-k(K+F_0)]\\
+ &\ge e^{-kt}[bK+kK+kF_0-|E_0|-e^{-(\rho-k)t}].
+\end{aligned}
+\]
+The first three terms in brackets sum to at least \(kK/2\) when
+\(F_0<\delta\), and at least \(kK-DK+k\delta\ge kK\) otherwise.
+The bracket is eventually positive. Since \(B_0\to0\) and \(P_0>m_0\)
+arbitrarily late, a one-way crossing gives
+\(P_0\ge B_0\ge Ke^{-kt}\ge Ke^{-st}\) eventually
+(\proofline{412}{group\_lower}, \proofline{536}{subexp}).
 \end{proof}
 
 \begin{prop}[Limit on the negative side]\label{prop:bad}
-If \(u_i\le-\epsilon\) eventually and all predecessors converge
-exponentially to \(\xi\), then the prefix converges to an equilibrium
-\((\xi,\ldots,\xi,X)\) with \(\ip{\xi}{PX}<0\) and \(PX\in\R\xi\).
+If \(u_i\le-\epsilon\) eventually with a good prefix, the slope
+converges to a rest point of the frozen field. The prefix including
+row \(i\) converges to an equilibrium with last token \(X\) satisfying
+\(\ip{\xi}{PX}<0\) and \(PX\in\R\xi\).
 \end{prop}
 \begin{proof}
-When \(v\to0\), \eqref{eq:w} gives \(X=-\xi\). Otherwise take the
-eigenvector \(e\) from Lemma~\ref{lem:ray}, with \(Ce=\rho e\), and set
-\(r=\norm v,\ X(r)=\Nor(-\xi+re)\). We have \(x_i=X(r)+o(1)\) and
-\(\ell^{-1}=\norm{-\xi+w+v}\). Taking the radial component of
-\eqref{eq:negative} gives
+If all slope coordinates tend to zero the slope limit is immediate.
+Otherwise put \(R=\sqrt{P_0}\) from Lemma~\ref{lem:ray}. Division by
+\(R\) preserves fast decay. For \(|g|\le e^{-st}\), use the lemma
+at \(s/2\). Eventually \(K_{s/2}\ge e^{-st/2}\), hence
+\(R^2\ge K_{s/2}e^{-st/2}\ge e^{-st}\) and
+\(|g|/R\le e^{-st}/e^{-st/2}=e^{-st/2}\)
+(\proofline{524}{lower\_scale}). For \(\mu_a\le\mu_j\),
 \[
- r'=F(r)+o(1),\qquad
- F(r)=r\big[\rho+\lambda(i-1)\norm{-\xi+re}
-                   \exp\{X(r)^\top A(\xi-X(r))\}\big].
+ \dot R=c_jR+\frac{G}{2R},\qquad
+ \frac{d}{dt}\frac{v_a}{R}
+ =\frac{(c_av_a+g_a)R-v_a(c_jR+G/(2R))}{R^2}
+ =(c_a-c_j)\frac{v_a}{R}+\frac{g_a}{R}-\frac{v_aG}{2R^3}.
 \]
-The error tends to zero even if \(r\) approaches zero, since
-\(|\ip{\Nor(v)}{g}|\le\norm g\). The function \(F\) is real analytic
-on the real line. The exponential is bounded below by \(e^{-2\norm A}\)
-and the norm tends to infinity as \(r\to\infty\), so \(F\) is not
-identically zero. If the lower and upper limits of the bounded function
-\(r\) differed, we could choose \(c\) between them with \(F(c)\ne0\).
-Every sufficiently late crossing of \(c\) would have the same direction,
-a contradiction. Hence \(r\) converges, as does \(x_i\).
-The limit of a converging orbit of an autonomous flow is fixed by its
-time maps. The assertions about \(PX\) follow from \eqref{eq:w} and
-\(u_i\le-\epsilon\).
+Both errors are fast. If \(\mu_a<\mu_j\), the coefficient is at most
+\(-(\mu_j-\mu_a)q_0\), so the ratio tends to zero by scalar damping.
+For \(\mu_a=\mu_j\) its derivative is fast, hence it has a limit.
+For larger eigenvalues \(v_a\to0\) already. Since \(R\) is bounded,
+\(v-Rw\to0\) for a fixed \(w\) supported on \(I\).
+If \(w=0\) this would give \(v_j\to0\), contrary to the choice of \(j\)
+(\proofline{558}{ratio\_eq}, \proofline{720}{Diagonal.ray}).
+
+Now \(\phi(s)=sC_j(Y_*,sw)\) is real analytic. For \(s>0\),
+\(C_j(Y_*,sw)\ge-(\lambda-\mu_j)+hs\norm w\), so \(\phi\) is
+nonzero somewhere. The analytic identity theorem~\cite{AnalysisTools}
+gives in every interval a level \(s\) with \(\phi(s)\ne0\).
+At late visits \(R=s\), \(v-sw\to0\) and \(Y\to Y_*\). Thus
+\(\dot R-\phi(s)\to0\) at those visits. They permit only one
+crossing direction. Distinct lower and upper limits would require
+crossings in both directions at such an intermediate level.
+Consequently \(R\) converges, and so does \(v\)
+(\proofline{861}{localTests}, \proofline{783}{Diagonal.limit}).
+
+In either case write \(\bar v=\lim v\). The derivative of each bounded
+coordinate has limit \(C_a(Y_*,\bar v)\bar v_a\), necessarily zero
+by the mean value theorem. The frozen forcing vanishes. For
+\(\mu_a=\lambda\) the coefficient \(HS(\bar v)>0\), so the associated
+coordinate of \(\bar v\) vanishes. The inverse chart now gives
+\(PX=-\xi/S(\bar v)\) and the frozen velocity is zero
+(\proofline{1205}{Row.classify}).
 \end{proof}
 
-\section{From individual limits to a dimension bound}\label{sec:dimension}
-Expansion at each equilibrium alone is insufficient when the limiting
-equilibria form a continuum. We give the local argument and the
-countable covering step. Related arguments for nonisolated saddles occur
-in Panageas and Piliouras~\cite{PP} and Lee et al.~\cite{Lee}.
+\section{Excluding opposite-side limits}\label{sec:dimension}
+\subsection{An expanding quadratic form}
+Fix the good prefix as a path. Write \(\mathcal F(Y,v)\) for the slope
+field in~\eqref{eq:slope}. For a rest point \(w\), put
+\(d_a=C_a(Y_*,w)\). Since \(\mathcal F_a(Y_*,v)=C_a(Y_*,v)v_a\),
+\(d_aw_a=0\). Differentiate in the last variable to obtain
+\[
+ (Jz)_a=d_a z_a+w_a D_v C_a(Y_*,w)[z]=d_a z_a+w_a l(z).
+\]
+Indeed, if \(w_a,w_k\ne0\), then \(0=d_a-d_k=(\mu_a-\mu_k)q\).
+Thus the active coefficient functions coincide, with a common derivative
+\(l\). Use \(l=0\) if \(w=0\). For a remaining top coordinate \(j\)
+we have \(d_j=HS(w)>0\), so \(w_j=0\) (\proofline{1525}{saddle}).
+This recovers the expanding direction in~\cite[Theorem~6.2]{Yi}.
+We need an inequality for \emph{differences} of nearby solutions.
+
+When \(w\ne0\) choose \(w_k\ne0\) and set \(Rz=z_k/w_k\).
+Then \(d_k=0\) and \(R(Jz)=l(z)\). For \(w=0\) set \(R=0\).
+Define \(T_a z=z_a-w_a Rz\). In both cases
+\(T_a(Jz)=d_a z_a=d_a T_a z\). If \(T_a z=0\) for every \(a\)
+and \(z\ne0\), then \(z=(Rz)w\), \(Rz\ne0\) and
+\(R(Jz)=l(w)Rz\). Write \(c=l(w)\). Choose \(0<b<d_j\)
+different from \(c\) and all the \(d_a\). Consider
+\[
+ \mathcal B(x,z)=M\sum_a(d_a-b)T_a x\,T_a z+(c-b)Rx\,Rz,\qquad
+ Q_0(z)=\mathcal B(z,z).
+\]
+For \(M>0\), \(Q_0(e_j)=M(d_j-b)>0\). Also
+\[
+ \mathcal B(z,Jz)-bQ_0(z)=
+ M\sum_a (d_a-b)^2(T_a z)^2+(c-b)Rz[R(Jz)-bRz].
+\]
+Where the sum vanishes on the unit sphere, the remaining term equals
+\((c-b)^2(Rz)^2>0\). Elsewhere some positive \(M\) makes the
+difference positive. Continuity, monotonicity in \(M\), and a finite
+subcover give one \(M\) that works on the sphere
+(\proofline{1385}{triangular}, \proofline{1436}{rankOne}).
+By compactness and homogeneity the difference is at least
+\(\eta\norm z^2\) for some \(\eta>0\).
+
+For nearby \(v,\tilde v\) and a common \(Y\) close to \(Y_*\), put
+\(z=v-\tilde v\). Continuous differentiability~\cite{AnalysisTools} gives
+\(\mathcal F(Y,v)-\mathcal F(Y,\tilde v)=Jz+e_0\) with
+\(\norm{e_0}\le\epsilon\norm z\). Taking
+\(\epsilon=\eta/(\norm{\mathcal B}+1)\) gives
+\[
+ \frac{d}{dt} Q_0(z)=2\mathcal B(z,Jz+e_0)\ge2bQ_0(z)
+\]
+for such pairs of solutions (\proofline{1343}{Instability.localGrow}).
+If both slopes converge and remain in this patch for all \(t\ge T\),
+then \(f(t)=Q_0(z(t))\) has a finite limit. If \(f(T)>0\), compare
+with \(D(t)=e^{b(t-T)}f(T)\). At each contact
+\(\dot f-\dot D\ge2bf-bD=bD>0\). Thus \(f\ge D\) from \(T\)
+onwards, contradicting boundedness (\proofline{169}{expRise}).
+Hence \(Q_0(z(T))\le0\).
+
+\subsection{One row with its prefix fixed}
+Allow a raw starting vector \(a=r x_i(0)\), \(r\in\R\).
+For all such paths trapped in the same patch from \(T\) on, record
+\((r,v(T))\). Differences of records satisfy \(Q_0(\Delta v)\le0\),
+even in the closure by continuity. If that closure had positive
+volume, Steinhaus' theorem~\cite{Tao,MeasureTools} would put a neighborhood
+of zero in its difference set. This includes \((0,\tau e_j)\) for
+small \(\tau>0\), contradicting \(Q_0(\tau e_j)=\tau^2 Q_0(e_j)>0\)
+(\proofline{1585}{cone\_null}).
+
+On records of norm at most \(m_0\), let \(K_0\) bound the Lipschitz
+constant of the inverse chart. Applying Gr\"onwall to the two paths
+at reversed times \(T-t\) gives
+\[
+ \norm{r x_i(0)-\tilde r\tilde x_i(0)}
+ \le |r-\tilde r|+m_0 e^{KT} K_0\norm{v(T)-\tilde v(T)}.
+\]
+Thus equal records give equal raw starts, and the induced map is
+Lipschitz. It carries a volume-null set to a volume-null set in the
+same dimension~\cite{Falconer}. Take a countable union over integer
+bounds \(m_0\) (\proofline{1693}{pullback}). The open slope patches
+cover the rest points and admit a countable subcover. Every failure
+of goodness converges in one such patch by Proposition~\ref{prop:bad},
+with the prefix in its required neighborhood from some integer \(T\)
+on. Taking the countable union proves that for almost every raw
+\(a\), every unit row with \(r x_i(0)=a\) is good
+(\proofline{1796}{one\_more}).
+
+\subsection{Product measure and conclusion of Theorem~\ref{thm:main}}
+\begin{proof}
+Seed each raw vector by its normalization, using \(e\) at zero.
+This rule is measurable and fixes unit points. Use the solution
+constructed in Section~\ref{sec:row}. Each fixed-time evaluation is
+measurable by factoring through the seeded starts and applying the
+distance bound there (\proofline{2327}{Runs.eval}). The first raw
+vector has nonzero first coordinate almost everywhere, since a
+hyperplane is null. This ensures a nonzero leading projection.
+Call a row visited when its reflected first coordinate is positive
+at arbitrarily large integer times. This is a countable intersection
+over integers \(k\ge0\) of countable unions over integers \(l\ge0\)
+of measurable tests at \(k+l\). The reflection depends measurably
+on the initial vector, including the identity case. A good row is
+visited. Conversely, visits through row \(i\) imply goodness through
+row \(i\) by induction from the first row and Lemma~\ref{lem:capture}
+(\proofline{2301}{fromSeen}).
+
+Fix all raw vectors except the one at \(i\). Consider the implication
+from a nonzero first raw coordinate and all earlier visits to a visit
+at \(i\). For \(i=1\) it follows from the first-row proof. Otherwise,
+if any choice satisfies the premise, use one such choice to fix a good
+reflected prefix. Causality fixes it and the reflection throughout
+this slice. Reflection is its own Lipschitz inverse, so it preserves
+null sets. The one-row result applies to almost every reflected raw
+vector, since \(M(r x_i(0))=rMx_i(0)\). Hence the implication holds
+almost everywhere on each slice. Fubini~\cite{Tao,MeasureTools} and finite
+induction give all visits almost everywhere for the product of raw
+volumes (\proofline{2432}{Runs.slices}, \proofline{2463}{Runs.allVisits}).
+
+Finally, let \(R\) be the original eigenbasis map, \(\mu\) an additive
+Haar measure, \(\nu=R_*\mu\) its pushforward, \(D=\{z:0<\norm z<1\}\)
+and \(\sigma=\mu.\mathrm{toSphere}\). The radial definition
+of surface measure~\cite{MeasureTools} gives
+\[
+ R_*\sigma=d\,\mathrm{seed}_*(\nu|_D)
+\]
+since \(R(x/\norm x)=Rx/\norm{Rx}\). The raw assertion transfers to
+\(\nu^{\otimes n}\) by \mlref{MeasureTheory/Measure/Haar/Unique}{917}{absolute continuity of Haar measures}, then
+to the restriction to \(D^n\). Seeding a second time changes neither
+the initial unit states nor the nonvanishing test. Taking products of
+the radial identity on rectangles contributes only the factor \(d^n\).
+Thus all visits hold for almost every surface start
+(\proofline{2739}{angular}, \proofline{2805}{surface\_visits}).
+Undo \(M\) and \(R\) to obtain \eqref{eq:limit}, and apply uniqueness
+to transfer the limit to every solution
+(\proofline{3066}{Represents.consensus}).
+\end{proof}
+
+\subsection{A separate dimension estimate for Theorem~\ref{thm:sharp}}
+The rest of this section goes beyond the formal statement. We now
+vary the entire prefix and count the expanding directions jointly.
+Related arguments for nonisolated saddles occur in Panageas and
+Piliouras~\cite{PP} and Lee et al.~\cite{Lee}.
 
 \begin{lemma}[Local graph bound]\label{lem:graph}
 Let a \(C^1\) diffeomorphism \(G\) of a \(D\)-dimensional manifold fix
@@ -439,7 +665,7 @@ on a Lipschitz graph over a subset of \(\R^{D-k}\) in a local chart.
 \end{lemma}
 \begin{proof}
 Split the derivative into the expanding and remaining real generalized
-eigenspaces, \(M_u\oplus M_c\). Scaling real Jordan chains gives norms
+eigenspaces, \(M_u\oplus M_c\). Scaling real Jordan chains~\cite{Axler} gives norms
 and constants \(a>b>1\) with
 \(\norm{M_u h}\ge a\norm h\) and \(\norm{M_c h}\le b\norm h\).
 Use the maximum product norm. Take a small bounded convex coordinate
@@ -456,31 +682,27 @@ points stayed in the neighborhood. On the staying set, projection to
 the remaining coordinates is injective with Lipschitz inverse.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:main} and the upper bound in Theorem~\ref{thm:sharp}]
-Outside the first-token exception, take the earliest index \(i\) at
-which exponential convergence fails. Lemma~\ref{lem:capture} and
-Proposition~\ref{prop:bad} force the prefix to converge to an equilibrium
-on the negative side. Consider the time-one map \(G_i\) of the rescaled
-flow on \(\M_i\). It is a fixed diffeomorphism for this \(i\) and \(A,V\),
-independent of the eventual direction \(\xi\).
-
-At the equilibrium, the predecessor rows of the derivative of the rescaled
-field have zero last-token block. Indeed, the original predecessor field
-is independent of the last token and vanishes there, so differentiating
-the factor \(1/q\) contributes zero. With predecessors held fixed,
-\((w,v)\) are smooth coordinates for the last token, with inverse
-\(\Nor(-\xi+w+v)\). In \eqref{eq:negative}, \(f=0\) identically for
-these predecessors and \(w=0\) at the equilibrium. Consequently
-\(\delta w'=a\,\delta w\). The block triangular derivative of \(G_i\)
-has at least \(\dim W=m-1\) expanding eigenvalues. This is the transverse
-instability in~\cite[Theorem~6.2]{Yi}, expressed in the new coordinates.
-
+\begin{proof}[Upper bound in Theorem~\ref{thm:sharp}]
+The exceptional first-token set \(Px_1(0)=0\) is empty or has codimension
+\(m\). Outside it take the first index \(i\) at which exponential
+convergence fails. Lemma~\ref{lem:capture} and Proposition~\ref{prop:bad}
+give convergence of this prefix to an equilibrium on the negative side.
+Use the time-one map \(G_i\) of the original flow on \(\M_i\), a
+diffeomorphism independent of \(\xi\) by completeness on the compact
+product of spheres and smooth dependence~\cite{Teschl}.
+The earlier rows have zero last-token derivative. Hold them fixed,
+and use the slope chart aligned with this particular equilibrium.
+In the \(m-1\) directions with \(\mu_a=\lambda\) the equilibrium
+has \(v_a=0\) and its variation satisfies
+\(\delta\dot v_a=HS(v)\,\delta v_a\), since the coefficient derivative
+multiplies zero. Thus the triangular derivative of \(G_i\) has at
+least \(m-1\) eigenvalues equal to \(\exp(HS(v))>1\).
 Apply Lemma~\ref{lem:graph} at all such equilibria. Second countability
 gives a countable subcover of their neighborhoods. Each converging orbit
 eventually remains in one chosen neighborhood containing its limit.
 Pulling the graphs back by \(G_i^{-k}\) for \(k=0,1,\ldots\) therefore
 covers the relevant initial prefixes. These maps and chart changes are
-locally Lipschitz. Appending the unconstrained later tokens gives
+locally Lipschitz~\cite{Falconer}. Appending the unconstrained later tokens gives
 countably many Lipschitz images of subsets of dimension at most
 \[
              i(d-1)-(m-1)+(n-i)(d-1)=n(d-1)-(m-1).
@@ -534,7 +756,7 @@ finite \(t\). This open set cannot reach consensus for any \(A\).
 
 \section{Asymptotic spacing in physical time}\label{sec:spacing}
 \begin{proof}[Proof of Theorem~\ref{thm:spacing}]
-Return to the original time \(t\). Work along any trajectory approaching
+Work in physical time \(t\) along any trajectory approaching
 \(\xi\) exponentially. For all sufficiently large times, \(u_i>0\) for
 all \(i\). Use \(Z_i,Y_i\) from \eqref{eq:positive} and put
 \[
@@ -564,11 +786,11 @@ with all real parts strictly below \(-\nu\), so its semigroup is
 \(O(e^{-(\nu+\delta')t})\) for some \(\delta'>0\) (omit this system
 if \(E=\{0\}\)). The discarded terms are
 \(O(R^2+R\norm{Y_1})=O(e^{-\epsilon t}R)\).
-Variation of constants yields a constant \(K\) with
+Variation of constants~\cite{Teschl} yields a constant \(K\) with
 \[
  e^{\nu t}R(t)\le K+K\int_{t_0}^t e^{-\epsilon r}e^{\nu r}R(r)\,dr .
 \]
-Gr\"onwall's inequality gives \(R=O(e^{-\nu t})\). In the \(D\)-system
+Gr\"onwall's inequality~\cite{AnalysisTools} gives \(R=O(e^{-\nu t})\). In the \(D\)-system
 the rescaled forcing is now \(O(e^{-\epsilon t})\). Its convolution
 with \(O(e^{-\delta't})\) vanishes, so \(D_i=o(e^{-\nu t})\).
 
@@ -660,33 +882,53 @@ limit for every solution. The proof does not assume a solution map.
 It constructs one using a bounded Lipschitz modification off the product
 of spheres and proves that the original field governs the resulting paths.
 
-\subsection{Two proof routes}
-Both arguments exploit the earliest possible failure. The formal proof
-works in an aligned orthonormal eigenbasis. The lemmas
-\proofline{645}{Diagonal.select} and \proofline{720}{Diagonal.ray} use lower bounds for the
-energy of a persistent spectral group in place of the extra coordinate
-in Lemma~\ref{lem:ray}. Analyticity and one-way crossings yield the
-alternative in \proofline{1205}{Row.classify}. For a fixed predecessor path the
-formal proof uses \proofline{1436}{rankOne} to construct a quadratic
-form that grows exponentially whenever it is positive on the difference
-of two nearby solutions. For solutions trapped in a small neighborhood,
-the form must therefore be nonpositive on all pairwise differences.
-Continuity extends this to the closure. Positive measure would force
-its difference set to contain a neighborhood of zero by Steinhaus'
-theorem, contradicting positivity in an expanding direction. A backward
-Gr\"onwall estimate, countably many neighborhoods and Fubini's theorem
-transfer the null-set result from \proofline{1796}{one\_more} to all
-rows in \proofline{2463}{Runs.allVisits}. A countable test at integer
-times handles measurability. This route proves the measure conclusion
-without the dimension estimate of Lemma~\ref{lem:graph}.
+\subsection{The symmetric restriction of DeepMind's statement}
+The proof in Sections~\ref{sec:row}--\ref{sec:dimension} ends at the
+surface-measure conclusion of Theorem~\ref{thm:main}. The later
+graph estimate, spacing law and Appendix~\ref{app:extension} are
+separate mathematical arguments. For the main result we additionally
+prove a version with the precise quantifiers of~\cite{DM}.
 
-The \href{\repourl/blob/\proofrev/verify.sh}{verification script} compiles with warnings treated as errors and
-reports only \code{propext}, \code{Classical.choice} and \code{Quot.sound}
-as axioms of the target theorem. A second Lean process loads the imports
-and \href{\repourl/blob/\proofrev/verification.txt}{replays all 500
-local declarations} through the same kernel over the imported libraries. Theorems~\ref{thm:sharp}
-and~\ref{thm:spacing}, the nonsymmetric argument, the translation between
-models and the comparison with prior work require separate assessment.
+The \href{https://github.com/google-deepmind/formal-papers-2024/blob/386f845dce130a8604f86e8df99303918c544a9f/arxiv/2411.04990/lean-toolchain}{upstream project} uses Lean~4.36.0. We compile a
+\href{\repourl/blob/\bridgerev/DeepMindStatement.lean}{source port}
+of the relevant definitions under Lean~4.24.0. The
+\href{\repourl/blob/\bridgerev/third_party/check_statement.py}{comparison script}
+checks the original proposition, five definitions of the dynamics
+and the uniform law from Tau Ceti~\cite{Tau}. After renaming the
+proposition, the only insertion is symmetry of the real linear map
+represented by \(V\). In particular we keep the bounds \(2\le d\),
+\(1\le n\), the complement and characteristic-polynomial premises,
+the product of uniform probabilities, and the condition on a nonzero
+projection onto \(L\). The
+\href{\repourl/blob/\bridgerev/DeepMindBridge.lean\#L90}{Lean theorem
+\code{symmetric\_multi\_top}} proves this restriction as follows.
+
+If \(Vv=rv\) with \(r>\lambda\), then for every \(u\in L\),
+\(\lambda\ip{u}{v}=\ip{Vu}{v}=\ip{u}{Vv}=r\ip{u}{v}\).
+Thus \(v\in L^\perp\). For \(v\ne0\) the strict complement inequality
+would give \(r\norm v^2=\ip{Vv}{v}<\lambda\norm v^2\), a contradiction.
+This supplies the upper bound in Theorem~\ref{thm:main}.
+The inclusive sum over \(j\le i\) splits bijectively into the self
+term and the indices \(j<i\). Distributing the reciprocal denominator
+over their weighted sum gives \eqref{eq:csa}. The tangent projection
+in~\cite{DM} divides by \(\norm{x_i}^2=1\). Every sphere-valued
+solution in~\cite{DM} satisfies the equation at all real times and
+therefore supplies a \code{CSAFlow} on nonnegative times.
+Finally the product of uniform laws is
+\(\sigma(\Sn)^{-n}\sigma^{\otimes n}\), by equality on rectangles,
+where \(\sigma\) comes from Lebesgue volume. Thus the almost-everywhere
+limit applies. Setting the first index to zero and the projected vector
+to \(P x_1(0)\) yields exactly the required conditional conclusion.
+
+\paragraph{Verification.}
+The \href{\repourl/blob/\bridgerev/verify.sh}{script} treats warnings
+as errors and checks the axioms of both target theorems. Each uses
+only \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+A fresh process for each module reloads its imports and
+\href{\repourl/blob/\bridgerev/verification.txt}{replays its local declarations}
+through the Lean kernel~\cite{Lean,Replay}. This checks the statements
+under the pinned dependencies. The source comparison across versions
+and the interpretation of the model are separate from kernel replay.
 
 \section{Numerical illustration}\label{sec:numeric}
 Figure~\ref{fig:spacing} shows why the two rates in
@@ -716,12 +958,12 @@ Besides the symmetric block above we tested
  R(\omega)=\begin{pmatrix}.6&-\omega\\\omega&.6\end{pmatrix}.
 \]
 These two examples fall under Appendix~\ref{app:extension}.
-Using NumPy's default generator with seed 20261221, we normalized seven
+Using NumPy's default generator~\cite{Numerics} with seed 20261221, we normalized seven
 independent standard Gaussian vectors and then drew a score matrix with
 independent \(N(0,1/6)\) entries. We reused the draw for every block.
 The triangle variant replaces the directions of the first three leading
 projections by angles \(0,2\pi/3,4\pi/3\), preserving their lengths.
-We integrated the original equations with SciPy's DOP853 solver,
+We integrated the original equations with SciPy's DOP853 solver~\cite{Numerics},
 relative tolerance \(2\times10^{-13}\) and absolute tolerance
 \(2\times10^{-15}\). The code divides the radial correction by
 \(\norm{x_i}^2\), which equals one on the sphere.
@@ -774,7 +1016,7 @@ where the proof uses a common return time.
 The \href{\repourl}{project repository} contains the Lean sources and
 dependency manifest, the verification log, the LaTeX source, the simulation
 and plotting scripts, and the complete numerical output. All numerical
-data are generated by the scripts. From the repository root, run
+data are generated by the scripts~\cite{Numerics}. From the repository root, run
 \code{lake exe cache get} and then \code{lake env bash verify.sh}
 to reproduce the Lean checks. Use \code{make -C paper paper} to build
 the manuscript. This preprint has not undergone peer review.
@@ -821,14 +1063,59 @@ sums. The product of squared differences between all distinct indexed
 unordered pair sums of roots of the characteristic polynomial is symmetric
 in the roots, hence polynomial in the matrix entries. It is nonzero
 for diagonal matrices with distinct powers of three. Its zero set is
-Lebesgue null in the space of lower blocks. This generic observation
+Lebesgue null in the space of lower blocks~\cite{Mityagin}. This generic observation
 does not settle a statement about every fixed value matrix.
 
+\subsection{A separate argument for the nonsymmetric case}
+Define \(\xi=\Nor(Px_1(0))\), \(u_i=\ip{\xi}{Px_i}\),
+\(z_i=Px_i-u_i\xi\), \(y_i=(I-P)x_i\). Equations~\eqref{eq:first},
+\eqref{eq:rows} and~\eqref{eq:positive} hold by the invariant splitting.
+The first follows by differentiating \(\Nor(e^{tV}x_1(0))\) and
+cancelling the scalar \(e^{\lambda t}\). All coordinates are bounded
+since \(P\) is fixed. The sign argument in Lemma~\ref{lem:capture}
+still applies. On the positive side \(\Gamma\ge h/\norm P\) and
+the propagator of the \(Y_i\)-equation from \(r\) to \(t\) is
+\(\exp(C\int_r^t q)\exp(-\int_r^t\Gamma)\).
+The first factor is bounded by the real Jordan form~\cite{Axler,Teschl}.
+Variation of constants with exponentially small forcing gives
+exponential decay of both ratios in~\eqref{eq:positive}, hence
+exponential capture by \(\xi\).
+
+\paragraph{Rescaling on the negative side.}
+Suppose henceforth that \(u_i\le-\epsilon\) eventually. Change time on the
+\emph{whole prefix} \((x_1,\ldots,x_i)\) by \(ds/dt=q,\ s(0)=0\).
+The new vector field is the old one divided by \(q\). The bounds
+\(e^{-2\norm A}/i\le q\le1\) give a complete flow and preserve exponential
+convergence. Write \(\ell=-u_i,\ w=z_i/\ell,\ v=y_i/\ell\) on this tail.
+A prime denotes \(d/ds\). Equation~\eqref{eq:rows} becomes
+\begin{equation}\label{eq:negative}
+ w'=aw+f,\qquad v'=(C+aI)v+g,\qquad a=\frac{H}{q\ell},
+\end{equation}
+where
+\[
+ f=\frac{\lambda}{q\ell}\sum_{j<i}p_{ij}z_j,\qquad
+ g=\frac{1}{q\ell}\sum_{j<i}p_{ij}By_j .
+\]
+The scalar \(a\) is bounded above and bounded away from zero, \(w,v\)
+are bounded, and \(f,g=O(e^{-\gamma s})\). Boundedness in the expanding
+\(w\)-equation entails
+\begin{equation}\label{eq:w}
+ w(s)=-\int_s^\infty \exp\!\left(-\int_s^r a(\tau)\,d\tau\right)f(r)\,dr
+       =O(e^{-\gamma s}).
+\end{equation}
+In particular \(x_i=\Nor(-\xi+w+v)\) is close to \(-\xi\) whenever
+\(s\) is large and \(v\) is small. The identity
+\(p_{ij}/q=\exp(x_i^\top A(x_j-x_i))\) then gives
+\begin{equation}\label{eq:a0}
+ a(s)\longrightarrow a_0:=\lambda(i-1)\exp(-2\xi^\top A\xi)
+ \quad\text{along every sequence with }s\to\infty,\ v(s)\to0 .
+\end{equation}
+It is important that this is a conditional limit. We have yet to prove
+that the last token has any limit at all.
+
 \subsection{Spectral direction at a sequence of times}
-The equations of Section~\ref{sec:row} remain valid with the oblique
-projection. The coordinates remain bounded, and \(e^{tC}\) decays
-exponentially by real Jordan form. We replace Lemma~\ref{lem:ray} by
-the following version.
+We use an auxiliary scalar in the following argument for nonsymmetric values.
+The argument of Lemma~\ref{lem:ray} used the energy of the persistent group.
 
 \begin{lemma}\label{lem:period}
 Under the hypotheses of Theorem~\ref{thm:period}, in the negative
@@ -840,25 +1127,54 @@ is eventually nonzero and for some \(r\in\re\spec B\)
 \]
 \end{lemma}
 \begin{proof}
-Use a real Jordan basis and group the coordinates by real part
-\(\rho_j\) of \(C\). In these coordinates
+If \(E=\{0\}\), then \(v=0\). Otherwise use a real Jordan basis~\cite{Axler,Teschl} and group the coordinates by
+real part \(\rho_j\) of \(C\). In these coordinates
 \(C_j=\rho_jI+S_j+N_j\), where \(S_j\) is skew-symmetric, \(N_j\)
-is nilpotent, and they commute. Equip the coordinates with an auxiliary
-Euclidean norm. Adjoin the scalar in Lemma~\ref{lem:ray} and scale the
-Jordan chains so that \(\norm{N_j}<d_0/8\), where \(d_0\) includes
-the gap to the auxiliary real part. These changes of norm preserve
-boundedness, exponential smallness and \eqref{eq:a0}.
-
-In the identity for the mass derivative \eqref{eq:cut} use
+is nilpotent, and they commute. Equip these coordinates with an auxiliary
+Euclidean norm. Write \(v_j,g_j\) for the corresponding components.
+Choose \(0<\eta<\gamma\) with \(\rho_*=-a_0-\eta\) different from
+all \(\rho_j\). Adjoin \(v_*=e^{-\eta s}\), \(g_*=0\).
+Let \(d_0>0\) be the least gap between the resulting distinct real
+parts, including \(\rho_*\). Scale the Jordan chains so that
+\(\norm{N_j}<d_0/8\). The fixed coordinate changes preserve boundedness,
+exponential smallness and~\eqref{eq:a0}. On the original groups put
 \[
  b_j=a+\rho_j+\frac{\ip{v_j}{N_jv_j}}{\norm{v_j}^2},\qquad b_*=-\eta ,
 \]
-setting the quotient to zero at \(v_j=0\). The skew term contributes
-zero. Across a cut the difference for two original groups is at least
-\(3d_0/4\). For the auxiliary coordinate use the same two regions as
-in Lemma~\ref{lem:ray}. The gap remains positive in the small region
-and the auxiliary mass is exponentially small elsewhere. Thus
-\eqref{eq:cutbound} still holds. If the auxiliary coordinate dominates
+using zero for the quotient at \(v_j=0\). Since the skew term contributes
+zero, \((\norm{v_j}^2)'=2b_j\norm{v_j}^2+2\ip{v_j}{g_j}\).
+Put
+\[
+ D=\sum_j\norm{v_j}^2,\qquad M_j=\frac{\norm{v_j}^2}{D},
+ \qquad U=\sum_{j\in J_+}M_j .
+\]
+Both sums defining \(D\) and the mass distribution include the extra
+coordinate. Here \(J_+,J_-\) form any nontrivial cut into higher and lower
+values of \(\rho\). Differentiating gives
+\begin{equation}\label{eq:cut}
+ U'=2\sum_{j\in J_+,\,k\in J_-} M_jM_k(b_j-b_k)
+             +O\!\left(\frac{\norm g}{\sqrt D}\right).
+\end{equation}
+Indeed, the two forcing terms from differentiating the numerator and
+denominator are each bounded by \(2\norm g/\sqrt D\). This is
+\(O(e^{-(\gamma-\eta)s})\) since \(D\ge e^{-2\eta s}\).
+
+For two original groups across a cut \(b_j-b_k\ge 3d_0/4\).
+For a pair involving the extra coordinate write
+\(b_*=a+\rho_*+(a_0-a)\). By~\eqref{eq:a0}, for some \(r_0>0\)
+and all large \(s\), \(\norm v\le r_0\) implies \(|a-a_0|<d_0/4\),
+so the gap remains positive. Otherwise
+\(M_*\le r_0^{-2} e^{-2\eta s}\) and all \(b_j\) are bounded.
+Summing across the cut, \(\sum_{j\in J_+,k\in J_-} M_jM_k=U(1-U)\).
+Consequently for some \(c,\sigma>0\),
+\begin{equation}\label{eq:cutbound}
+ U'\ge cU(1-U)-O(e^{-\sigma s}).
+\end{equation}
+The negative part of \(U'\) is integrable. Since \(0\le U\le1\), the
+positive part is integrable too, so \(U\) has a limit. A limit strictly
+between zero and one would give \(U'\) bounded away from zero, a
+contradiction. The nested cuts imply one \(M_j\to1\).
+If the auxiliary coordinate dominates
 we have \(v\to0\). Otherwise one group \(j\) has \(M_j\to1\) and
 \(\norm{v_j}\ge e^{-\eta s}/2\) eventually.
 
@@ -932,8 +1248,9 @@ The sampled prefix thus converges to a fixed point of \(\Phi_T\).
 On the resulting periodic trajectory \(u_i<0\) throughout, since a
 crossing of zero cannot reverse. In the last-token variation with
 predecessors fixed, \(f=0,\ w=0\), and \(\delta w'=a\,\delta w\).
-The predecessor rows have zero last-token derivative along this orbit
-as in Section~\ref{sec:dimension}. Thus the derivative of \(\Phi_T\)
+The predecessor rows have zero last-token derivative along this orbit.
+Indeed the original predecessor velocity vanishes, so differentiating
+the rescaling factor \(1/q\) contributes zero. Thus the derivative of \(\Phi_T\)
 has at least \(m-1\) eigenvalues equal to
 \(\exp(\int_0^T a(s)\,ds)>1\), also for the equilibrium at \(-\xi\).
 For each \(i\) the maps needed correspond to the finite list
@@ -1124,6 +1441,59 @@ revision \texttt{7cb8ba21}, 20 October 2026} and
 S.~A.~Carrillo.
 \href{https://doi.org/10.5802/crmath.271}{A quick proof of the regularity of the flow of analytic vector fields}.
 \emph{Comptes Rendus Math\'ematique} 359(9), 1155--1159, 2021.
+
+\bibitem{Axler}
+S.~Axler. \href{https://linear.axler.net/}{\emph{Linear Algebra Done Right}},
+4th ed., Springer, 2024. Chs.~6--9 (orthogonality, spectral theorem and Jordan form).
+
+\bibitem{Teschl}
+G.~Teschl. \href{https://www.mat.univie.ac.at/~gerald/ftp/book-ode/}{\emph{Ordinary Differential Equations and Dynamical Systems}}.
+AMS, Graduate Studies in Mathematics 140, 2012. Chs.~2--3 (existence, dependence on initial data and linear systems).
+
+\bibitem{AnalysisTools}
+The mathlib Community. Mathlib~4.24.0.
+\mlref{Analysis/ODE/PicardLindelof}{593}{Picard--Lindel\"of},
+\mlref{Analysis/ODE/Gronwall}{198}{trajectory comparison},
+\mlref{Analysis/Calculus/MeanValue}{180}{boundary comparison},
+\mlref{Analysis/Analytic/Uniqueness}{219}{analytic identity theorem},
+\mlref{Analysis/Calculus/ContDiff/RCLike}{68}{strict differentiability}.
+
+\bibitem{Tao}
+T.~Tao. \href{https://terrytao.wordpress.com/wp-content/uploads/2012/12/gsm-126-tao5-measure-book.pdf}{\emph{An Introduction to Measure Theory}}.
+AMS, Graduate Studies in Mathematics 126, 2011. Exercise~1.6.8 and Corollaries~1.7.19, 1.7.23.
+
+\bibitem{MeasureTools}
+The mathlib Community. Mathlib~4.24.0.
+\mlref{MeasureTheory/Measure/Haar/Basic}{621}{Steinhaus},
+\mlref{MeasureTheory/Measure/Hausdorff}{718}{Lipschitz images},
+\mlref{Topology/Bases}{822}{countable covers},
+\mlref{MeasureTheory/Measure/Prod}{403}{product null sets},
+\mlref{MeasureTheory/Constructions/HaarToSphere}{57}{sphere measure},
+\mlref{MeasureTheory/Constructions/Pi}{375}{product pushforward}.
+
+\bibitem{Falconer}
+K.~Falconer. \emph{Fractal Geometry: Mathematical Foundations and Applications},
+2nd ed., Wiley, 2003. \href{https://www.ma.imperial.ac.uk/~jswlamb/M345PA46/F03\%20chap\%202.pdf}{Chapter~2}, Hausdorff measure, countable stability and Lipschitz maps.
+
+\bibitem{Tau}
+The Tau Ceti contributors. \href{https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Probability/Distributions/Uniform/Sphere/Basic.lean\#L72-L80}{Uniform sphere measure}.
+Revision \code{d91980bd}, as
+\href{https://github.com/google-deepmind/formal-papers-2024/blob/386f845dce130a8604f86e8df99303918c544a9f/arxiv/2411.04990/lake-manifest.json}{pinned by Google DeepMind}.
+
+\bibitem{Replay}
+Lean Team. \href{https://github.com/leanprover/lean4/blob/v4.24.0/src/Lean/Replay.lean}{\code{Lean.Environment.replay}}, Lean~4.24.0.
+
+\bibitem{Numerics}
+NumPy developers. \href{https://numpy.org/doc/stable/reference/random/generator.html}{Random generator}.
+SciPy developers. \href{https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html}{Initial value solver and DOP853}.
+\href{\repourl/blob/\proofnumerics/experiments/requirements.txt}{Package versions},
+\href{\repourl/blob/\proofnumerics/experiments/check_attention.py}{simulation},
+\href{\repourl/blob/\proofnumerics/experiments/plot_spacing.py}{plot},
+\href{\repourl/blob/\proofnumerics/experiments/results.txt}{output}.
+
+\bibitem{Mityagin}
+B.~S.~Mityagin. The zero set of a real analytic function.
+\emph{Mathematical Notes} 107, 529--530, 2020. \arx{1512.07276}.
 \end{thebibliography}
 
 \vfill

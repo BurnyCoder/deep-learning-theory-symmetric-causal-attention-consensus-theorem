@@ -4,18 +4,25 @@
 
 [Read the paper](paper/causal-attention.pdf) · [LaTeX source](paper/causal-attention.tex) · [Source bundle](archive/causal-attention-source.tar.gz) · [Lean theorem](SymmetricConjecture2.lean#L3133) · [Verification log](verification.txt) · [Numerical examples](experiments/check_attention.py)
 
-**Preprint, 21 December 2026.** For a continuous causal attention head with a symmetric value matrix, a positive largest eigenvalue of multiplicity at least two forces almost every initial sequence to converge to the normalized leading projection of its first token. The result holds for every positive finite length and each fixed score matrix. It gives the symmetric case of Conjecture 2 of Karagodin, Polyanskiy and Rigollet.
+**Start with the [step-by-step guide](guide/README.md) or [download the guide with the Lean proof](guide/consensus-guide.pdf).** The [two-arrow example](guide/01-start.md) introduces the question from scratch. Each chapter pairs the mathematical argument with the actual Lean code. [Chapter 7](guide/07-deepmind.md) explains the [source comparison with Google DeepMind](third_party/README.md).
+
+**Preprint, 21 December 2026.** For a continuous causal attention head with a symmetric value matrix, a positive largest eigenvalue of multiplicity at least two forces almost every initial sequence to converge to the normalized leading projection of its first token. The result holds for every positive finite length and each fixed score matrix. It gives the symmetric case of [Conjecture 2 of Karagodin, Polyanskiy and Rigollet](https://arxiv.org/pdf/2411.04990#page=5).
 
 ## What is proved and what is verified
 
-| Result in the paper | Scope | Verification |
+| Result | Scope | Verification |
 | --- | --- | --- |
-| Theorem 1 | Global existence and uniqueness for every initial configuration, and the almost-everywhere limit for symmetric values | [Lean 4 source](SymmetricConjecture2.lean) and [kernel replay](ReplayProof.lean) |
-| Theorem 2 | Sharp exceptional-set dimension bound and converse when consensus is required for every score matrix | Mathematical proof in Sections 2–4 |
-| Theorem 3 | Vector spacing asymptotic and generic logarithmic decay exponent | Mathematical proof in Section 5 |
-| Theorem 8 | Extension to a semisimple real leading eigenvalue with a strict real-part gap and a common period within each lower spectral group | Mathematical proof in Appendix A |
+| Theorem 1 | Global existence and uniqueness for every initial configuration, and the almost-everywhere limit for symmetric values | [Lean 4 theorem](SymmetricConjecture2.lean#L3133) and [kernel replay](ReplayProof.lean) |
+| Section 6.2 | [DeepMind's Conjecture 2](DeepMindStatement.lean#L66-L86) with [one added premise](DeepMindStatement.lean#L89-L110) requiring symmetry of the value operator | [Lean 4 proof](DeepMindBridge.lean#L90) and [verification record](verification.txt) |
+| Theorem 2 | Sharp exceptional-set dimension bound and converse when consensus is required for every score matrix | [Mathematical proof in Sections 2–4](paper/causal-attention.pdf#page=3) |
+| Theorem 3 | Vector spacing asymptotic and generic logarithmic decay exponent | [Mathematical proof in Section 5](paper/causal-attention.pdf#page=10) |
+| Theorem 8 | Extension to a semisimple real leading eigenvalue with a strict real-part gap and a common period within each lower spectral group | [Mathematical proof in Appendix A](paper/causal-attention.pdf#page=13) |
 
-The full nonsymmetric Conjecture 2 is outside these results. The formal theorem is `CSA.symmetric_conjecture_two`. Section 6 explains how the definitions match the paper and where the two proofs use different arguments. The preprint has not undergone peer review. OpenAI ChatGPT and Codex were used to develop the arguments, write the formalization and numerical code, research prior work, and prepare the manuscript.
+The proof of Theorem 1 in [Sections 2–4.3](paper/causal-attention.pdf#page=3) follows `CSA.symmetric_conjecture_two`. It ends with the transfer to surface measure. The dimension argument in Section 4.4 starts the additional results. **Theorems 2, 3 and 8 have paper proofs only.** The full nonsymmetric Conjecture 2 is outside these results. The preprint has not undergone peer review.
+
+[Section 6](paper/causal-attention.pdf#page=11) and the [statement audit](third_party/README.md) explain the scope of the second Lean theorem, `Papers.arxiv_2411_04990.symmetric_multi_top`. We compared seven definitions against the pinned source files. The [original proposition](https://github.com/google-deepmind/formal-papers-2024/blob/386f845dce130a8604f86e8df99303918c544a9f/arxiv/2411.04990/Papers/arxiv_2411_04990/Defs.lean#L691-L711) is preserved. Its specialized copy changes the name and inserts `(matrixToCLM V).toLinearMap.IsSymmetric` under the matrix quantifiers. [DeepMind's project](https://github.com/google-deepmind/formal-papers-2024/blob/386f845dce130a8604f86e8df99303918c544a9f/arxiv/2411.04990/lean-toolchain) uses Lean 4.36.0. The comparison is at the source level, with the selected definitions and proof compiled locally on [Lean 4.24.0](lean-toolchain).
+
+OpenAI ChatGPT and Codex were used to develop the arguments, write the formalization and numerical code, research prior work, and prepare the manuscript.
 
 ## Relation to prior work
 
@@ -33,7 +40,7 @@ See the [paper](paper/causal-attention.pdf) for the full comparison and bibliogr
 
 Let $E$ be a finite-dimensional real inner product space. Fix any two linear operators $Q,K$ on $E$, any real $\beta$, and a symmetric linear operator $V$. Suppose $\lambda>0$ bounds all eigenvalues of $V$ from above and $L=\ker(V-\lambda I)$ has dimension at least two. The dimension condition implies that $\lambda$ is itself an eigenvalue.
 
-For any positive finite number of tokens on the unit sphere, consider
+For any positive finite number of tokens on the unit sphere, the [definition of the dynamics](SymmetricConjecture2.lean#L2987-L3002) is
 
 $$
 p_{ij}(x) =
@@ -46,7 +53,7 @@ $$
 \dot x_i=h_i(x)-\langle x_i,h_i(x)\rangle x_i.
 $$
 
-The formal result has two conclusions.
+The [formal result](SymmetricConjecture2.lean#L3133-L3164) has two conclusions.
 
 1. For **every** initial configuration there is a solution on all nonnegative times. Any two solutions with that initialization agree on those times.
 2. For **almost every** initial configuration $u$ under product surface measure, $P_Lu_0\ne 0$ and every solution satisfies
@@ -55,22 +62,29 @@ $$
 \forall i,\quad \lim_{t\to\infty} x_i(t)=\frac{P_Lu_0}{\|P_Lu_0\|}.
 $$
 
-Here $P_L$ is orthogonal projection onto $L$. The paper calls this the normalized $L$-component. Lean uses zero-based indexing, so $u_0$ is the paper's first token. The exceptional set can depend on the fixed operators and $\beta$.
+Here $P_L$ is orthogonal projection onto $L$. The [original paper, Conjecture 2](https://arxiv.org/pdf/2411.04990#page=5) calls this the “normalized $L$-component” but prints a complementary-space subscript. We follow the words and [DeepMind’s interpretation in item 9](https://github.com/google-deepmind/formal-papers-2024/blob/386f845dce130a8604f86e8df99303918c544a9f/arxiv/2411.04990/README.md). Lean uses zero-based indexing, so $u_0$ is the paper's first token. The exceptional set can depend on the fixed operators and $\beta$.
 
 ## Reproduce the Lean checks
 
-Use Lean and Lake through [elan](https://github.com/leanprover/elan). The project pins Lean 4.24.0 and Mathlib v4.24.0. Run the following from the repository root.
+Use Lean and Lake through [elan](https://github.com/leanprover/elan). The project pins [Lean 4.24.0](lean-toolchain) and [Mathlib v4.24.0](lake-manifest.json). The full check requires Bash, Python 3 and either `sha256sum` or `shasum`. Run the following from the repository root.
 
 ```bash
 lake exe cache get
 lake env bash verify.sh
 ```
 
-The first command requires network access and enough space for Mathlib. If you have an existing Mathlib v4.24.0 project and matching Lean toolchain, the single proof file can also be checked with `lake env lean -DwarningAsError=true SymmetricConjecture2.lean` inside that project. The full script requires Bash and either sha256sum or shasum.
+The first command downloads the Mathlib cache. If you have a matching environment and want to check only Theorem 1, use `lake env lean -DwarningAsError=true SymmetricConjecture2.lean`. The full [verification script](verify.sh) hashes the sources, checks the upstream declaration digests, compiles all three modules with warnings treated as errors, checks the axiom lists of both target theorems, and runs [ReplayProof.lean](ReplayProof.lean) once per module.
 
-The script computes source hashes, compiles the entire proof with warnings treated as errors, checks the axiom list, and runs [ReplayProof.lean](ReplayProof.lean) against the fresh output. The replay program starts a second Lean process with the proof's imports, checks that the target theorem is absent, rejects local axiom declarations and skipped declarations, and calls `Lean.Environment.replay` on the module. Both checks use Lean's kernel. Mathlib and Lean's own imports are the dependency base. The replay checks the new module only.
+In each fresh process the replay program loads that module’s imports, checks the target is absent, rejects new axioms and any declarations that would be skipped, then submits the module’s declarations to [Lean’s kernel replay implementation](https://github.com/leanprover/lean4/blob/v4.24.0/src/Lean/Replay.lean). The dependency base includes Lean and Mathlib. The [recorded run](verification.txt) used the pinned Lean toolchain and a cached Mathlib build on `LEAN_PATH`. All 536 local declarations passed replay, comprising 500 in the main proof, 26 in the statement module and 10 in the final proof. The two target theorems each report `propext`, `Classical.choice` and `Quot.sound`.
 
-[verification.txt](verification.txt) records the run. The build used the pinned dependency sources and Mathlib cache already on disk via Lake's local package overrides. The archive contains no compiled proof objects. The checked source is identified by its SHA-256 digest in the log.
+Two additional checks are available from the repository root. The [first](third_party/check_statement.py) fetches both pinned upstream sources for a direct text comparison. The [second](guide/build.py) compares all 93 Lean passages in the guide with the three local source files.
+
+```bash
+python3 third_party/check_statement.py --online
+python3 guide/build.py
+```
+
+See [the guide build instructions](guide/README.md#check-and-build-the-guide) to recreate the linked PDF.
 
 The [original Lean archive](archive/SymmetricConjecture2-Lean4.zip) preserves the initial stand-alone proof package. The current manuscript and replication instructions are in this repository.
 
@@ -109,28 +123,30 @@ python3 experiments/check_attention.py
 python3 experiments/plot_spacing.py
 ```
 
-The [complete output](experiments/results.txt) contains all six runs and two controls. The input generator uses seed 20261221. Table 1 reports the two negative log slopes and the final full-vector discrepancy. Figure 1 uses the symmetric run with three prescribed leading directions and is saved as [spacing.pdf](paper/spacing.pdf). Floating-point results may vary by platform. These examples illustrate finite-time behavior and play no role in the Lean proof.
+The [complete output](experiments/results.txt) contains all six runs and two controls. The [input generator](experiments/check_attention.py) uses seed 20261221. Table 1 reports the two negative log slopes and the final full-vector discrepancy. Figure 1 uses the symmetric run with three prescribed leading directions and is saved as [spacing.pdf](paper/spacing.pdf). Floating-point results may vary by platform. These examples illustrate finite-time behavior and play no role in the Lean proof.
 
 ## Audit the statement
 
 | Lean declaration | Interpretation |
 | --- | --- |
-| `CSA.bilinear` | The logit is $\beta\langle Qx,Ky\rangle$. |
-| `CSA.before`, `CSA.drive` | For token $i$, the previous tokens are indexed by `Fin i.val`. The current token is a separate summand in both numerator and denominator. |
-| `CSA.drift`, `CSA.CSAFlow` | The tangent projection, initial conditions, unit norm, and ODE. Paths are functions of real time with an ordinary derivative at zero. Only nonnegative time is constrained by the equation and uniqueness. |
-| `CSA.Sph`, `Measure.pi`, `Measure.toSphere` | The unit sphere and product of its surface measures obtained from additive Haar measure. Normalizing the surface measures leaves their null sets unchanged. |
-| `CSA.proj`, `CSA.normalized` | Mathlib's orthogonal projection onto the eigenspace and multiplication by the reciprocal norm. The main theorem explicitly rules out zero projection almost everywhere. |
-| `CSA.symmetric_conjecture_two` | The assumptions and both conclusions above, with `n+1` tokens. No pre-existing solution family is assumed. |
+| [`CSA.bilinear`](SymmetricConjecture2.lean#L2896) | The logit is $\beta\langle Qx,Ky\rangle$. |
+| [`CSA.before`](SymmetricConjecture2.lean#L1934), [`CSA.drive`](SymmetricConjecture2.lean#L2987) | For token $i$, the previous tokens are indexed by `Fin i.val`. The current token is a separate summand in both numerator and denominator. |
+| [`CSA.drift`](SymmetricConjecture2.lean#L2992), [`CSA.CSAFlow`](SymmetricConjecture2.lean#L2998) | The tangent projection, initial conditions, unit norm, and ODE. Paths are functions of real time with an ordinary derivative at zero. Only nonnegative time is constrained by the equation and uniqueness. |
+| [`CSA.Sph`](SymmetricConjecture2.lean#L2733), [`Measure.pi`](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Constructions/Pi.lean), [`Measure.toSphere`](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Constructions/HaarToSphere.lean#L57) | The unit sphere and product of its surface measures obtained from additive Haar measure. Normalizing the surface measures leaves their null sets unchanged. |
+| [`CSA.proj`](SymmetricConjecture2.lean#L3063), [`CSA.normalized`](SymmetricConjecture2.lean#L3064) | Mathlib's orthogonal projection onto the eigenspace and multiplication by the reciprocal norm. The main theorem explicitly rules out zero projection almost everywhere. |
+| [`CSA.symmetric_conjecture_two`](SymmetricConjecture2.lean#L3133) | The assumptions and both conclusions above, with `n+1` tokens. No pre-existing solution family is assumed. |
 
 ## How the Lean proof fits together
 
 Section numbers below refer to [SymmetricConjecture2.lean](SymmetricConjecture2.lean).
 
-- **Sections 1–8** work in an eigenbasis aligned with the first token's leading projection. Once all earlier tokens approach the pole exponentially, a token eventually stays in one of two hemispheres. On the positive side it converges exponentially. On the negative side the projective coordinates satisfy a perturbed diagonal equation. `Diagonal.ray` selects a dominant group of modes. Analyticity and a one-dimensional crossing argument force convergence to a frozen equilibrium in `Row.classify`.
-- **Sections 9–14** treat the difficult exceptional set. At a frozen equilibrium in the negative chart, the derivative has a diagonal part and a rank-one term. A second leading direction supplies expansion. `rankOne` constructs a quadratic form whose growth persists for differences of nearby solutions, including in the presence of neutral modes. Bounded trajectories remaining there must have nonpositive quadratic form on their pairwise differences. Steinhaus' theorem rules out positive measure. A countable cover and a backward Grönwall estimate transfer this fact to initial conditions. The result is `one_more`.
-- **Sections 15–20** handle the first token, changes of basis, measurability and causality. A countable test at integer times makes the Fubini argument explicit. `Runs.allVisits` assembles the induction for arbitrary sequence lengths.
-- **Sections 21–23** obtain a global solution by modifying the vector field away from the product of spheres, then prove unit norm is preserved. The modification equals the original field on the invariant set. The angular measure calculation gives the surface law in the theorem.
-- **Sections 24–26** use Mathlib's spectral theorem to reconstruct the original symmetric operator. They identify the projection, recover the original attention ODE, and discharge all intermediate hypotheses.
+- **[Sections 1–8](SymmetricConjecture2.lean#L25-L1258)** work in an eigenbasis aligned with the first token's leading projection. Once all earlier tokens approach the pole exponentially, a token eventually stays in one of two hemispheres. On the positive side it converges exponentially. On the negative side the projective coordinates satisfy a perturbed diagonal equation. `Diagonal.ray` selects a dominant group of modes. Analyticity and a one-dimensional crossing argument force convergence to a frozen equilibrium in `Row.classify`.
+- **[Sections 9–14](SymmetricConjecture2.lean#L1259-L1820)** treat the difficult exceptional set. At a frozen equilibrium in the negative chart, the derivative has a diagonal part and a rank-one term. A second leading direction supplies expansion. `rankOne` constructs a quadratic form whose growth persists for differences of nearby solutions, including in the presence of neutral modes. Bounded trajectories remaining there must have nonpositive quadratic form on their pairwise differences. Steinhaus' theorem rules out positive measure. A countable cover and a backward Grönwall estimate transfer this fact to initial conditions. The result is `one_more`.
+- **[Sections 15–20](SymmetricConjecture2.lean#L1821-L2500)** handle the first token, changes of basis, measurability and causality. A countable test at integer times makes the Fubini argument explicit. `Runs.allVisits` assembles the induction for arbitrary sequence lengths.
+- **[Sections 21–23](SymmetricConjecture2.lean#L2501-L2854)** obtain a global solution by modifying the vector field away from the product of spheres, then prove unit norm is preserved. The modification equals the original field on the invariant set. The angular measure calculation gives the surface law in the theorem.
+- **[Sections 24–26](SymmetricConjecture2.lean#L2855-L3166)** use Mathlib's spectral theorem to reconstruct the original symmetric operator. They identify the projection, recover the original attention ODE, and discharge all intermediate hypotheses.
+
+The [final Lean module](DeepMindBridge.lean) reindexes the inclusive attention sum, translates the paths, derives the spectral bound and transfers the conclusion to a product of uniform probabilities. [Chapter 7](guide/07-deepmind.md) explains each step.
 
 ## Verification dependencies
 

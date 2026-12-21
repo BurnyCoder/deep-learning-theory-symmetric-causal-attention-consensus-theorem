@@ -1,0 +1,48 @@
+# How one token steers the others
+
+**Libor Burian also known as Burny** · [Read from the beginning](01-start.md) · [Print or read the linked PDF](consensus-guide.pdf) · [Research paper](../paper/causal-attention.pdf)
+
+Imagine two arrows of length one. The first stays still. The second keeps turning toward it. If the second arrow points exactly backward, the part of the pull that would turn it vanishes. How much does that one exception matter when we have a whole list of moving arrows?
+
+The [first chapter](01-start.md) works through that question for two arrows. Starting with arithmetic, it introduces vectors, rates of change, attention and the meaning of “almost every.” Later chapters follow the proof of [Theorem 1](../SymmetricConjecture2.lean#L3133) and its [specialization to Google DeepMind's statement](../DeepMindBridge.lean#L90). The guide states the general results it uses from calculus, linear algebra and measure theory, with sources for further study. The [paper](../paper/causal-attention.pdf) gives a shorter presentation and additional results in Theorems 2, 3 and 8. Those additional proofs are mathematical arguments outside the Lean verification.
+
+## Read the proof
+
+| Chapter | Question | Paper | PDF page |
+| --- | --- | --- | ---: |
+| [1. How one token steers the others](01-start.md) | What does the prediction say, and how do you read it in Lean? | §1 | 2 |
+| [2. Choosing coordinates and constructing the motion](02-flow.md) | Why does the equation have a unique solution for all future times? | §2.1 | 8 |
+| [3. Making the first direction visible](03-rows.md) | What forces an arrow to choose a side and then stay there? | §§2.2–2.3 | 13 |
+| [4. Why a token on the opposite side has a limit](04-limits.md) | What prevents its direction and its distance from oscillating forever? | §3 | 17 |
+| [5. Why opposite-side limits are rare](05-volume.md) | How can a family of paths end up occupying zero volume? | §§4.1–4.2 | 21 |
+| [6. From one row to all tokens](06-consensus.md) | How do results for individual arrows imply the claim for almost every list? | §4.3 | 25 |
+| [7. Matching the Google DeepMind statement](07-deepmind.md) | Which assumptions are preserved, and how does the checked theorem imply the desired conclusion? | §6 | 29 |
+
+On GitHub, expand **Lean 4** beneath each argument. The 93 passages include all 3,394 source lines, with the original line numbers and links to the [checked revision](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/tree/f3f0450742c90333135340a37d10726942c03bc9). A section’s **Sources** links point to background mathematics, previous results or library implementations. For a derivation made here, the accompanying Lean passage is the primary reference.
+
+In the [PDF](consensus-guide.pdf), the numbered **Lean** links jump to the relevant code starting on page 32. The shaded headings take you back. The right margin gives a page number to use in print. **Source** opens the exact lines online. If a browser preview ignores internal links, open the downloaded PDF in a PDF reader. Long lines wrap in print. The complete files are in compilation order, while the passages follow the order of the explanations.
+
+| PDF label | Source | Purpose |
+| --- | --- | --- |
+| Lean | [SymmetricConjecture2.lean](../SymmetricConjecture2.lean) | Theorem 1, including existence, uniqueness and the limit |
+| Lean S | [DeepMindStatement.lean](../DeepMindStatement.lean) | The upstream definitions and the single added symmetry condition |
+| Lean B | [DeepMindBridge.lean](../DeepMindBridge.lean) | The proof using DeepMind’s choices of sums, paths and probabilities |
+
+The [statement comparison](../third_party/README.md) records both upstream revisions and the difference in Lean versions. The [verification record](../verification.txt) reports the kernel checks. Reading a proof and verifying a proof term answer different questions. The first helps you decide whether the definitions describe the intended model. The second checks that the stated conclusion follows from the formal assumptions.
+
+## Check and build the guide
+
+From the repository root, run `python3 guide/build.py` with Python 3.10 or later. This check uses the standard library. It compares every displayed Lean passage with the cited source lines, verifies the source links, and rejects missing or repeated lines. To compile and replay the proof itself, follow the [Lean instructions](../README.md#reproduce-the-lean-checks).
+
+To rebuild the reading edition install [Pandoc](https://pandoc.org/installing.html), [TeX Live](https://tug.org/texlive/) including pdfLaTeX, and the fonts DejaVu Sans Mono, Noto Sans Math and Noto Sans Canadian Aboriginal. Run the following in a Python environment.
+
+```bash
+python3 -m pip install PyMuPDF reportlab
+python3 guide/build.py --pdf
+```
+
+The [build script](build.py) uses [Pandoc’s Markdown reader](https://pandoc.org/MANUAL.html#pandocs-markdown), [layout.tex](layout.tex), [ReportLab](https://docs.reportlab.com/reportlab/userguide/) and [PyMuPDF](https://pymupdf.readthedocs.io/en/latest/page.html). It looks for the `dejavu/` and `noto/` font directories under `/usr/share/fonts/truetype`. Set `GUIDE_FONTS` to a different parent directory if necessary. It checks the source passages before typesetting and the links between prose and code after assembly.
+
+**AI disclosure**
+
+Proof generated by ChatGPT. Libor Burian also known as Burny pointed ChatGPT at this problem.
