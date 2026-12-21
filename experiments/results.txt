@@ -1,0 +1,77 @@
+Random initial directions
+symmetric
+  final ratios to token 1 vs token 2 [0.        1.        1.9990079 2.9970783 3.9942557 4.9905735 5.986066 ]
+  max unit-norm drift 1.53e-14
+  estimated exponents (pair, radius) 0.5000002  0.1800002
+   t     max distance to limit    first pair      profile error
+   0              1.67636          1.61822            5.68202
+  10             0.066253        0.0150037            2.27212
+  20           0.00620869      0.000100956           0.705782
+  30           0.00102287      6.80221e-07           0.171046
+  40          0.000169078      4.58327e-09          0.0364412
+  46           5.7418e-05      2.28187e-10          0.0139418
+  change in fitted pair rate, tighter tolerance 4.69e-08
+Jordan
+  final ratios to token 1 vs token 2 [0.        1.        1.9990596 2.9972373 3.9945743 4.991108  5.9868693]
+  max unit-norm drift 2.72e-14
+  estimated exponents (pair, radius) 0.5000000  0.4998592
+   t     max distance to limit    first pair      profile error
+   0              1.67636          1.61822            5.68202
+  10            0.0475105        0.0112316            2.08018
+  20          0.000417633      7.47148e-05           0.643296
+  30          3.00148e-06      5.03341e-07           0.159022
+  40          2.03948e-08      3.39148e-09          0.0342174
+  46          1.01502e-09      1.68852e-10          0.0131309
+  change in fitted pair rate, tighter tolerance 8.52e-08
+rotating
+  final ratios to token 1 vs token 2 [0.        1.        1.9990288 2.9971276 3.9943301 4.9906632 5.9861579]
+  max unit-norm drift 6.94e-14
+  estimated exponents (pair, radius) 0.5000008  0.4005421
+   t     max distance to limit    first pair      profile error
+   0              1.67636          1.61822            5.68202
+  10            0.0625182       0.00551303            10.8651
+  20           0.00042975      3.25875e-05            0.80154
+  30          7.10353e-06       2.1897e-07           0.175283
+  40          1.28535e-07      1.47533e-09          0.0364741
+  46          1.16417e-08      7.34523e-11          0.0138839
+  change in fitted pair rate, tighter tolerance 1.4e-07
+First three projected directions form a triangle
+symmetric
+  final ratios to token 1 vs token 2 [0.        1.        1.9986176 2.9959294 3.9919959 4.9868676 5.9805883]
+  max unit-norm drift 1.18e-14
+  estimated exponents (pair, radius) 0.5000023  0.1800016
+   t     max distance to limit    first pair      profile error
+   0               1.6181          1.71827            5.66559
+  10             0.120008        0.0379469            3.01006
+  20           0.00633717      0.000254943           0.973459
+  30             0.001023      1.71721e-06            0.23783
+  40          0.000169078      1.15699e-08          0.0507448
+  46          5.74181e-05      5.76025e-10          0.0194171
+  change in fitted pair rate, tighter tolerance 5.8e-09
+Jordan
+  final ratios to token 1 vs token 2 [0.        1.        1.9986931 2.9961608 3.9924667 4.9876634 5.9817956]
+  max unit-norm drift 2.89e-14
+  estimated exponents (pair, radius) 0.5000000  0.4990156
+   t     max distance to limit    first pair      profile error
+   0               1.6181          1.71827            5.66559
+  10            0.0610282        0.0168594             2.6111
+  20           0.00058302      0.000110923           0.865521
+  30          4.36241e-06      7.47144e-07            0.21833
+  40          3.00768e-08       5.0342e-09          0.0473333
+  46          1.50206e-09      2.50638e-10          0.0182054
+  change in fitted pair rate, tighter tolerance 1.04e-08
+rotating
+  final ratios to token 1 vs token 2 [0.        1.        1.9985965 2.995875  3.9919021 4.9867332 5.9804155]
+  max unit-norm drift 1.03e-13
+  estimated exponents (pair, radius) 0.5000010  0.4005841
+   t     max distance to limit    first pair      profile error
+   0               1.6181          1.71827            5.66559
+  10            0.0862941        0.0060179            13.4229
+  20          0.000430968      3.41138e-05            1.05408
+  30          7.10817e-06      2.28984e-07           0.237135
+  40          1.28561e-07      1.54278e-09          0.0509883
+  46          1.16424e-08      7.68102e-11          0.0196247
+  change in fitted pair rate, tighter tolerance 1.12e-09
+Analytical controls
+  quasiperiodic orbit, maximum error on [0,10] 5.78e-13
+  simple leading eigenvalue, final distance 2.000000000000

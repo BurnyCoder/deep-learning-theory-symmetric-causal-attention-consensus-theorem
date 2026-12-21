@@ -1,0 +1,23 @@
+Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+780414c5de742d2cbfc36a67769113bfbc0375c131430e022d09cff8a015adba  SymmetricConjecture2.lean
+e0882e2b8a339ffd743d3332e1d1d429bd2753d06bee0b00aa00688c358cf84d  ReplayProof.lean
+Checking the complete source, treating warnings as errors.
+CSA.symmetric_conjecture_two {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  {V : E →ₗ[ℝ] E} {l : ℝ} [MeasurableSpace E] [BorelSpace E] (hV : V.IsSymmetric) (hp : 0 < l)
+  (hmax : ∀ (r : ℝ), Module.End.HasEigenvalue V r → r ≤ l) (hm : 2 ≤ Module.finrank ℝ ↥(Module.End.eigenspace V l))
+  (β : ℝ) (Q K : E →ₗ[ℝ] E) (n : ℕ) (μ : MeasureTheory.Measure E) [μ.IsAddHaarMeasure] :
+  (∀ (u : Fin (n + 1) → CSA.Sph E),
+      (∃ x, CSA.CSAFlow β Q K V u x) ∧
+        ∀ (x y : ℝ → Fin (n + 1) → E), CSA.CSAFlow β Q K V u x → CSA.CSAFlow β Q K V u y → ∀ t ≥ 0, x t = y t) ∧
+    ∀ᵐ (u : Fin (n + 1) → CSA.Sph E) ∂MeasureTheory.Measure.pi fun x => μ.toSphere,
+      CSA.proj V l ↑(u 0) ≠ 0 ∧
+        ∀ (x : ℝ → Fin (n + 1) → E),
+          CSA.CSAFlow β Q K V u x →
+            ∀ (i : Fin (n + 1)),
+              Filter.Tendsto (fun t => x t i) Filter.atTop (nhds (CSA.normalized (CSA.proj V l ↑(u 0))))
+'CSA.symmetric_conjecture_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+Replaying the new declarations over the imported environment.
+Local declarations: 500. Unsafe or partial declarations: 0.
+Theorem declarations (including generated ones): 355.
+Kernel replay passed for CSA.symmetric_conjecture_two.
+Verification passed.
