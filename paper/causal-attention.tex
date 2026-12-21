@@ -17,7 +17,7 @@
 \newcommand{\repourl}{https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem}
 \newcommand{\proofrev}{4a15e9421008373643d1335b4680f9c930697e1f}
 \newcommand{\bridgerev}{f3f0450742c90333135340a37d10726942c03bc9}
-\newcommand{\proofnumerics}{9d246fa8dc6a725b831913cd6afd34db9b5cf9d6}
+\newcommand{\proofnumerics}{c5c19be3cec19a9469bfcab51c123ac9d4563587}
 \newcommand{\mlref}[3]{\href{https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/#1.lean\#L#2}{#3}}
 \newcommand{\proofline}[2]{\href{\repourl/blob/\proofrev/SymmetricConjecture2.lean\#L#1}{\code{#2}}}
 \hypersetup{hypertexnames=false,colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal,
@@ -71,19 +71,19 @@ When does the first token determine the limit of the entire sequence?
 For the continuous flow on a product of spheres, we prove the symmetric case
 of Conjecture~2 of Karagodin, Polyanskiy and Rigollet~\cite{KPR}. If the largest eigenvalue
 of the symmetric value matrix is positive and has multiplicity at least two, then for
-each fixed score matrix and any finite sequence length, almost every initial
+each fixed score matrix and any positive finite length, almost every initial
 configuration converges to the normalized leading projection of the first token.
-This covers sequences longer than the dimension of the leading eigenspace
-even when the leading projections share no open half-space, extending the symmetric cases in~\cite{Yi}. A spectral
-argument shows that a token which stays on the opposite side of the limit
-as its predecessors converge must approach an unstable equilibrium.
+This includes more tokens than leading dimensions, with at least two lower dimensions and no common open
+half-space for the leading projections, beyond the regimes of~\cite{Yi}.
+When earlier tokens approach their limit exponentially, a token that
+stays on the opposite side must approach an unstable equilibrium.
 The Lean~4 formalization verifies well-posedness and the almost-everywhere
 limit. For two or more tokens we also prove a converse, a sharp lower bound
 of \(m-1\) on the codimension of the exceptional set, and the spacing law
 \(e^{\lambda t/2}(x_i-x_j)\to(i-j)b\) for a common nonzero vector \(b\)
 almost surely, where \(\lambda\) is the largest eigenvalue and \(m\) its
-multiplicity. An extension to nonsymmetric matrices assumes commensurate
-frequencies within each group of eigenvalues with the same real part.
+multiplicity. We extend these results to a semisimple real leading eigenvalue
+with a strict real-part gap and commensurate frequencies among lower eigenvalues sharing a real part.
 \end{abstract}
 
 \section{The consensus problem}\label{sec:model}
@@ -99,9 +99,9 @@ Karagodin, Polyanskiy and Rigollet~\cite{KPR} is
  \dot x_i&=h_i(x)-\ip{x_i}{h_i(x)}x_i,\qquad 1\le i\le n .
  \end{split}
 \end{equation}
-Thus the diagonal of the mask is included. Each prefix solves a closed
+The mask includes the diagonal~\cite[\S3.2.3]{Vaswani}. Each prefix solves a closed
 system, and the first token evolves independently of every score. Write
-\(\Nor(v)=v/\norm v\) for \(v\ne0\).
+\(\Nor(v)=v/\norm v\) for \(v\ne0\). Consensus means all tokens converge to one common vector.
 
 \begin{theorem}[Symmetric consensus]\label{thm:main}
 Let \(V=V^\top\), \(\lambda=\lambda_{\max}(V)>0\), \(L=\ker(V-\lambda I)\)
@@ -121,38 +121,38 @@ verified in Lean, with the indexing and measure conventions described in
 Section~\ref{sec:lean}.
 
 The distinction between convergence to a limit and convergence to one
-another matters here. For instance, with \(V=\diag(1,1,0.82,0.35,-0.4,-0.8)\)
+another matters here. For instance, for \(n\ge2\) and \(V=\diag(1,1,0.82,0.35,-0.4,-0.8)\)
 a generic token pair closes at exponential rate \(0.5\), while the maximum
 distance to the common limit decays at rate \(0.18\). The first number
-comes from the causal mask and the second from the spectral gap (Theorem~\ref{thm:spacing}).
+is half the leading eigenvalue and the second is the spectral gap (Theorem~\ref{thm:spacing}).
 
 \subsection{Which cases are already known?}\label{sec:prior}
-Karagodin, Polyanskiy and Rigollet~\cite[Theorem~4.1]{KPR} proved
-almost-sure convergence to \(x_1(0)\) for \(V=I\) with arbitrary scores.
-Positive scalar multiples of \(I\) follow by rescaling time.
+For \(d\ge2\), Karagodin, Polyanskiy and Rigollet~\cite[Theorem~4.1]{KPR}
+proved almost-sure convergence to \(x_1(0)\) for \(V=I\) with any fixed score matrix.
+For \(V=cI,\ c>0\), replace \(t\) by \(ct\) in the identity-value solution.
 Their Conjecture~2 allows a more general orthogonal splitting
 \(V=\lambda I_L\oplus B\), where \(m\ge2\), \(\lambda>0\), and
 \begin{equation}\label{eq:deficit}
   \ip{By}{y}\le(\lambda-\delta)\norm y^2\qquad(y\in L^\perp)
 \end{equation}
-for some \(\delta>0\). This is the uniform form of the strict inequality
-for nonzero \(y\), by compactness of the unit sphere when \(L^\perp\ne0\)~\cite{ScalarTools}. We use the authors' phrase
-\textquotedblleft normalized \(L\)-component\textquotedblright~\cite[Conjecture~2]{KPR}
-in the sense of \eqref{eq:limit}. As in~\cite[item~9 of the accompanying README]{DM},
-we project onto \(L\) despite the complementary-space subscript in the
-displayed formula of~\cite{KPR}. For symmetric \(V\), the spectral theorem~\cite{Axler}
-gives \eqref{eq:deficit}. The inequality also permits rotations on
-\(L^\perp\).
+for some \(\delta>0\). We read the strict inequality in~\cite[Conjecture~2]{KPR}
+for \emph{nonzero} \(y\), as in~\cite{DM,Yi,FX}, since at zero it would say \(0<0\).
+Compactness of the unit sphere in a nonzero complement gives the uniform gap~\cite{ScalarTools}.
+The authors write \textquotedblleft normalized \(L\)-component\textquotedblright\ and use the subscript
+\(L^\perp\). Their \(P_x\) in \S2 of~\cite{KPR} projects onto \(x^\perp\).
+We use projection onto \(L\), as in~\cite[item~9]{DM} and \eqref{eq:first}.
+For symmetric \(V\) the spectral theorem~\cite{Axler} gives \eqref{eq:deficit}.
+The inequality also permits rotations on \(L^\perp\).
 
 Yi~\cite[Theorems~6.2--6.5 and Lemma~B.1]{Yi} gives the closest results.
-Under \eqref{eq:deficit}, a common open half-space for the leading projections
+Under the splitting and gap \eqref{eq:deficit}, a common open half-space for the leading projections
 suffices for convergence. This gives almost-sure consensus when \(n\le m\).
 Yi also proves it for any \(n\) when \(d-m=1\), identifies expanding
 directions at nonconsensus equilibria, and studies a token following an
-already constant prefix. For a one-dimensional complement, Yi also
+already constant prefix. For a one-dimensional complement, Yi
 uses convergence on a circle and exclusion of unstable limits for a
-moving prefix~\cite[Theorem~6.5 and Appendix~B]{Yi}. For a convergent trajectory, Yi's
-Proposition~6.6 gives exponential decay at every rate below
+moving prefix~\cite[Theorem~6.5 and Appendix~B]{Yi}. Given convergence to \((\xi,\ldots,\xi)\), Yi's
+Proposition~6.6 gives exponential decay at every positive rate below
 \(\min(\delta,\lambda/2)\) and examples showing the importance of both
 scales. We use the positive-side capture argument of that paper. The issue
 here is the motion on the other side when the complement has several
@@ -174,24 +174,24 @@ even conditional on the complementary event, which has probability
 The sphere model belongs to the interacting-particle approach of
 Geshkovski, Letrouit, Polyanskiy and Rigollet~\cite{GLPR,GLPRsurvey}.
 Almost-global consensus for gradient systems on undirected networks
-of spheres was studied by Markdahl, Thunberg and
+of spheres of dimension at least two was studied by Markdahl, Thunberg and
 Gon\c{c}alves~\cite{Markdahl}. Here the mask is directed and the scores
 need not be symmetric. Rodr\'iguez Abella, Silvestre and
 Tabuada~\cite{RST} give causal consensus results including
-time-varying attention with identity values and a separate hemisphere
+bounded time-varying scores with identity values and a separate hemisphere
 result for a simple leading eigenvalue~\cite[Theorems~5.1--5.2]{RSTlong}.
 Nguyen et al.~\cite[Assumption~2.1 and Theorems~2.2--2.3]{Nguyen}
-develop spectral suppression and a reduction to a plane for the
-distinct-eigenvalue problem, with additional structure on the scores for
-their clustering analysis. Yi~\cite[Theorem~3.1]{Yi} exhibits stable
+study symmetric values with distinct eigenvalues and fixed eigenspaces.
+Their conditional plane reduction allows arbitrary \(Q,K\). Their
+two-cluster results impose further conditions. Yi~\cite[Theorem~3.1]{Yi} exhibits stable
 off-eigenvector clusters that disprove the unrestricted two-cluster
 prediction of Conjecture~1 in~\cite{KPR}. The repeated eigenvalue is
 essential to the expansion argument below.
 
 In a noncausal mean-field variant, Chen et al.~\cite[Theorem~3.1]{CLPR}
-classify local maximizers of an interaction energy under a top multiplicity
-of at least three, a spectral bound and conditions on the kernel.
-Kuehn and Yoon~\cite{KY} study spectral selection with
+classify local maximizers of an interaction energy under a positive top eigenvalue of multiplicity
+at least three, \(|\lambda_d|\le\lambda_1\) and an increasing convex kernel.
+Kuehn and Yoon~\cite[Eq.~(1.1)]{KY} study spectral selection with
 \(Q^\top K=V=V^\top\) in full attention. Altafini~\cite{Altafini,AltafiniD}
 studies multistability and discrete-time dynamics. Dong et al.~\cite{Dong}
 analyze rank collapse in pure attention, and Wu et al.~\cite{Wu}
@@ -242,7 +242,7 @@ and its index dependence. For instance, if \(\Delta<\lambda/2\), the
 first token still has appreciable motion on a scale at which the whole
 sequence looks like equally spaced points on a line.
 
-Sections~\ref{sec:row}--\ref{sec:dimension} follow the proof of
+Sections~\ref{sec:row}--4.3 follow the proof of
 Theorem~\ref{thm:main} in Lean, grouping the lemmas by their role.
 The \href{\repourl/tree/main/guide}{companion guide} gives the
 calculations and corresponding Lean declarations together.
@@ -298,8 +298,8 @@ solution (\proofline{2631}{keepUnit}). For the original equation on
 unit configurations Gr\"onwall bounds distances at \(T\ge0\) by
 \(e^{KT}\) times starting distances, proving uniqueness and continuous
 dependence. The same estimate for two rows with a common history
-gives uniqueness row by row. Hence initial agreement before position
-\(i\) gives agreement there for all later times
+gives uniqueness row by row. If two lists agree initially at all
+positions \(j<i\), they agree at those positions for all \(t\ge0\)
 (\proofline{1995}{System.causal}).
 
 \subsection{Fixing the first direction}
@@ -343,7 +343,7 @@ Whenever \(\ell=-u_i\ne0\), put \(v_a=b_{ia}/\ell\). Since
 The radial terms have cancelled (\proofline{1134}{Row.quot}).
 
 Call a quantity \emph{fast} if its absolute value is eventually bounded
-by \(e^{-\rho t}\) for some \(\rho>0\). A fixed multiplier is absorbed
+by \(e^{-\rho t}\) for some \(\rho>0\) (\proofline{38}{Fast}). A fixed multiplier is absorbed
 by halving the exponent. Thus finite sums and bounded multiples of
 fast quantities are fast. Call a row \emph{good} if it stays unit,
 converges to \(\xi\) and has fast \(b_{ia}\) for all \(a\).
@@ -365,7 +365,7 @@ so the ratio is fast. Thus \(b_{1a}=-u_1v_a\) is fast and
 \(u_1=(1-\sum_a b_{1a}^2)^{1/2}\to1\), proving
 \proofline{1858}{first}. Equivalently, recovering the vector from
 these ratios yields the familiar formula
-\cite[Appendix~B.1]{KPR}, \cite[Theorem~2.1]{Yi}
+\cite[Appendix~B.1]{KPR}, \cite[Lemma~2.1]{Yi}
 \begin{equation}\label{eq:first}
  x_1(t)=\Nor(e^{tV}x_1(0))
        =\Nor\big(Px_1(0)+e^{tC}(I-P)x_1(0)\big).
@@ -375,21 +375,21 @@ these ratios yields the familiar formula
 We record the scalar comparison used below. A differentiable function
 with strictly positive derivative whenever it meets a level cannot
 cross that level downwards. Apply this to a difference for a moving
-barrier~\cite{AnalysisTools}. If \(\dot f=bf+g\), \(b\le-c<0\), \(|g|\le e^{-\rho t}\)
+barrier~\cite{AnalysisTools}. If \(f\dot f\le-cf^2+|f|\,|g|\) with \(c,\rho>0\) and \(|g|\le e^{-\rho t}\)
 eventually, take \(k=\min(c,\rho)/2\) and \(D=Me^{-kt}\).
 Choose a late \(T\) so that \(e^{-(\rho-k)t}<c-k\) for \(t\ge T\)
 and \(M\ge1\) so that \(D(T)>|f(T)|\). At \(f^2=D^2\),
 \[
  (f^2)^\cdot\le-2cD^2+2D|g|<-2kD^2=(D^2)^\cdot .
 \]
-Thus \(f\) is fast (\proofline{244}{fast\_stable}).
+Thus \(f\) is fast (\proofline{244}{fast\_stable}). This applies to \(\dot f=bf+g\) for \(b\le-c\).
 
 \begin{lemma}[Capture, cf.\ {\cite[Lemma~B.1]{Yi}}]\label{lem:capture}
 For \(i\ge2\) with a good prefix, either row \(i\) is good or
 \(u_i(t)\le-\epsilon\) for some \(\epsilon>0\) and all large \(t\).
 \end{lemma}
 \begin{proof}
-Every allowed weight has a positive minimum on the compact set of
+Every allowed weight has a positive minimum on the compact set~\cite{ScalarTools} of
 unit configurations. Eventually \(u_j\ge1/2\) for all \(j<i\), so
 \(H\ge h>0\), and \(G_a\) is fast for each \(a\).
 If \(|\lambda q-\alpha_i|\le K\), put \(\epsilon=h/(2(K+1))\).
@@ -416,7 +416,7 @@ On this side the inverse of the slope map in~\eqref{eq:slope} is
 \(x_i=(-\xi+v)/S(v)\), where \(S(v)=(1+\norm v^2)^{1/2}=1/\ell\).
 Write \(Y\) for the prefix, \(Y_*\) for the prefix of copies of
 \(\xi\), and \(C_a(Y,v)=(\mu_a-\lambda)q+HS(v)\) so \(c_a=C_a(Y,v)\).
-These are analytic functions. All \(v_a,c_a\) are bounded,
+The functions \(C_a\) are analytic in \((Y,v)\). All \(v_a,c_a\) are bounded,
 \(g_a\) is fast and
 \[
  c_a-c_b=(\mu_a-\mu_b)q,\qquad q\ge q_0>0.
@@ -522,7 +522,7 @@ coordinate of \(\bar v\) vanishes. The inverse chart now gives
 \section{Excluding opposite-side limits}\label{sec:dimension}
 \subsection{An expanding quadratic form}
 Fix the good prefix as a path. Write \(\mathcal F(Y,v)\) for the slope
-field in~\eqref{eq:slope}. For a rest point \(w\), put
+field in~\eqref{eq:slope}. For a frozen rest point \(w\), put
 \(d_a=C_a(Y_*,w)\). Since \(\mathcal F_a(Y_*,v)=C_a(Y_*,v)v_a\),
 \(d_aw_a=0\). Differentiate in the last variable to obtain
 \[
@@ -532,7 +532,7 @@ Indeed, if \(w_a,w_k\ne0\), then \(0=d_a-d_k=(\mu_a-\mu_k)q\).
 Thus the active coefficient functions coincide, with a common derivative
 \(l\). Use \(l=0\) if \(w=0\). For a remaining top coordinate \(j\)
 we have \(d_j=HS(w)>0\), so \(w_j=0\) (\proofline{1525}{saddle}).
-This recovers the expanding direction in~\cite[Theorem~6.2]{Yi}.
+Compare~\cite[Theorem~6.2]{Yi} and the tangent instability result in~\cite{FX}.
 We need an inequality for \emph{differences} of nearby solutions.
 
 When \(w\ne0\) choose \(w_k\ne0\) and set \(Rz=z_k/w_k\).
@@ -687,12 +687,12 @@ the remaining coordinates is injective with Lipschitz inverse.
 \begin{proof}[Upper bound in Theorem~\ref{thm:sharp}]
 The exceptional first-token set \(Px_1(0)=0\) is empty or has codimension
 \(m\). Outside it take the first index \(i\) at which exponential
-convergence fails. Lemma~\ref{lem:capture} and Proposition~\ref{prop:bad}
+convergence fails. This index is at least two by \eqref{eq:first}. Lemma~\ref{lem:capture} and Proposition~\ref{prop:bad}
 give convergence of this prefix to an equilibrium on the negative side.
 Use the time-one map \(G_i\) of the original flow on \(\M_i\), a
 diffeomorphism independent of \(\xi\) by completeness on the compact
 product of spheres and smooth dependence~\cite[Chs.~2 and 6]{Teschl}.
-The earlier rows have zero last-token derivative. Hold them fixed,
+The earlier rows are independent of the last token. Hold them fixed,
 and use the slope chart aligned with this particular equilibrium.
 In the \(m-1\) directions with \(\mu_a=\lambda\) the equilibrium
 has \(v_a=0\) and its variation satisfies
@@ -798,8 +798,8 @@ with \(O(e^{-\delta't})\) vanishes, so \(D_i=o(e^{-\nu t})\).
 
 \paragraph{The coefficient of each mode.}
 On the sequence indices let \((Mz)_i=i^{-1}\sum_{j\le i}z_j\).
-This is the finite Cesàro matrix. Its classical binomial
-diagonalization~\cite[Eq.~(3.6)]{Ross} gives a triangular eigenbasis on
+This is the finite Cesàro matrix. Truncating the classical binomial
+diagonalization~\cite[Eq.~(3.6)]{Ross} and dropping column signs gives an eigenbasis on
 \(z_1=0\),
 \[
  p_i^{(k)}=\binom{i-1}{k-1},\qquad Mp^{(k)}=k^{-1}p^{(k)}
@@ -856,13 +856,13 @@ Google DeepMind's \emph{formal-papers-2024} project~\cite{DM} already
 encodes the causal equation, verifies the identity-value theorem and
 states \code{ConjectureMultiTopEigenvalueClustering} as a proposition.
 The \code{fxeqxmulfx/transformer} project~\cite{FX} proves the two-token
-and common-half-space cases, including almost-sure consensus for
-\(n\le m\). Its proof notes also describe convergence of the projected
-direction on the negative side. The unrestricted \(n>m\) branch of
-\code{subspace\_cluster} ends in \code{sorry} in the cited revision.
-The present proof imports Mathlib directly and covers symmetric \(V\)
-for arbitrary finite \(n\). This comparison concerns the linked revisions
-and makes no claim of absolute priority.
+and common-half-space cases and almost-sure consensus for \(n\le m\).
+For predecessors converging to the same leading unit vector, it proves a dichotomy for the projected direction
+and a positive tangent eigenvalue \emph{if} a nonconsensus token limit exists.
+Its \code{subspace\_cluster} ends in \code{sorry} for \(n>m\). For symmetric \(V\),
+Proposition~\ref{prop:bad} gives a full token limit for a good prefix. The subsequent
+null-set proof handles every finite length. Our proof imports Mathlib directly.
+This comparison concerns the cited revisions and makes no claim of absolute priority.
 
 \subsection{Translation of the statement}
 The formal ambient space is a finite-dimensional real inner product
@@ -885,11 +885,11 @@ It constructs one using a bounded Lipschitz modification off the product
 of spheres and proves that the original field governs the resulting paths.
 
 \subsection{The symmetric restriction of DeepMind's statement}
-The proof in Sections~\ref{sec:row}--\ref{sec:dimension} ends at the
-surface-measure conclusion of Theorem~\ref{thm:main}. The later
-graph estimate, spacing law and Appendix~\ref{app:extension} are
-separate mathematical arguments. For the main result we additionally
-prove a version with the precise quantifiers of~\cite{DM}.
+The Lean proof of Theorem~\ref{thm:main} concludes with the surface-measure
+argument in \S4.3. The graph estimate in \S4.4, the converse, the spacing law
+and Appendix~\ref{app:extension} are separate mathematical arguments.
+For the main result we additionally prove a version with the
+precise quantifiers of~\cite{DM}.
 
 The \href{https://github.com/google-deepmind/formal-papers-2024/blob/386f845dce130a8604f86e8df99303918c544a9f/arxiv/2411.04990/lean-toolchain}{upstream project} uses Lean~4.36.0. We compile a
 \href{\repourl/blob/\bridgerev/DeepMindStatement.lean}{source port}
@@ -935,7 +935,7 @@ and the interpretation of the model are separate from kernel replay.
 \section{Numerical illustration}\label{sec:numeric}
 Figure~\ref{fig:spacing} shows why the two rates in
 Theorem~\ref{thm:spacing} describe different observables. With
-\(V=\diag(1,1,.82,.35,-.4,-.8)\), at \(t=46\) the first pair is
+\(V=\diag(1,1,.82,.35,-.4,-.8)\) and the prescribed angles below, at \(t=46\) the first pair is
 about \(5.8\times10^{-10}\) apart, while the largest distance to the
 limit is about \(5.7\times10^{-5}\). The second panel uses signed
 projections so that the orientation of the spacings is visible~\cite{Numerics}.
@@ -948,7 +948,7 @@ projections so that the orientation of the spacings is visible~\cite{Numerics}.
  distance to \(\xi\) and distance between tokens 1 and 2, on a logarithmic
  scale. \textbf{B.} For \(d_i=x_i-x_1\), the ordinate is
  \(\ip{d_i}{d_2}/\norm{d_2}^2\). The dashed line is the limit from
- \eqref{eq:spacing}. The full vector residual is reported in Table~\ref{tab:numeric}.}
+ \eqref{eq:spacing} when \(b\ne0\). Table~\ref{tab:numeric} reports the full vector residual.}
 \end{figure}
 
 We used \(n=7,\ d=6,\ L=\R^2\times\{0\},\ V=I_2\oplus B\).
@@ -973,7 +973,7 @@ relative tolerance \(2\times10^{-13}\) and absolute tolerance
 \begin{table}[H]
 \centering\small
 \caption{\label{tab:numeric}Negative least-squares slopes of log distances
-at \(t=34,36,\ldots,46\). The predicted pair rate is \(0.5\).
+at \(t=34,36,\ldots,46\), for the first pair and the largest distance to \(\xi\). The almost-sure pair rate is \(0.5\).
 The last column is the vector discrepancy
 \(\max_i\norm{d_i-(i-1)d_2}/\norm{d_2}\) at \(t=46\).}
 \medskip
@@ -992,16 +992,16 @@ Triangle & Symmetric & .500002 & .180002 & .18 & .01942\\
 \end{tabular*}
 \end{table}
 
-Across the six runs~\cite{Numerics} the largest unit-norm drift was below
+Across the six runs~\cite{Numerics} the largest sampled unit-norm drift was below
 \(2\times10^{-13}\). Tightening both tolerances by a factor of four
 changed each fitted pair rate by less than \(2\times10^{-7}\).
-These are finite-time diagnostics on one shared draw. The last digits
+The predictions are almost-sure rates. Exact prescribed angles form a null event under uniform sampling. No particular run is certified by an almost-sure assertion. The last digits
 can depend on solver and platform, especially after subtracting nearly
 equal tokens. As controls, the simulation tracks the exact rotating
 orbit of Appendix~\ref{app:extension} to within \(6\times10^{-13}\)
 at the sampled times up to \(t=10\) and gives separation above \(1.99\)
 at \(t=46\) when \(V=\diag(1,0.4,-0.1)\) has a simple top eigenvalue
-and \(A=2I\). The simulations cannot establish a measure-zero claim.
+and \(A=2I\). A second, row-wise implementation with RK45 agreed with the six sampled trajectories to within \(5\times10^{-13}\) in Euclidean distance per token~\cite{Numerics}. Such tests cannot establish a measure-zero claim.
 
 \section{Scope and open question}
 For symmetric values the result covers \(n>m\) and \(d-m\ge2\) without
@@ -1009,7 +1009,7 @@ any common-half-space assumption (Theorem~\ref{thm:main}, cf.~\cite[Theorems~6.4
 A simple leading eigenvalue can support an open basin of disagreement
 for suitable scores. With a repeated leading eigenvalue, the angular
 directions inside the leading space instead supply a codimension bound.
-The remaining issue for the general conjecture is to control the negative
+Extending our argument to the general conjecture would require control of the negative
 side for lower spectral groups that can rotate with incommensurate
 frequencies. Appendix~\ref{app:extension} identifies the exact step
 where the proof uses a common return time.
@@ -1017,11 +1017,11 @@ where the proof uses a common return time.
 \paragraph{Code and data availability.}
 The \href{\repourl}{project repository} contains the Lean sources and
 dependency manifest, the verification log, the LaTeX source, the simulation
-and plotting scripts, and the complete numerical output. All numerical
+and plotting scripts, and the reported numerical summaries. All numerical
 data are generated by the scripts~\cite{Numerics}. From the repository root, run
 \code{lake exe cache get} and then \code{lake env bash verify.sh}
 to reproduce the Lean checks. Use \code{make -C paper paper} to build
-the manuscript. This preprint has not undergone peer review.
+the manuscript. This is a preprint. No external peer review is claimed.
 
 \appendix
 \section{Nonsymmetric values with periodic spectral groups}\label{app:extension}
@@ -1033,7 +1033,7 @@ real spectral decomposition
  \R^d=L\oplus E,\qquad V=\lambda I_L\oplus B,\qquad
  L=\ker(V-\lambda I),\quad m=\dim L,\quad C=B-\lambda I_E .
 \]
-Here \(P\) projects onto \(L\) along \(E\) and may be oblique.
+Here \(P\) projects onto \(L\) along \(E\) and may be oblique. Put \(W=L\cap\xi^\perp\) once \(\xi\) is defined.
 For each \(r\in\re\spec B\) we assume that the corresponding
 frequencies have a common period, expressed by
 \begin{equation}\label{eq:period}
@@ -1055,30 +1055,30 @@ two are necessary for almost-sure consensus for every \(A\) when \(n\ge2\).
 
 For the original conjecture, the invariant orthogonal complement and
 \eqref{eq:deficit} imply the spectral splitting above. Indeed the largest
-eigenvalue of the symmetric part of \(B\) bounds all its real parts.
+eigenvalue of \((B+B^\top)/2\) bounds \(\re\mu\) for every eigenvalue \(\mu\) of \(B\). For \(Bz=\mu z\), take real parts in \(z^*Bz=\mu z^*z\) and use \eqref{eq:deficit} on the real and imaginary parts of \(z\).
 Condition~\eqref{eq:period} holds for real spectrum, including lower
 Jordan blocks, and whenever \(\dim E\le3\), since a real matrix of that
 size has at most one nonreal conjugate pair. Thus this argument covers
 the original assumptions in dimensions \(d\le5\). More generally,
 failure of \eqref{eq:period} requires distinct conjugate pairs with equal
 sums. The product of squared differences between all distinct indexed
-unordered pair sums of roots of the characteristic polynomial is symmetric
-in the roots, hence polynomial in the matrix entries~\cite{SymPolys,Axler}. It is nonzero
+unordered pair sums \(\mu_i+\mu_j\), \(i<j\), of roots of the characteristic polynomial of \(B\) is symmetric
+in the roots, hence polynomial in the entries of \(B\)~\cite{SymPolys,Axler}. It is nonzero
 for diagonal matrices with distinct powers of three. Its zero set is
 Lebesgue null in the space of lower blocks~\cite{Mityagin}. This generic observation
 does not settle a statement about every fixed value matrix.
 
 \subsection{A separate argument for the nonsymmetric case}
-Define \(\xi=\Nor(Px_1(0))\), \(u_i=\ip{\xi}{Px_i}\),
+For \(Px_1(0)\ne0\) put \(\xi=\Nor(Px_1(0))\), \(u_i=\ip{\xi}{Px_i}\),
 \(z_i=Px_i-u_i\xi\), \(y_i=(I-P)x_i\). Equations~\eqref{eq:first},
-\eqref{eq:rows} and~\eqref{eq:positive} hold by the invariant splitting.
+\eqref{eq:rows} and~\eqref{eq:positive} hold since \(PV=VP=\lambda P\).
 The first follows by differentiating \(\Nor(e^{tV}x_1(0))\) and
 cancelling the scalar \(e^{\lambda t}\). All coordinates are bounded
 since \(P\) is fixed. The sign argument in Lemma~\ref{lem:capture}
 still applies. On the positive side \(\Gamma\ge h/\norm P\) and
 the propagator of the \(Y_i\)-equation from \(r\) to \(t\) is
 \(\exp(C\int_r^t q)\exp(-\int_r^t\Gamma)\).
-The first factor is bounded by the real Jordan form~\cite{Axler,Teschl}.
+The first factor is bounded by the real Jordan form~\cite[Eq.~(3.25)]{Teschl}.
 Variation of constants~\cite[Eq.~(3.97)]{Teschl} with exponentially small forcing gives
 exponential decay of both ratios in~\eqref{eq:positive}, hence
 exponential capture by \(\xi\).
@@ -1117,7 +1117,7 @@ that the last token has any limit at all.
 
 \subsection{Spectral direction at a sequence of times}
 We use an auxiliary scalar in the following argument for nonsymmetric values.
-The argument of Lemma~\ref{lem:ray} used the energy of the persistent group.
+As in Lemma~\ref{lem:ray}, we assume that the predecessors approach \(\xi\) exponentially.
 
 \begin{lemma}\label{lem:period}
 Under the hypotheses of Theorem~\ref{thm:period}, in the negative
@@ -1177,7 +1177,7 @@ positive part is integrable too, so \(U\) has a limit. A limit strictly
 between zero and one would give \(U'\) bounded away from zero, a
 contradiction. The nested cuts imply one \(M_j\to1\).
 If the auxiliary coordinate dominates
-we have \(v\to0\). Otherwise one group \(j\) has \(M_j\to1\) and
+we have \(\norm v^2=e^{-2\eta s}(1-M_*)/M_*\to0\). Otherwise one group \(j\) has \(M_j\to1\) and
 \(\norm{v_j}\ge e^{-\eta s}/2\) eventually.
 
 Set \(J=S_j+N_j\), \(h=e^{-sJ}v_j\). Then
@@ -1203,7 +1203,7 @@ claims for \(e\).
 
 \subsection{An increasing return map}
 \begin{proof}[Proof of Theorem~\ref{thm:period}]
-For a first failing row, let \(\Phi_T\) be the time-\(T\) map of the
+Exclude \(Px_1(0)=0\), of codimension \(m\) if nonempty. The first token then converges exponentially by \eqref{eq:first} and the gap. For a first failing row \(i\ge2\), let \(\Phi_T\) be the time-\(T\) map of the
 rescaled prefix flow. When \(v\to0\), the prefix converges to the
 equilibrium with last token \(-\xi\), so use \(T=1\). Otherwise take
 \(T=T_r\) and \(e\) from Lemma~\ref{lem:period}. At times \(s=kT\)
@@ -1263,7 +1263,7 @@ to each map. This gives \eqref{eq:dim} and the almost-sure limit.
 The construction \eqref{eq:pairs} uses only the spectral splitting and
 the negative real parts of \(C\). Its smooth inverse remains valid for
 oblique \(P\), as does the sign argument for \(\lambda\le0\).
-Section~\ref{sec:spacing} applies with the same triangular matrices.
+Section~\ref{sec:spacing} applies with the same triangular systems, since \(\re\mu/i-\lambda<-\lambda/2\) for each lower eigenvalue and \(i\ge2\). The map \(x_2(0)\mapsto z_2(0)\) still has rank \(m-1\), as it is the identity on \(W\) and has image in \(W\).
 In the first-token estimate a real Jordan block contributes polynomial
 factors times a rotation and an exponential. These factors leave the
 logarithmic exponent unchanged for data with a nonzero component in
@@ -1329,6 +1329,13 @@ N.~Karagodin, Y.~Polyanskiy and P.~Rigollet.
 \emph{Advances in Neural Information Processing Systems} 37, 2024.
 \arx{2411.04990}.
 
+\bibitem{Vaswani}
+A.~Vaswani, N.~Shazeer, N.~Parmar, J.~Uszkoreit, L.~Jones, A.~N.~Gomez,
+{\L}.~Kaiser and I.~Polosukhin.
+\href{https://arxiv.org/pdf/1706.03762\#page=5}{Attention is all you need}.
+\emph{Advances in Neural Information Processing Systems} 30, 2017.
+\arx{1706.03762}.
+
 \bibitem{Yi}
 J.~Yi.
 Attention can hold tokens apart: Stable clusters beyond the value spectrum
@@ -1341,7 +1348,7 @@ J.~G.~Wendel.
 
 \bibitem{GLPR}
 B.~Geshkovski, C.~Letrouit, Y.~Polyanskiy and P.~Rigollet.
-The emergence of clusters in self-attention dynamics.
+\href{https://proceedings.neurips.cc/paper_files/paper/2023/hash/b2b3e1d9840eba17ad9bbf073e009afe-Abstract-Conference.html}{The emergence of clusters in self-attention dynamics}.
 \emph{Advances in Neural Information Processing Systems} 36, 2023.
 \arx{2305.05465}.
 
@@ -1395,7 +1402,7 @@ Y.~Dong, J.-B.~Cordonnier and A.~Loukas.
 
 \bibitem{Wu}
 X.~Wu, A.~Ajorlou, Y.~Wang, S.~Jegelka and A.~Jadbabaie.
-On the role of attention masks and LayerNorm in transformers.
+\href{https://proceedings.neurips.cc/paper_files/paper/2024/hash/1ac3030fc57850b0fb11dfe9d4880ad7-Abstract-Conference.html}{On the role of attention masks and LayerNorm in transformers}.
 \emph{Advances in Neural Information Processing Systems} 37, 2024. \arx{2405.18781}.
 
 \bibitem{Gao}
@@ -1435,8 +1442,13 @@ Revision \texttt{386f845d},
 
 \bibitem{FX}
 fxeqxmulfx. \emph{Transformer}, Lean~4 proofs of leading-subspace consensus.
-\href{https://github.com/fxeqxmulfx/transformer/blob/9cda45b7fb29ec7a11673868aa22d850bc908b98/src/Transformer/Causal/MainTheorem.lean\#L139-L170}{MainTheorem.lean,
-revision \texttt{9cda45b7}} and
+Revision \texttt{9cda45b7}.
+\newcommand{\fxref}[3]{\href{https://github.com/fxeqxmulfx/transformer/blob/9cda45b7fb29ec7a11673868aa22d850bc908b98/src/Transformer/Causal/#1.lean\#L#2}{#3}}
+\fxref{Section4_SubspaceTwoTokens}{124}{Two tokens},
+\fxref{Section4_SubspaceConeConsensus}{60-L111}{half-space and length conditions},
+\fxref{Section4_NegativeLeadingBranch}{89-L117}{angular dichotomy},
+\fxref{Section4_SubspaceLimitInstability}{83-L112}{instability given convergence},
+\fxref{MainTheorem}{139-L170}{remaining case} and
 \href{https://github.com/fxeqxmulfx/transformer/blob/9cda45b7fb29ec7a11673868aa22d850bc908b98/review/causal_subspace_two_tokens.md}{proof notes, revision \texttt{9cda45b7}}.
 
 \bibitem{Carrillo}
@@ -1473,7 +1485,7 @@ The mathlib Community. Mathlib~4.24.0.
 \mlref{Topology/Order/IntermediateValue}{527}{Intermediate values},
 \mlref{Topology/Order/LiminfLimsup}{194}{limits from upper and lower limits},
 \mlref{Topology/UniformSpace/Cauchy}{417}{Cauchy convergence},
-\mlref{Analysis/Analytic/IsolatedZeros}{25}{isolated zeros} and
+\mlref{Analysis/Analytic/IsolatedZeros}{220}{isolated zeros} and
 \mlref{Analysis/Calculus/Taylor}{382}{Taylor remainder on a segment}.
 
 \bibitem{Tao}
@@ -1508,12 +1520,14 @@ Revision \code{d91980bd}, as
 Lean Team. \href{https://github.com/leanprover/lean4/blob/v4.24.0/src/Lean/Replay.lean}{\code{Lean.Environment.replay}}, Lean~4.24.0.
 
 \bibitem{Numerics}
-NumPy developers. \href{https://numpy.org/doc/stable/reference/random/generator.html}{Random generator}.
+NumPy developers. \href{https://numpy.org/doc/2.3/reference/random/generator.html}{Random generator}.
 SciPy developers. \href{https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html}{Initial value solver and DOP853}.
 \href{\repourl/blob/\proofnumerics/experiments/requirements.txt}{Package versions},
 \href{\repourl/blob/\proofnumerics/experiments/check_attention.py}{simulation},
 \href{\repourl/blob/\proofnumerics/experiments/plot_spacing.py}{plot},
-\href{\repourl/blob/\proofnumerics/experiments/results.txt}{output}.
+\href{\repourl/blob/\proofnumerics/experiments/results.txt}{output},
+\href{\repourl/blob/\proofnumerics/experiments/crosscheck.py}{independent checks} and
+\href{\repourl/blob/\proofnumerics/experiments/crosscheck.txt}{their results}.
 
 \bibitem{SymPolys}
 E.~W. Weisstein, with contributions by M.~Goebel.
@@ -1521,7 +1535,7 @@ E.~W. Weisstein, with contributions by M.~Goebel.
 \emph{Wolfram MathWorld}.
 
 \bibitem{Mityagin}
-B.~S.~Mityagin. The zero set of a real analytic function.
+B.~S.~Mityagin. \href{https://doi.org/10.1134/S0001434620030189}{The zero set of a real analytic function}.
 \emph{Mathematical Notes} 107, 529--530, 2020. \arx{1512.07276}.
 \end{thebibliography}
 
