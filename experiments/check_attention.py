@@ -37,7 +37,8 @@ def solve(x0, a, v, times=TIMES, tol=2.e-13):
         p = np.exp(logits - logits.max(axis=1, keepdims=True))
         p /= p.sum(axis=1, keepdims=True)
         h = p @ x @ v.T
-        # The denominator equals one on the sphere and removes radial drift.
+        # The division keeps the field tangent off the unit sphere.
+        # Integration and roundoff can still change the computed norm.
         return (h - x*((h*x).sum(1)/(x*x).sum(1))[:, None]).ravel()
     result = solve_ivp(rhs, (0., times[-1]), x0.ravel(), method='DOP853',
                        t_eval=times, rtol=tol, atol=tol*.01)
@@ -113,7 +114,7 @@ def controls():
         phi = .5*freq*times
         exact[:, 1, k:k+2] = np.sqrt(3./8.)*np.column_stack([np.cos(phi), np.sin(phi)])
     err = np.max(norm(exact-x, axis=2))
-    print("  quasiperiodic orbit, maximum error on [0,10] %.3g" % err)
+    print("  quasiperiodic orbit, maximum sampled error on [0,10] %.3g" % err)
     assert err < 1.e-9
 
     v = np.diag([1., .4, -.1])

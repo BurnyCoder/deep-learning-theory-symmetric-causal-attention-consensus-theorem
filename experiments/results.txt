@@ -73,5 +73,5 @@ rotating
   46          1.16424e-08      7.68102e-11          0.0196247
   change in fitted pair rate, tighter tolerance 1.12e-09
 Analytical controls
-  quasiperiodic orbit, maximum error on [0,10] 5.78e-13
+  quasiperiodic orbit, maximum sampled error on [0,10] 5.78e-13
   simple leading eigenvalue, final distance 2.000000000000

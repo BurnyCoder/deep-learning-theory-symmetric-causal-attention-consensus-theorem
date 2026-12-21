@@ -1,0 +1,9 @@
+Python 3.12.16, NumPy 2.3.5, SciPy 1.17.0
+Two-token solution, maximum sampled error 3.56e-13
+Table 1 row, block, leader error, RK45 difference, norm drift, pair rate change, rounding
+1 Symmetric  1.53e-14  7.42e-14  1.53e-14  4.69e-08  OK
+2 Jordan     6.87e-14  7.46e-14  2.72e-14  8.52e-08  OK
+3 Rotating   4.43e-14  3.4e-13  6.94e-14  1.4e-07  OK
+4 Symmetric  1.35e-14  7.98e-14  1.18e-14  5.8e-09  OK
+5 Jordan     6.87e-14  6.32e-14  2.89e-14  1.04e-08  OK
+6 Rotating   6.11e-14  4.44e-13  1.03e-13  1.12e-09  OK
