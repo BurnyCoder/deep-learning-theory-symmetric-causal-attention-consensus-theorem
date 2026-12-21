@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying preprint when using this proof or code."
+type: software
+title: "Symmetric Causal Attention Consensus Theorem"
+authors:
+  - family-names: Burian
+    given-names: Libor
+    alias: Burny
+repository-code: "https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem"
+keywords:
+  - causal self-attention
+  - consensus
+  - Lean 4
+  - dynamical systems
+preferred-citation:
+  type: unpublished
+  title: "Almost-sure consensus in causal self-attention with symmetric value matrices"
+  authors:
+    - family-names: Burian
+      given-names: Libor
+      alias: Burny
+  year: 2026
+  month: 12
+  notes: "Preprint, 21 December 2026. Includes a Lean 4 formalization of Theorem 1."
+  url: "https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/main/paper/causal-attention.pdf"

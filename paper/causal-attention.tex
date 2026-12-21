@@ -5,7 +5,7 @@
 \usepackage[sc]{mathpazo}
 \usepackage[scaled=.91]{helvet}
 \usepackage{float,courier,microtype,booktabs,xcolor,graphicx,fancyhdr,titlesec}
-\usepackage[left=27mm,right=27mm,top=26mm,bottom=26mm,headheight=22.5pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage[left=26mm,right=26mm,top=25mm,bottom=25mm,headheight=22.5pt,headsep=7mm,footskip=11mm]{geometry}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{hyperref}
 \definecolor{navy}{HTML}{183650}
@@ -13,9 +13,11 @@
 \definecolor{graytext}{HTML}{495D70}
 \definecolor{hairline}{HTML}{BECDD4}
 \newcommand{\papertitle}{Almost-sure consensus in causal self-attention with symmetric value matrices}
-\newcommand{\paperbyline}{Anonymous}
+\newcommand{\paperbyline}{Libor Burian also known as Burny}
 \newcommand{\repourl}{https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem}
-\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal,
+\newcommand{\proofrev}{4a15e9421008373643d1335b4680f9c930697e1f}
+\newcommand{\proofline}[2]{\href{\repourl/blob/\proofrev/SymmetricConjecture2.lean\#L#1}{\code{#2}}}
+\hypersetup{hypertexnames=false,colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal,
   pdftitle={\papertitle},pdfauthor={\paperbyline},pdfsubject={Continuous-depth causal self-attention},
   pdfkeywords={causal attention, consensus, dynamical systems, Lean 4}}
 \pagestyle{fancy}\fancyhf{}
@@ -29,7 +31,7 @@
 \titlespacing*{\subsection}{0pt}{1.7ex plus .4ex minus .2ex}{.6ex}
 \setlength{\parindent}{1.3em}
 \setlength{\emergencystretch}{1.3em}
-\linespread{1.035}
+\linespread{1.012}
 \raggedbottom
 \widowpenalty=9000 \clubpenalty=9000 \displaywidowpenalty=7000
 \newtheorem{theorem}{Theorem}
@@ -65,7 +67,7 @@ A causal attention head gives each token access to itself and its predecessors.
 When does the first token determine the limit of the entire sequence?
 For the continuous flow on a product of spheres, we prove the symmetric case
 of Conjecture~2 of Karagodin, Polyanskiy and Rigollet. If the largest eigenvalue
-of the value matrix is positive and has multiplicity at least two, then for
+of the symmetric value matrix is positive and has multiplicity at least two, then for
 each fixed score matrix and any finite sequence length, almost every initial
 configuration converges to the normalized leading projection of the first token.
 This covers sequences longer than the dimension of the leading eigenspace
@@ -77,8 +79,8 @@ limit. For two or more tokens we also prove a converse, a sharp lower bound
 of \(m-1\) on the codimension of the exceptional set, and the spacing law
 \(e^{\lambda t/2}(x_i-x_j)\to(i-j)b\) for a common nonzero vector \(b\)
 almost surely, where \(\lambda\) is the largest eigenvalue and \(m\) its
-multiplicity. A nonsymmetric extension requires commensurate frequencies
-within each group of eigenvalues with the same real part.
+multiplicity. An extension to nonsymmetric matrices assumes commensurate
+frequencies within each group of eigenvalues with the same real part.
 \end{abstract}
 
 \section{The consensus problem}\label{sec:model}
@@ -147,14 +149,20 @@ Proposition~6.6 gives exponential decay at every rate below
 \(\min(\delta,\lambda/2)\) and examples showing the importance of both
 scales. We use the positive-side capture argument of that paper. The issue
 here is the motion on the other side when the complement has several
-dimensions and the prefix is still moving.
+dimensions and the prefix is still moving. Section~\ref{sec:lean} compares
+earlier Lean proofs of special cases with the present formalization.
 
 For example, take \(V=\diag(1,1,1/2,-1)\) and \(n=3\). Three nonzero leading
 projections at angles \(0,2\pi/3,4\pi/3\) cannot lie in a common open
 half-plane. This obstruction persists on an open set because their
 triangle contains zero in its interior. Here \(n>m\) and \(d-m=2\).
-Theorem~\ref{thm:main} applies almost everywhere on that open set. It
-does not certify every specially chosen triple.
+For independent uniform starts on \(\mathbb S^3\), rotational invariance
+makes the normalized leading projections independent and uniform on the
+circle. Wendel's formula~\cite{Wendel} gives probability
+\(2^{1-n}\sum_{j=0}^{m-1}\binom{n-1}{j}=3/4\) that a common open
+half-plane exists. Theorem~\ref{thm:main} gives almost-sure consensus
+even conditional on the complementary event, which has probability
+\(1/4\). It does not certify every specially chosen triple.
 
 \subsection{Other related work}
 The sphere model belongs to the interacting-particle approach of
@@ -163,9 +171,10 @@ Almost-global consensus for gradient systems on undirected networks
 of spheres was studied by Markdahl, Thunberg and
 Gon\c{c}alves~\cite{Markdahl}. Here the mask is directed and the scores
 need not be symmetric. Rodr\'iguez Abella, Silvestre and
-Tabuada~\cite{RST,RSTlong} prove causal consensus results including
-the case of time-varying attention with identity values and a separate
-hemisphere result for a simple leading eigenvalue. Nguyen et al.~\cite[Sections~2 and~4]{Nguyen}
+Tabuada~\cite{RST} give causal consensus results including
+time-varying attention with identity values and a separate hemisphere
+result for a simple leading eigenvalue~\cite[Theorems~5.1--5.2]{RSTlong}.
+Nguyen et al.~\cite[Assumption~2.1 and Theorems~2.2--2.3]{Nguyen}
 develop spectral suppression and a reduction to a plane for the
 distinct-eigenvalue problem, with additional structure on the scores for
 their clustering analysis. Yi~\cite[Theorem~3.1]{Yi} exhibits stable
@@ -178,9 +187,11 @@ classify local maximizers of an interaction energy under a top multiplicity
 of at least three, a spectral bound and conditions on the kernel.
 Kuehn and Yoon~\cite{KY} study spectral selection with
 \(Q^\top K=V=V^\top\) in full attention. Altafini~\cite{Altafini,AltafiniD}
-studies multistability and discrete-time dynamics. Wu et al.~\cite{Wu}
-analyze rank collapse under masks and layer normalization in discrete
-networks. Gao, Chen and Karniadakis~\cite{Gao} study how recurrent
+studies multistability and discrete-time dynamics. Dong et al.~\cite{Dong}
+analyze rank collapse in pure attention, and Wu et al.~\cite{Wu}
+study masks and layer normalization in discrete networks. Rank one
+allows antipodal unit vectors, while \eqref{eq:limit} identifies a
+single oriented limit. Gao, Chen and Karniadakis~\cite{Gao} study how recurrent
 memory changes causal clustering. Equation~\eqref{eq:csa} describes
 one continuous-time head with fixed parameters and no memory term,
 feed-forward block or positional input. No claim about convergence of
@@ -198,9 +209,10 @@ Under the hypotheses of Theorem~\ref{thm:main}, for \(n\ge2\),
                  \hdim\mathcal E_A\le n(d-1)-(m-1).
 \end{equation}
 For each such \(V\), some \(A\) attains equality even if one counts only
-failures of consensus. For symmetric \(V\) and fixed \(n\ge2\), almost-sure
-consensus holds for each fixed \(A\) if and only if
-\(\lambda_{\max}(V)>0\) and the top eigenspace has dimension at least two.
+failures of consensus. For symmetric \(V\) and fixed \(n\ge2\), the property
+\emph{for every \(A\), consensus holds for almost every initialization}
+is equivalent to \(\lambda_{\max}(V)>0\) and a top eigenspace of
+dimension at least two.
 \end{theorem}
 
 \begin{theorem}[Token spacing]\label{thm:spacing}
@@ -237,7 +249,8 @@ mathematical proofs here and are outside the statement checked in Lean.
 The vector field in \eqref{eq:csa} is analytic and tangent to the compact
 manifold \(\M_n\). Hence its flow exists uniquely for all real times.
 Write \(E=L^\perp,\ B=V|_E,\ C=B-\lambda I_E\). Every eigenvalue of \(C\)
-is negative. Direct differentiation gives
+is negative. Differentiating the normalized matrix exponential, as
+in~\cite[Appendix~B.1]{KPR} and~\cite[Theorem~2.1]{Yi}, gives
 \begin{equation}\label{eq:first}
  x_1(t)=\Nor(e^{tV}x_1(0))
        =\Nor\big(Px_1(0)+e^{tC}(I-P)x_1(0)\big).
@@ -612,24 +625,29 @@ This proves \eqref{eq:rate}, including the case \(\Delta=\nu\).
 \end{proof}
 
 \section{Formal verification}\label{sec:lean}
-The accompanying \href{\repourl/blob/4a15e9421008373643d1335b4680f9c930697e1f/SymmetricConjecture2.lean\#L3133}{Lean declaration}
-\code{CSA.symmetric\_conjecture\_two} proves Theorem~\ref{thm:main}.
+The accompanying Lean declaration
+\proofline{3133}{CSA.symmetric\_conjecture\_two} proves Theorem~\ref{thm:main}.
 The development uses Lean~4.24.0 and Mathlib v4.24.0~\cite{Lean,Mathlib}.
 Google DeepMind's \emph{formal-papers-2024} project~\cite{DM} already
 encodes the causal equation, verifies the identity-value theorem and
 states \code{ConjectureMultiTopEigenvalueClustering} as a proposition.
-The file here imports Mathlib directly and proves a symmetric specialization
-from its own definitions. We make no priority claim for encoding the
-model or the conjecture.
+The \code{fxeqxmulfx/transformer} project~\cite{FX} proves the two-token
+and common-half-space cases, including almost-sure consensus for
+\(n\le m\). Its proof notes also describe convergence of the projected
+direction on the negative side. The unrestricted \(n>m\) branch of
+\code{subspace\_cluster} ends in \code{sorry} in the cited revision.
+The present proof imports Mathlib directly and covers symmetric \(V\)
+for arbitrary finite \(n\). This comparison concerns the linked revisions
+and makes no claim of absolute priority.
 
 \subsection{Translation of the statement}
 The formal ambient space is a finite-dimensional real inner product
 space. Symmetry, positivity, an upper bound on all eigenvalues, and
 \(\dim\ker(V-\lambda I)\ge2\) imply precisely the spectral assumptions
 of Theorem~\ref{thm:main}. The token type \code{Fin (n+1)} starts at zero.
-In \code{CSA.drive} the token itself is a separate summand in both
+In \proofline{2987}{CSA.drive} the token itself is a separate summand in both
 the softmax denominator and the value sum. The logits are
-\(\beta\ip{Qx_i}{Kx_j}\). The predicate \code{CSA.CSAFlow} imposes
+\(\beta\ip{Qx_i}{Kx_j}\). The predicate \proofline{2998}{CSA.CSAFlow} imposes
 the initial condition, unit norms, and \eqref{eq:csa} at all \(t\ge0\).
 Paths are defined on \(\R\) to use the ordinary derivative at zero.
 Uniqueness is asserted on nonnegative times.
@@ -645,24 +663,28 @@ of spheres and proves that the original field governs the resulting paths.
 \subsection{Two proof routes}
 Both arguments exploit the earliest possible failure. The formal proof
 works in an aligned orthonormal eigenbasis. The lemmas
-\code{Diagonal.select} and \code{Diagonal.ray} use lower bounds for the
+\proofline{645}{Diagonal.select} and \proofline{720}{Diagonal.ray} use lower bounds for the
 energy of a persistent spectral group in place of the extra coordinate
 in Lemma~\ref{lem:ray}. Analyticity and one-way crossings yield the
-alternative in \code{Row.classify}. For a fixed predecessor path the
-formal proof constructs an expanding quadratic form for differences of
-nearby solutions. If a positive-measure set stayed near the unstable
-limit, Steinhaus' theorem would force its difference set to contain a
-neighborhood of zero, including an expanding difference. A backward
+alternative in \proofline{1205}{Row.classify}. For a fixed predecessor path the
+formal proof uses \proofline{1436}{rankOne} to construct a quadratic
+form that grows exponentially whenever it is positive on the difference
+of two nearby solutions. For solutions trapped in a small neighborhood,
+the form must therefore be nonpositive on all pairwise differences.
+Continuity extends this to the closure. Positive measure would force
+its difference set to contain a neighborhood of zero by Steinhaus'
+theorem, contradicting positivity in an expanding direction. A backward
 Gr\"onwall estimate, countably many neighborhoods and Fubini's theorem
-transfer the null-set result to all rows. A countable test at integer
+transfer the null-set result from \proofline{1796}{one\_more} to all
+rows in \proofline{2463}{Runs.allVisits}. A countable test at integer
 times handles measurability. This route proves the measure conclusion
 without the dimension estimate of Lemma~\ref{lem:graph}.
 
-The verification script compiles with warnings treated as errors and
+The \href{\repourl/blob/\proofrev/verify.sh}{verification script} compiles with warnings treated as errors and
 reports only \code{propext}, \code{Classical.choice} and \code{Quot.sound}
 as axioms of the target theorem. A second Lean process loads the imports
-and replays the 500 local declarations with Lean's kernel. This checks
-the new module over its dependencies. Theorems~\ref{thm:sharp}
+and \href{\repourl/blob/\proofrev/verification.txt}{replays all 500
+local declarations} through the same kernel over the imported libraries. Theorems~\ref{thm:sharp}
 and~\ref{thm:spacing}, the nonsymmetric argument, the translation between
 models and the comparison with prior work require separate assessment.
 
@@ -731,7 +753,11 @@ Across the six runs the largest unit-norm drift was below
 changed each fitted pair rate by less than \(2\times10^{-7}\).
 These are finite-time diagnostics on one shared draw. The last digits
 can depend on solver and platform, especially after subtracting nearly
-equal tokens. The simulations cannot establish a measure-zero claim.
+equal tokens. As controls, the simulation tracks the exact rotating
+orbit of Appendix~\ref{app:extension} to within \(6\times10^{-13}\)
+at the sampled times up to \(t=10\) and gives separation above \(1.99\)
+at \(t=46\) when \(V=\diag(1,0.4,-0.1)\) has a simple top eigenvalue
+and \(A=2I\). The simulations cannot establish a measure-zero claim.
 
 \section{Scope and open question}
 For symmetric values the result covers \(n>m\) and \(d-m\ge2\) without
@@ -748,13 +774,10 @@ where the proof uses a common return time.
 The \href{\repourl}{project repository} contains the Lean sources and
 dependency manifest, the verification log, the LaTeX source, the simulation
 and plotting scripts, and the complete numerical output. All numerical
-data are generated by the scripts. No external dataset is required.
-
-\paragraph{Use of generative AI.}
-OpenAI ChatGPT and Codex were used to develop the mathematical arguments,
-write the Lean formalization and numerical code, search the literature,
-and draft and revise the manuscript. The scope of the machine check is
-specified in Section~\ref{sec:lean}. This preprint has not undergone peer review.
+data are generated by the scripts. From the repository root, run
+\code{lake exe cache get} and then \code{lake env bash verify.sh}
+to reproduce the Lean checks. Use \code{make -C paper paper} to build
+the manuscript. This preprint has not undergone peer review.
 
 \appendix
 \section{Nonsymmetric values with periodic spectral groups}\label{app:extension}
@@ -766,8 +789,9 @@ real spectral decomposition
  \R^d=L\oplus E,\qquad V=\lambda I_L\oplus B,\qquad
  L=\ker(V-\lambda I),\quad m=\dim L,\quad C=B-\lambda I_E .
 \]
-Here \(P\) projects onto \(L\) along \(E\) and may be oblique. We impose
-the following condition separately for each \(r\in\re\spec B\):
+Here \(P\) projects onto \(L\) along \(E\) and may be oblique.
+For each \(r\in\re\spec B\) we assume that the corresponding
+frequencies have a common period, expressed by
 \begin{equation}\label{eq:period}
   \exists\, T_r>0\quad
   T_r\im\mu\in2\pi\mathbb Z\quad
@@ -883,8 +907,9 @@ itself and fixes its endpoints. Its restriction in the parameter
 \(\theta\) is a continuous strictly increasing bijection \(F\), by
 injectivity and the intermediate value theorem. The parametrization is
 regular and real analytic even at the endpoints, as \(\xi,e\) are
-independent. Analytic dependence of the flow on initial conditions gives
-real analyticity of \(F\) up to the endpoints. At \(u_i=0\) the
+independent. Analytic dependence of the flow on initial conditions~\cite{Carrillo},
+applied locally along a finite orbit segment, gives real analyticity
+of \(F\) up to the endpoints. At \(u_i=0\) the
 derivative of \(u_i\) is positive. A sign change back to negative is
 impossible, so \(F(\pi/2)>\pi/2\). Hence \(F\) has only finitely many
 fixed points on the compact interval.
@@ -976,8 +1001,8 @@ the same lower real part.
 
 \clearpage
 \begin{thebibliography}{99}
-\small
-\setlength{\itemsep}{.85ex plus .25ex}
+\footnotesize\raggedright
+\setlength{\itemsep}{2.8pt plus .2pt}
 \setlength{\parskip}{0pt}
 \bibitem{KPR}
 N.~Karagodin, Y.~Polyanskiy and P.~Rigollet.
@@ -989,6 +1014,11 @@ N.~Karagodin, Y.~Polyanskiy and P.~Rigollet.
 J.~Yi.
 Attention can hold tokens apart: Stable clusters beyond the value spectrum
 in causal self-attention. \arx{2611.39030}, 2026.
+
+\bibitem{Wendel}
+J.~G.~Wendel.
+\href{https://doi.org/10.7146/math.scand.a-10655}{A problem in geometric probability}.
+\emph{Mathematica Scandinavica} 11, 109--112, 1962.
 
 \bibitem{GLPR}
 B.~Geshkovski, C.~Letrouit, Y.~Polyanskiy and P.~Rigollet.
@@ -1039,6 +1069,11 @@ C.~Altafini. Multistability of self-attention dynamics in transformers.
 C.~Altafini. Asymptotic analysis of discrete-time self-attention dynamics in transformers.
 \arx{2610.13518}, 2026.
 
+\bibitem{Dong}
+Y.~Dong, J.-B.~Cordonnier and A.~Loukas.
+\href{https://proceedings.mlr.press/v139/dong21a.html}{Attention is not all you need: Pure attention loses rank doubly exponentially with depth}.
+\emph{Proceedings of ICML}, PMLR 139, 2793--2803, 2021.
+
 \bibitem{Wu}
 X.~Wu, A.~Ajorlou, Y.~Wang, S.~Jegelka and A.~Jadbabaie.
 On the role of attention masks and LayerNorm in transformers.
@@ -1056,7 +1091,7 @@ points and invariant regions. \href{https://doi.org/10.4230/LIPIcs.ITCS.2017.2}{
 
 \bibitem{Lee}
 J.~D.~Lee, I.~Panageas, G.~Piliouras, M.~Simchowitz, M.~I.~Jordan
-and B.~Recht. First-order methods almost always avoid strict saddle points.
+and B.~Recht. \href{https://doi.org/10.1007/s10107-019-01374-3}{First-order methods almost always avoid strict saddle points}.
 \emph{Mathematical Programming} 176, 311--337, 2019. \arx{1710.07406}.
 
 \bibitem{Ross}
@@ -1075,6 +1110,28 @@ The mathlib Community. \href{https://doi.org/10.1145/3372885.3373824}{The Lean m
 \bibitem{DM}
 Google DeepMind.
 \href{https://github.com/google-deepmind/formal-papers-2024/blob/386f845dce130a8604f86e8df99303918c544a9f/arxiv/2411.04990/README.md}{\emph{formal-papers-2024}, formalization of arXiv:2411.04990}.
-Revision \code{386f845d}, entries for Theorem~4.1 and Conjecture~2.
+Revision \texttt{386f845d},
+\href{https://github.com/google-deepmind/formal-papers-2024/blob/386f845dce130a8604f86e8df99303918c544a9f/arxiv/2411.04990/Papers/arxiv_2411_04990/GlobalCollapse.lean\#L1161-L1168}{Theorem~4.1} and
+\href{https://github.com/google-deepmind/formal-papers-2024/blob/386f845dce130a8604f86e8df99303918c544a9f/arxiv/2411.04990/Papers/arxiv_2411_04990/Defs.lean\#L685-L714}{Conjecture~2}.
+
+\bibitem{FX}
+fxeqxmulfx. \emph{Transformer}, Lean~4 proofs of leading-subspace consensus.
+\href{https://github.com/fxeqxmulfx/transformer/blob/7cb8ba2158e4b546eaa25aea351f2876daf7af43/src/Transformer/Causal/MainTheorem.lean\#L129-L162}{MainTheorem.lean,
+revision \texttt{7cb8ba21}, 20 October 2026} and
+\href{https://github.com/fxeqxmulfx/transformer/blob/9cda45b7fb29ec7a11673868aa22d850bc908b98/review/causal_subspace_two_tokens.md}{proof notes, revision \texttt{9cda45b7}}.
+
+\bibitem{Carrillo}
+S.~A.~Carrillo.
+\href{https://doi.org/10.5802/crmath.271}{A quick proof of the regularity of the flow of analytic vector fields}.
+\emph{Comptes Rendus Math\'ematique} 359(9), 1155--1159, 2021.
 \end{thebibliography}
+
+\vfill
+\noindent\begin{minipage}{\linewidth}
+\color{navy}\hrule height .45pt
+\vspace{6pt}
+{\small\bfseries AI disclosure}\par
+\vspace{2pt}
+{\small Proof generated by ChatGPT. Libor Burian also known as Burny pointed ChatGPT at this problem.\par}
+\end{minipage}
 \end{document}
