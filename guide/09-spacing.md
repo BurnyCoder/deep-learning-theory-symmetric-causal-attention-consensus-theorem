@@ -4,9 +4,9 @@
 
 ## Subtracting the motion they share
 
-**Sources** · [Paper, ratio equations](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/03db7d1d2d25b7e22495719f54616fb76e59b979/paper/causal-attention.tex#L757-L779) · [Earlier rate bounds, Yi, Proposition 6.6](https://arxiv.org/pdf/2611.39030#page=12) · [Quotient rule](https://openstax.org/books/calculus-volume-1/pages/3-3-differentiation-rules)
+**Sources** · [Paper, ratio equations](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/3b96618c0a0e7231b3d3812f0a4a29ab3d081660/paper/causal-attention.tex#L759-L780) · [Earlier rate bounds, Yi, Proposition 6.6](https://arxiv.org/pdf/2611.39030#page=12) · [Quotient rule](https://openstax.org/books/calculus-volume-1/pages/3-3-differentiation-rules)
 
-**Theorem 3, mathematical proof.** Suppose $n\ge2$ and take a path on which every token approaches $\xi$ exponentially. Chapter 8 shows that this occurs almost surely. Let $t$ be the original time. We want the first nonzero term of $x_i(t)-x_j(t)$, including its direction. All $u_i=\langle x_i,\xi\rangle$ are eventually positive. Write
+**Theorem 3, mathematical proof.** Assume the hypotheses of Theorem 1, $n\ge2$ and $Px_1(0)\ne0$. Take a path on which every token approaches $\xi$ exponentially. Chapter 8 shows that this occurs almost surely. Let $t$ be the original time. We want the first nonzero term of $x_i(t)-x_j(t)$, including its direction. All $u_i=\langle x_i,\xi\rangle$ are eventually positive. Write
 $$
 x_i=u_i\xi+z_i+y_i,\quad z_i\in W=L\cap\xi^\perp,\quad y_i\in E=L^\perp .
 $$
@@ -34,7 +34,7 @@ This removes the first token's drift even if that drift decays very slowly.
 
 ## Bounding the errors in averaging
 
-**Sources** · [Paper, bounds for the two systems](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/03db7d1d2d25b7e22495719f54616fb76e59b979/paper/causal-attention.tex#L780-L796) · [Teschl, Lemma 2.7 and linear systems](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf) · [Mean value inequality](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/Calculus/MeanValue.lean#L442)
+**Sources** · [Paper, bounds for the two systems](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/3b96618c0a0e7231b3d3812f0a4a29ab3d081660/paper/causal-attention.tex#L782-L797) · [Teschl, Lemma 2.7 and linear systems](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf) · [Mean value inequality](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/Calculus/MeanValue.lean#L442)
 
 **Sources** · [OpenStax, exponentials and logarithms](https://openstax.org/books/calculus-volume-1/pages/1-5-exponential-and-logarithmic-functions) · [Logarithm identities](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean#L125-L146) · [Derivative of the logarithm](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/SpecialFunctions/Log/Deriv.lean#L47)
 
@@ -68,9 +68,9 @@ Both expressions go to zero. We have $R=O(e^{-\nu t})$ and $D_i=o(e^{-\nu t})$. 
 
 ## Why the leading vector is multiplied by the row number minus one
 
-**Sources** · [Paper, mode coefficients](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/03db7d1d2d25b7e22495719f54616fb76e59b979/paper/causal-attention.tex#L797-L829) · [Ross, equation (3.6)](https://arxiv.org/pdf/2210.08091) · [Proper linear subspaces have zero volume](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Measure/Lebesgue/EqHaar.lean#L171)
+**Sources** · [Paper, mode coefficients](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/3b96618c0a0e7231b3d3812f0a4a29ab3d081660/paper/causal-attention.tex#L799-L830) · [Ross, equation (3.6)](https://arxiv.org/pdf/2210.08091#page=8) · [Proper linear subspaces have zero volume](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Measure/Lebesgue/EqHaar.lean#L171)
 
-A **mode** is a pattern of coefficients across the list that averaging multiplies by a single number. Let $M$ now denote prefix averaging, $(Mz)_i=(z_1+\cdots+z_i)/i$. The binomial coefficient $\binom ab$ counts ways to select $b$ objects from $a$, zero for $b>a$. For $b\le a$ it is $a!/(b!(a-b)!)$, where $a!=1\cdot2\cdots a$ and $0!=1$. Set $p_i^{(k)}=\binom{i-1}{k-1}$. These are vectors on token indices, unrelated to the attention weights $p_{ij}$. Classify choices of $k$ indices from $1,\ldots,i$ by their largest index $j$. For $i\ge k$ this gives
+A **mode** is a pattern of coefficients across the list that averaging multiplies by a single number. Let $M$ now denote prefix averaging, $(Mz)_i=(z_1+\cdots+z_i)/i$. The binomial coefficient $\binom ab$ counts ways to select $b$ objects from $a$, zero for $b>a$. For $b\le a$ it is $a!/(b!(a-b)!)$, where $a!=1\cdot2\cdots a$ and $0!=1$. Set $p_i^{(k)}=\binom{i-1}{k-1}$. These are vectors on token indices, unrelated to the attention weights $p_{ij}$. This is the finite version of the columns in Ross, equation (3.6), numbered from one here. Multiplying an eigenvector by $-1$ leaves its eigenvalue unchanged, so we drop the alternating column signs. Classify choices of $k$ indices from $1,\ldots,i$ by their largest index $j$. For $i\ge k$ this gives
 $$
 (Mp^{(k)})_i
  =\frac1i\sum_{j=1}^i\binom{j-1}{k-1}
@@ -89,11 +89,11 @@ $$
 b=\lim_{t\to\infty}\frac{e^{\nu t}z_2(t)}{u_2(t)}
  =\exp\left(\int_0^\infty(\lambda p_{22}-\alpha_2+\nu)\,dr\right)z_2(0).
 $$
-The limiting integrand is $\lambda/2-\lambda+\lambda/2=0$. Smoothness and exponential convergence make its absolute value integrable. The multiplier is positive. For fixed first token, the kernel of projection, the set of vectors sent to zero by projection onto the $(m-1)$-dimensional $W$, is a proper subspace. Its sphere section is null by the cone calculation of Chapter 6. Integrating over the first token gives $b\ne0$ almost surely.
+The limiting integrand is $\lambda/2-\lambda+\lambda/2=0$. Smoothness and exponential convergence make its absolute value integrable. The multiplier is positive. For a fixed first token with nonzero leading projection, the kernel of projection, the set of vectors sent to zero by projection onto the $(m-1)$-dimensional $W$, is a proper subspace. Its sphere section is null by the cone calculation of Chapter 6. Integrating over the first token gives $b\ne0$ almost surely.
 
 ## Recovering the actual sphere distances
 
-**Sources** · [Paper, spacing and the logarithmic rate](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/03db7d1d2d25b7e22495719f54616fb76e59b979/paper/causal-attention.tex#L830-L847) · [Taylor remainder along a segment](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/Calculus/Taylor.lean#L382) · [Axler, spectral theorem](https://linear.axler.net/LADR4e.pdf)
+**Sources** · [Paper, spacing and the logarithmic rate](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/3b96618c0a0e7231b3d3812f0a4a29ab3d081660/paper/causal-attention.tex#L832-L849) · [Taylor remainder along a segment](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/Calculus/Taylor.lean#L382) · [Axler, spectral theorem](https://linear.axler.net/LADR4e.pdf) · [Simulated rates](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/c5c19be3cec19a9469bfcab51c123ac9d4563587/experiments/results.txt) · [Table calculations](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/c5c19be3cec19a9469bfcab51c123ac9d4563587/experiments/crosscheck.py#L84-L113)
 
 Differentiating $N(v)=v/\|v\|$ in a direction $h$ gives
 $$
@@ -109,7 +109,7 @@ Subtract the expression for $j$ to get $(i-1)b-(j-1)b=(i-j)b$.
 
 For $E\ne\{0\}$ define $\Delta=\lambda-\max\operatorname{spec}B$, the difference from the largest lower eigenvalue. In an orthonormal eigenbasis $Y_1(t)=e^{Ct}Y_1(0)$ multiplies each component by $e^{-(\lambda-\mu)t}$. Hence $\|Y_1(t)\|$ lies between the length of its initial slowest component times $e^{-\Delta t}$ and $\|Y_1(0)\|e^{-\Delta t}$. The first constant is nonzero outside another null subspace. The derivative above is the identity on $E$, so normalization preserves these bounds up to constant factors. For $E=\{0\}$ set $\Delta=+\infty$ and $x_1=\xi$.
 
-Let $F=\max_i\|x_i-\xi\|$. The triangle inequality gives $\|x_2-x_1\|\le2F$ and $F\le\|x_1-\xi\|+\max_i\|x_i-x_1\|$. With $r=\min(\Delta,\nu)$ these imply $c e^{-rt}\le F(t)\le K e^{-rt}$ eventually for some $c,K>0$. Taking logs and multiplying by $-1/t$ reverses the order, giving
+Let $F=\max_i\|x_i-\xi\|$. The triangle inequality gives $\|x_2-x_1\|\le2F$ and $F\le\|x_1-\xi\|+\max_i\|x_i-x_1\|$. Almost surely $b\ne0$. Hence for all sufficiently large $t$, $\|x_2-x_1\|\ge\|b\|e^{-\nu t}/2$. If the slowest group exists, its initial component is also nonzero almost surely. With $r=\min(\Delta,\nu)$ these bounds imply $c e^{-rt}\le F(t)\le K e^{-rt}$ eventually for some $c,K>0$. Taking logs and multiplying by $-1/t$ reverses the order, giving
 $$
 r-\frac{\log K}{t}\le-\frac{\log F(t)}t\le r-\frac{\log c}{t}.
 $$

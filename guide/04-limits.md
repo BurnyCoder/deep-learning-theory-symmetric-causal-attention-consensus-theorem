@@ -2,13 +2,13 @@
 
 # Why a token on the opposite side has a limit
 
-**Sources** · [Negative alternative and limiting slope](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L1205-L1238) · [Limit of a diagonal system](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L783-L815)
+**Sources** · [Negative alternative and limiting slope](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L1205-L1238) · [Limit of a diagonal system](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L783-L815) · [Earlier result for the projected direction](https://github.com/fxeqxmulfx/transformer/blob/9cda45b7fb29ec7a11673868aa22d850bc908b98/src/Transformer/Causal/Section4_NegativeLeadingBranch.lean#L89-L117)
 
-Suppose the earlier rows are good and $u\le-a_0<0$ eventually. We will prove that the current slope $v$ tends to an equilibrium of the equation obtained by replacing every earlier row by its limit $e$. We call that substitution **freezing the prefix**. We must account for the difference between the moving and frozen equations.
+Suppose the earlier rows are good and $u\le-a_0<0$ eventually. We will prove that the current slope $v$ tends to an equilibrium of the equation obtained by replacing every earlier row by its limit $e$. We call that substitution **freezing the prefix**. We must account for the difference between the moving and frozen equations. The earlier Lean result controls the direction of the leading projection. Here we need convergence of the full token.
 
 ## Grouping coordinates that have the same rate
 
-**Sources** · [Yi, §6, for the scalar-complement case](https://arxiv.org/abs/2611.39030) · [Mathematics in Lean, filters](https://leanprover-community.github.io/mathematics_in_lean/C11_Topology.html)
+**Sources** · [Yi, one-dimensional complement, Theorem 6.5](https://arxiv.org/pdf/2611.39030#page=12) · [Mathematics in Lean, filters](https://leanprover-community.github.io/mathematics_in_lean/C11_Topology.html)
 
 Use the quotient equation $v_i'=c_i v_i+g_i$. In this chapter $i$ indexes a coordinate within the current row. Write $y$ for the prefix, $p$ for the frozen prefix, $C_i(y,v)$ for the value of $c_i$ at that pair. Each $v_i$ is bounded by $1/a_0$, each $c_i$ is bounded, and $g_i$ is fast. Because the $H/(-u)$ terms cancel,
 
@@ -320,7 +320,7 @@ $$
 $$
 
 For the larger sum the term $2c_i v_i^2$ becomes
-$2c_jv_i^2+2(c_i-c_j)v_i^2$ by adding and subtracting $2c_jv_i^2$. Dropping a nonpositive summand increases the right-hand side. Every retained difference tends to zero **after multiplication by the square**. Indeed, if $|c_i|\le C_i^*$ and $|c_j|\le C_j^*$,
+$2c_jv_i^2+2(c_i-c_j)v_i^2$ by adding and subtracting $2c_jv_i^2$. Dropping a nonpositive summand cannot decrease the right-hand side. Every retained difference tends to zero **after multiplication by the square**. Indeed, if $|c_i|\le C_i^*$ and $|c_j|\le C_j^*$,
 
 $$
  |2(c_i-c_j)v_i^2|
@@ -732,7 +732,7 @@ $$
  \le C|w_i(t)-w_i^*|\longrightarrow0 .
 $$
 
-For a larger eigenvalue, $w_i^*=0$ and $v_i-Rw_i^*=v_i\to0$. A maximum of finitely many errors tending to zero also tends to zero. Thus we get a vector statement. The contradiction with persistence if $w=0$ requires no lower bound independent of time on $R$.
+For a larger eigenvalue, $w_i^*=0$ and $v_i-Rw_i^*=v_i\to0$. A maximum of finitely many errors tending to zero also tends to zero. Thus we get a vector statement. This needs no constant positive lower bound on $R$.
 
 <details>
 <summary>Lean 4 · Obtaining the common ray · SymmetricConjecture2.lean 716–776</summary>
@@ -868,7 +868,7 @@ At late times with $R(t)=s$, the relation $v(t)-R(t)w\to0$ forces $v(t)$ close t
 
 **Sources** · [Identity theorem on a connected domain](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/Analytic/Uniqueness.lean#L219) · [Testing at a fixed level](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L861-L893)
 
-The line is **connected**, meaning it cannot be split into two disjoint nonempty open parts. This is the domain hypothesis of the identity theorem. At a point inside an interval on which the function is zero, the function agrees with zero throughout a neighborhood. If it agreed on such a neighborhood, the theorem would extend the agreement to the entire line, contradicting the positive value just found. Thus every interval contains a usable test level.
+The line is **connected**, meaning it cannot be split into two disjoint nonempty open parts. This is the domain hypothesis of the identity theorem. At a point inside an interval on which the function is zero, the function agrees with zero throughout a neighborhood. If it agreed on such a neighborhood, the theorem would extend the agreement to the entire line, contradicting the positive value just found. Thus every nonempty open interval contains a usable test level.
 
 The symbol `𝓟` specifies the filter of all sets containing the indicated set. Intersecting the requirements “time sufficiently large” and “$R(t)=s$” restricts the claim to late contacts. On those contacts $v_i(t)-s w_i^*=v_i(t)-R(t)w_i^*\to0$. Therefore continuity gives $sC_j(y(t),v(t))\to sC_j(p,sw)=\ell$ under the same restriction. In particular
 
@@ -925,7 +925,7 @@ end
 
 </details>
 
-By the one-way crossing criterion $R$ has a limit $R_*$. Then $v_i=(v_i-Rw_i)+Rw_i\to R_*w_i$. Write $\bar v$ for the resulting limit, also allowing the earlier case $v\to0$.
+By the one-way crossing criterion $R$ has a limit $R_*$. Then $v_i=(v_i-Rw_i^*)+Rw_i^*\to R_*w_i^*$. Write $\bar v$ for the resulting limit, also allowing the earlier case $v\to0$.
 
 <details>
 <summary>Lean 4 · Convergence of the scalar length and the full slope · SymmetricConjecture2.lean 777–815</summary>
@@ -980,9 +980,9 @@ end
 
 **Sources** · [A bounded function with convergent derivative](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L154-L164) · [Rest condition and row classification](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L1200-L1258)
 
-Let $\bar v$ be the vector limit just found. In the case where every coordinate already tends to zero, take $\bar v=0$. Both cases now satisfy the same final argument.
+Use the limit $\bar v$ from above, including the case $\bar v=0$.
 
-Finally $v_i'=C_i(y,v)v_i+g_i\to C_i(p,\bar v)\bar v_i$. A bounded function whose derivative has a limit has derivative limit zero. Therefore $C_i(p,\bar v)\bar v_i=0$ for every $i$. The frozen prefix has all remaining coordinates zero, so its $G_i$ vanish. The last equations say precisely that $\bar v$ is an equilibrium for the frozen field. Continuity of `south` gives the token limit too.
+Finally $v_i'=C_i(y,v)v_i+g_i\to C_i(p,\bar v)\bar v_i$. A bounded function whose derivative has a limit has derivative limit zero. Therefore $C_i(p,\bar v)\bar v_i=0$ for every $i$. At this equilibrium the inverse chart `south` is continuous, so the token also converges.
 
 For clarity, if the derivative limit were $d>0$, eventually $|v_i'-d|<d/2$ gives $v_i'>d/2$. This contradicts the bounded-drift estimate. If $d<0$ apply the same reasoning to $-v_i$. Thus $d=0$. With the frozen prefix, $G_i=\mu_i\sum_jp_j\cdot0=0$ and $F_i(p,\bar v)=C_i(p,\bar v)\bar v_i+0=0$. This does not imply $\bar v=0$ in every coordinate. It implies $\bar v_i=0$ whenever $C_i(p,\bar v)\ne0$, which includes all remaining leading coordinates because there $C_i=HS(\bar v)>0$.
 
@@ -1055,7 +1055,7 @@ end
 
 </details>
 
-**What remains.** We have not excluded these opposite-side limits. In the two-arrow example there really was one. To obtain an almost-everywhere statement we now compare different solutions following the same prefix.
+**What remains.** The two-arrow example has an opposite-side limit. To show how rare these limits are we now compare paths with the same prefix.
 
 ---
 

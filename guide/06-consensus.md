@@ -19,7 +19,7 @@ $$
  \text{ with } a_i(k+l)>0.
 $$
 
-A good aligned row is seen because $a_i(t)\to1$. Conversely, assume the first top projection is nonzero and every row through $i$ is seen. The first is good by the first-row proof. Assume all earlier aligned rows are good. The classification gives goodness or an eventually negative first coordinate. In the latter case choose an integer $k$ after that threshold. For every $l\ge0$, $a_i(k+l)<0$, contradicting the test. This induction proves goodness. Positivity at just one fixed integer would not give the same conclusion.
+A good aligned row is seen because $a_i(t)\to1$. Conversely, assume the first top projection is nonzero and every row through $i$ is seen. The first is good by the first-row proof. Assume all earlier aligned rows are good. The classification gives goodness or an eventually negative first coordinate. In the latter case choose an integer $k$ after that threshold. For every $l\ge0$, $a_i(k+l)<0$, contradicting the test. This induction proves goodness. Positivity at one unspecified integer does not tell us whether the observation comes after the threshold used in the capture argument.
 
 Check the first implication with an explicit tolerance. If $a_i(t)\to1$, choose $T$ so that $|a_i(t)-1|<1/2$ for all $t\ge T$. Then $a_i(t)>1/2>0$. Given $k$, choose an integer $l\ge\max(0,T-k)$. This ensures $k+l\ge T$. Conversely suppose the negative alternative starts at $T$ and choose an integer $k\ge T$. Then $a_i(k+l)<0$ for every $l\ge0$. This violates the requirement for that particular $k$. The induction only uses the classification after the earlier rows are already good.
 
@@ -89,7 +89,7 @@ theorem fromSeen (h : System N X) (h0 : lead N (X 0 0) ≠ 0)
 
 **Sources** · [continuous dependence](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/ODE/Gronwall.lean#L198) · [Tao, §1.4, measurable functions](https://terrytao.wordpress.com/wp-content/uploads/2012/12/gsm-126-tao5-measure-book.pdf)
 
-A **raw** draw $a$ is an arbitrary coordinate vector before imposing unit length. Define
+A **raw** vector $a$ is an arbitrary coordinate vector before imposing unit length. Define
 $\operatorname{seed}(a)=a/\|a\|$ for $a\ne0$, and $\operatorname{seed}(0)=e$, using Euclidean length. Each seed is unit. For nonzero $a$, $\|a\|\operatorname{seed}(a)=a$ and at zero $0\operatorname{seed}(0)=0$. Applying the rule twice changes nothing because a unit vector has length one. The map is continuous away from zero and defined separately on a measurable singleton, so it is measurable. Lean chooses one solution starting from each seeded configuration. Uniqueness has already fixed its values for nonnegative times.
 
 **Sources** · [The seed at zero and away from zero](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L2677-L2707) · [The measurable sets on a space](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/MeasurableSpace/Defs.lean#L45-L68)
@@ -255,7 +255,7 @@ end
 
 ## Holding the earlier paths fixed
 
-**Sources** · [Tao, Corollaries 1.7.19 and 1.7.23](https://terrytao.wordpress.com/wp-content/uploads/2012/12/gsm-126-tao5-measure-book.pdf) · [almost everywhere on a product](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Measure/Prod.lean#L403) · [Order of almost-everywhere quantifiers](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Measure/Prod.lean#L664) · [Position of the variable coordinate](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Constructions/Pi.lean#L785) · [Meaning of almost everywhere](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/OuterMeasure/AE.lean#L73)
+**Sources** · [Tao, Corollary 1.7.19](https://terrytao.wordpress.com/wp-content/uploads/2012/12/gsm-126-tao5-measure-book.pdf#page=219) · [Corollary 1.7.23](https://terrytao.wordpress.com/wp-content/uploads/2012/12/gsm-126-tao5-measure-book.pdf#page=222) · [almost everywhere on a product](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Measure/Prod.lean#L403) · [Order of almost-everywhere quantifiers](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Measure/Prod.lean#L664) · [Position of the variable coordinate](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Constructions/Pi.lean#L785) · [Meaning of almost everywhere](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/OuterMeasure/AE.lean#L73)
 
 A **section** or **slice** at fixed earlier and later inputs is the set of possible values of the one remaining input that make an event true. For three tokens, varying the middle one with fixed outside inputs $(a,c)$ gives the section $\{b:(a,b,c)\in E\}$ of an event $E$. Integrating the sizes of these sections gives the size of the event. In this context an integral with respect to a measure sums values weighted by the sizes of the sets on which they occur. In particular the integral of a function equal to zero everywhere is zero, even on a space of infinite volume.
 
@@ -548,7 +548,7 @@ end
 
 A unit sphere itself has zero ambient volume. Restricting an arbitrary volume-null assertion to the sphere would prove nothing about the proportions of directions on that sphere. Instead, keep a whole interval of radii for every direction.
 
-The **pushforward** of a measure $\mu$ by $R$, written $R_*\mu$, assigns to each set the measure of the inputs sent into it. A **restriction** to a set counts just the inputs belonging to that set. Let $\mu$ be the additive Haar volume in the original space, $R$ the coordinate change, $\nu=R_*\mu$, and $D=\{z:0<\|z\|<1\}$ in Euclidean coordinates. Let $\sigma=\mu.\mathrm{toSphere}$. Its defining radial formula assigns to a set of unit directions $S$ the number $d$ times the volume of $\{rx:x\in S,\;0<r<1\}$.
+In the radial calculation and in the final normalization, every length is Euclidean. In particular $\|Rx\|$ denotes $\|Rx\|_2$, even though we used the maximum norm for distance estimates on coordinate lists. The **pushforward** of a measure $\mu$ by $R$, written $R_*\mu$, assigns to each measurable set the measure of the inputs sent into it. A **restriction** to a set counts just the inputs belonging to that set. Let $\mu$ be the additive Haar volume in the original space, $R$ the coordinate change, $\nu=R_*\mu$, and $D=\{z:0<\|z\|<1\}$ in Euclidean coordinates. Let $\sigma=\mu.\mathrm{toSphere}$. Its defining radial formula assigns to a measurable set of unit directions $S$ the number $d$ times the volume of $\{rx:x\in S,\;0<r<1\}$.
 
 **Sources** · [Radial sets and direction measure](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Constructions/HaarToSphere.lean#L57-L86) · [Restricting a product](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Constructions/Pi.lean#L406) · [Pushforward and null events](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Measure/Map.lean#L240)
 
@@ -697,7 +697,7 @@ $$
  =d^N\prod_{i=1}^N\tau(B_i).
 $$
 
-Products here mean multiplication over the indices. Finite product measures are determined by measurable rectangles. The positive finite factor $d^N$ leaves null sets unchanged. We have proved the event for the coordinates of almost every original list of unit vectors.
+Products here mean multiplication over the indices. These product measures have finite total mass and are determined by measurable rectangles. The positive finite factor $d^N$ leaves null sets unchanged. We have proved the event for the coordinates of almost every original list of unit vectors.
 
 Here are the changes in the exceptional set, in the order used in Lean. Let $B$ be the complement of `AllSeen`, let $s$ apply `seed` to each row and put $\gamma=\nu|_D$. The domain $D$ is bounded, so $\gamma$ is finite. We have $\operatorname{Law}(B)=0$ and $s^{-1}(B)\subseteq B$ since success survives seeding. The product $\nu^{\otimes N}$ is another Haar volume in the full coordinate space. Absolute continuity gives
 

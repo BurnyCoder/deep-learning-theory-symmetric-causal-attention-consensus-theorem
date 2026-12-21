@@ -8,7 +8,7 @@
 
 The eigenbasis has put the whole leading space into a convenient set of coordinates. We still have a choice of direction within that space. Let $e=(1,0,\ldots,0)$ and temporarily let $P$ denote the operation `lead` in these coordinates. If the projection of the first start is zero then there is no preferred direction. Chapter 6 shows why we may leave those starts out of the probability argument. Here we work with a nonzero projection.
 
-In eigenbasis coordinates the first token need not point along a coordinate axis. Write $a$ for its leading projection and assume $a\ne0$. Let $r=\|a\|$, $b=re$, $w=a-b$. The **reflection** $M$ reverses the part along $w$ and leaves its perpendicular part fixed. For $w=0$ take $M=I$. Otherwise set $d_w=\langle w,w\rangle>0$, $t_x=2\langle w,x\rangle/d_w$, $Mx=x-t_xw$. Lean's convention $0/0=0$ also gives the identity in this formula at $w=0$.
+In eigenbasis coordinates the first token need not point along a coordinate axis. Write $a$ for its leading projection and assume $a\ne0$. For this reflection use Euclidean lengths throughout. Let $r=\|a\|_2=\sqrt{\langle a,a\rangle}$, $b=re$, $w=a-b$. The **reflection** $M$ reverses the part along $w$ and leaves its perpendicular part fixed. For $w=0$ take $M=I$. Otherwise set $d_w=\langle w,w\rangle>0$, $t_x=2\langle w,x\rangle/d_w$, $Mx=x-t_xw$. Lean's convention $0/0=0$ also gives the identity in this formula at $w=0$.
 
 When $w\ne0$, its unit direction is $w/\sqrt{d_w}$. The projection of $x$ onto that direction is
 
@@ -793,7 +793,7 @@ theorem fast_deriv_limit {f d : ℝ → ℝ} (hd : Tail (fun t => HasDerivAt f (
 
 **Sources** · [differential comparison](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/Calculus/MeanValue.lean#L180) · [exponential bounds](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/ODE/Gronwall.lean#L131)
 
-Consider $f'=bf+g$ with $|g|\le e^{-rt}$ eventually, $r>0$. Two estimates work even if $b$ varies with time.
+Consider $f'=bf+g$ with $|g|\le e^{-rt}$ eventually, $r>0$. Two estimates work even if $b$ varies with time. The main proof uses the damping estimate. The file also proves the growth estimate below, which we include to explain that code.
 
 **Damping.** If $b\le-c<0$ then $ff'=bf^2+fg\le-cf^2+|f||g|$. Choose $k=\min(c/2,r/2)$ and $T$ so late that $e^{-(r-k)t}<c-k$ thereafter. Let $B(t)=Ce^{-kt}$ with $C=|f(T)|/e^{-kT}+1$. Then $B(T)>|f(T)|$ and $|g|<(c-k)e^{-kt}\le(c-k)B$. At $f^2=B^2$,
 
@@ -980,7 +980,7 @@ end
 
 ## The first row
 
-**Sources** · [Karagodin, Polyanskiy and Rigollet, Appendix B.1](https://arxiv.org/pdf/2411.04990) · [Yi, Theorem 2.1](https://arxiv.org/abs/2611.39030)
+**Sources** · [Karagodin, Polyanskiy and Rigollet, Appendix B.1](https://arxiv.org/pdf/2411.04990#page=14) · [Yi, Lemma 2.1](https://arxiv.org/pdf/2611.39030#page=4)
 
 The aligned first token starts with $u(0)>0$ and $z_a(0)=0$ whenever $\mu_a=\lambda$. There are no earlier terms, so $q=1$, $H=G_a=0$. Hence
 
@@ -1114,7 +1114,7 @@ end
 
 ## The next row has to choose a side
 
-**Sources** · [Yi, Lemma B.1 and §6](https://arxiv.org/abs/2611.39030)
+**Sources** · [Yi, Lemma B.1](https://arxiv.org/pdf/2611.39030#page=15) · [Yi, Theorems 6.4 and 6.5](https://arxiv.org/pdf/2611.39030#page=12)
 
 Take a nonempty good prefix. Write $b=\lambda q-\alpha$, so $u'=bu+H$. We have eventually $|b|\le B$ and $H\ge h>0$. Put $a=h/[2(B+1)]$. When $|u|\le a$,
 

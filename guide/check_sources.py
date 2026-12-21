@@ -9,6 +9,7 @@ import build
 ROOT, HERE, WEB = build.ROOT, build.HERE, build.WEB
 TEX = "paper/causal-attention.tex"
 OUT = ROOT / "SOURCES.md"
+PAPER_REV = "3b96618c0a0e7231b3d3812f0a4a29ab3d081660"
 # Each entry begins a contiguous passage in the TeX file. The middle field is a
 # human description of the argument. Extra references supplement inline citations.
 # Numbers point to chapters, pNN to paper lines, lNN to lines of the main proof.
@@ -32,12 +33,12 @@ PASSAGES = r"""
 289|Propagation of unit length, uniqueness and prefix independence|2 l2017 l2672
 305|§2.2. Reflection, involution, score transformation and conjugation|3
 322|Row components, quotient rule and cancellation of the radial term|2
-345|Exponential error conventions and converting coordinate estimates into distance|3 l94 l349
+345|Exponential error conventions and converting coordinate estimates into distance|3 l94 l349 l1018
 353|First row. Sign, ratios and the normalized matrix exponential|3
 374|§2.3. Boundary comparison and decay in an inhomogeneous equation|3
-387|Capture with exponentially converging predecessors|3 l1156
+387|Capture with exponentially converging predecessors|3 l1157
 404|Positive ratio equations used for spacing and the extension|9 p322
-413|§3. Negative chart, uniform lower bound on self-weight and slope coefficients|4 l947 l1134
+413|§3. Negative chart, uniform lower bound on self-weight and slope coefficients|4 l949 l971 l1039 l1134
 427|Persistent group and the identity for its squared length|4
 446|Lower bound on total energy when the coefficient is negative at zero|4
 457|Moving lower barrier for group energy|4
@@ -68,10 +69,10 @@ PASSAGES = r"""
 925|Replay, axiom lists and dependency boundary|verify replay log
 935|§7. Two observed scales and the orientation of pair differences|plot data p224
 954|Matrices, seed, initialization, integrator and tolerances|sim versions
-973|Fitted rates and vector residuals|sim data p832
-995|Tolerance changes, drift, positive and negative controls|sim data p718 p1302
+973|Fitted rates and vector residuals|sim data crosscheck diagnostics p832
+995|Tolerance changes, drift, positive and negative controls|sim data crosscheck diagnostics p718 p1302
 1006|§8. Scope comparison and obstruction to the return argument|4 p106 p1302
-1017|Reproduction instructions, code and data|verify make sim data
+1017|Reproduction instructions, code and data|verify make sim data crosscheck
 1027|Appendix A. Semisimple splitting, spectral projection, period and statement|10 p1071
 1056|Real-part gap, small complements and a polynomial exceptional set of matrices|10 p129
 1071|§A.1. Oblique coordinates and exponential capture|10 p387
@@ -100,6 +101,8 @@ ARTIFACTS = {
     "verify": ("check", "verify.sh"), "replay": ("replay", "ReplayProof.lean"),
     "log": ("log", "verification.txt"), "make": ("build", "paper/Makefile"),
     "plot": ("figure", "experiments/plot_spacing.py"), "sim": ("solver", "experiments/check_attention.py"),
+    "crosscheck": ("independent solver", "experiments/crosscheck.py"),
+    "diagnostics": ("sampled errors", "experiments/crosscheck.txt"),
     "data": ("data", "experiments/results.txt"), "versions": ("versions", "experiments/requirements.txt"),
 }
 
@@ -146,7 +149,16 @@ def article(paths):
         cited = [k.strip() for s in re.findall(r"\\cite(?:\[[^]]*\])?\{([^}]+)\}", text)
                  for k in s.split(",")]
         used.update(cited)
-        code = ["l" + s for s in re.findall(r"\\proofline\{(\d+)\}", text)]
+        pointers = re.findall(r"\\proofline\{(\d+)\}\{([^}]+)\}", text)
+        require(len(pointers) == text.count(r"\proofline"), f"Malformed proof link in {a}")
+        code = []
+        for number, printed in pointers:
+            n = int(number)
+            require(1 <= n <= len(proof), f"Invalid Lean line {n}")
+            name = printed.replace(r"\_", "_").removeprefix("CSA.")
+            match = re.match(r"^(?:theorem|def|structure|lemma|abbrev)\s+(\S+)", proof[n-1])
+            require(match and match[1] == name, f"Lean line {n} does not declare {name}")
+            code.append(f"l{n}")
         targets = []
         for k in dict.fromkeys(cited + code + extra.split()):
             if re.fullmatch("l[0-9]+", k):
@@ -166,6 +178,8 @@ def article(paths):
 def reading(paths, blocks):
     rows, source_links, source_lines = [], [], set()
     topics = passages = units = 0
+    tex = (ROOT / TEX).read_text(encoding="utf-8").splitlines()
+    paper_prefix = f"{WEB}/blob/{PAPER_REV}/{TEX}#"
     for ch, path in enumerate(paths, 1):
         content = path.read_text(encoding="utf-8")
         raw = content.splitlines()
@@ -196,6 +210,12 @@ def reading(paths, blocks):
                             and all(u.startswith("https://") for u in urls),
                             f"Check source links in {path.name} line {n}")
                     background.append(link(f"L{n}", line_ref(view, n)))
+                    for url in urls:
+                        if url.startswith(WEB + "/") and TEX in url:
+                            part = re.fullmatch(r"L(\d+)-L(\d+)", url.removeprefix(paper_prefix))
+                            require(part and 1 <= int(part[1]) <= int(part[2]) <= len(tex),
+                                    f"Invalid paper revision or lines at {path.name} line {n}")
+                            require(tex[int(part[1])-1].strip(), f"Empty paper reference in {url}")
                     source_links.extend(urls)
                     source_lines.add((ch, n))
                 if n != end and n not in code:
@@ -236,14 +256,15 @@ def index():
     nlines = sum(b[4] - b[3] + 1 for b in blocks)
     intro = f"""# Sources and proof references
 
-[README](README.md) · [Paper](paper/causal-attention.pdf) · [Reading guide](guide/README.md) · [Verification](verification.txt)
+[README](README.md) · [Paper](paper/causal-attention.pdf) · [Reading guide](guide/README.md) · [Verification](verification.txt) · [Independent checks](AUDIT.md)
 
 Use the [paper table](#paper) to find the support for a result. The [guide tables](#guide) pair each explanation with the source lines that support it. A reference to earlier work credits that result or method. A reference to this project's own proof identifies where to check a deduction, example or calculation.
 
 ## What the comparison establishes
 
-- [Karagodin, Polyanskiy and Rigollet, p. 5](https://arxiv.org/pdf/2411.04990#page=5) prove the identity case. Their Conjecture 2 describes the “normalized $L$-component”. We use that wording and [DeepMind’s interpretation, item 9](https://github.com/google-deepmind/formal-papers-2024/blob/386f845dce130a8604f86e8df99303918c544a9f/arxiv/2411.04990/README.md) to resolve a conflicting projection subscript.
-- [Yi, Theorems 6.4 and 6.5](https://arxiv.org/pdf/2611.39030#page=12) cover the common half-space test, almost-sure convergence for $n\\le m$ and the one-dimensional complement. Yi explicitly distinguishes fixed and moving predecessors, writing “The frozen prefix is an idealization of the moving prefix”. [Lemma B.1](https://arxiv.org/pdf/2611.39030#page=15) is the capture input. [Theorem 6.2](https://arxiv.org/pdf/2611.39030#page=11) and Proposition 6.6 already identify instability and decay scales.
+- Karagodin, Polyanskiy and Rigollet prove almost-sure consensus for identity values in [Theorem 4.1, p. 4](https://arxiv.org/pdf/2411.04990#page=4), with [$d\\ge 2$ explicit in Lean](https://github.com/google-deepmind/formal-papers-2024/blob/386f845dce130a8604f86e8df99303918c544a9f/arxiv/2411.04990/Papers/arxiv_2411_04990/GlobalCollapse.lean#L1161-L1168). [Conjecture 2, p. 5](https://arxiv.org/pdf/2411.04990#page=5) says “normalized $L$-component”. We use [DeepMind’s interpretation, item 9](https://github.com/google-deepmind/formal-papers-2024/blob/386f845dce130a8604f86e8df99303918c544a9f/arxiv/2411.04990/README.md#L85-L86) for the projection and [exclude zero in the strict inequality](DeepMindStatement.lean#L73-L74).
+- Yi gives the first-token formula in [Lemma 2.1](https://arxiv.org/pdf/2611.39030#page=4), the hypotheses in [§6](https://arxiv.org/pdf/2611.39030#page=10), and instability and fixed-prefix results in [Theorems 6.2–6.3](https://arxiv.org/pdf/2611.39030#page=11). [Theorems 6.4 and 6.5](https://arxiv.org/pdf/2611.39030#page=12) cover the common half-space test, almost-sure convergence for $n\\le m$ and the one-dimensional complement. Yi explicitly distinguishes fixed and moving predecessors, writing “The frozen prefix is an idealization of the moving prefix”. [Lemma B.1](https://arxiv.org/pdf/2611.39030#page=15) is the capture input. Given convergence, [Proposition 6.6](https://arxiv.org/pdf/2611.39030#page=12) gives exponential bounds below both decay scales. The [vector limit](guide/09-spacing.md) is a separate assertion.
+- The [earlier formal work](README.md#relation-to-prior-work) proves a [dichotomy for the projected direction](https://github.com/fxeqxmulfx/transformer/blob/9cda45b7fb29ec7a11673868aa22d850bc908b98/src/Transformer/Causal/Section4_NegativeLeadingBranch.lean#L89-L117) and [instability conditional on a full nonconsensus limit](https://github.com/fxeqxmulfx/transformer/blob/9cda45b7fb29ec7a11673868aa22d850bc908b98/src/Transformer/Causal/Section4_SubspaceLimitInstability.lean#L83-L112). The [remaining branch]({ARTIFACTS["fx"][1]}) concerns $n>m$.
 - Our [negative-side limit proof](guide/04-limits.md) handles multiple lower eigenvalue groups with a moving prefix. The [volume argument](guide/05-volume.md) and [product step](guide/06-consensus.md) give the almost-sure result for every fixed symmetric value matrix satisfying the hypotheses, including $n>m$ and $d-m\\ge2$ without the half-space test. The [numerical illustration](experiments/results.txt) is a diagnostic only.
 - [DeepMind’s original statement](DeepMindStatement.lean#L66-L86), [the added premise](DeepMindStatement.lean#L89-L110), the [transferred proof](DeepMindBridge.lean#L90-L115) and [earlier formal special cases]({ARTIFACTS["fx"][1]}) have different roles. See the [version and statement comparison](third_party/README.md). The [remaining results](guide/08-dimension.md) on dimension, [spacing](guide/09-spacing.md) and [periodic groups](guide/10-periods.md) have mathematical proofs only.
 
@@ -263,7 +284,7 @@ The {len(blocks)} formal passages cover all {nlines:,} lines of the three mathem
 
 ## How to check the index
 
-Run `python3 guide/check_sources.py` from the repository root. It checks the paired snippets against the source, the presence of explanations and source lists, bibliography keys, linked proof locations and the generated tables. After editing the paper, review the boundaries and descriptions in [the script](guide/check_sources.py) before running it with `--write`. The checks concern coverage and consistency. They cannot decide whether a reference entails a claim or whether every reader will find a step clear."""
+Run `python3 guide/check_sources.py` from the repository root. It checks the paired snippets against the source, the presence of explanations and source lists, bibliography keys, declaration names at linked Lean lines, the expected revision and line ranges of guide citations to the paper, and the generated tables. After editing the paper, review the boundaries and descriptions in [the script](guide/check_sources.py) before running it with `--write`. The checks concern coverage and consistency. They cannot decide whether a reference entails a claim or whether every reader will find a step clear."""
     print(f"{len(paper)} paper ranges, {nrefs} references, {topics} guide topics, "
           f"{units} guide passages, {strips} lists, {links} links to {unique} targets")
     guide_intro, checks = reading_intro.split("## How to check the index")
