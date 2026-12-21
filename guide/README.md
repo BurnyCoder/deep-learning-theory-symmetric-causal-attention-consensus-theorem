@@ -4,7 +4,9 @@
 
 Imagine two arrows of length one. The first stays still. The second keeps turning toward it. If the second arrow points exactly backward, the part of the pull that would turn it vanishes. How much does that one exception matter when we have a whole list of moving arrows?
 
-The [first chapter](01-start.md) works through that question for two arrows. Starting with arithmetic, it introduces vectors, rates of change, attention and the meaning of “almost every.” Later chapters follow the proof of [Theorem 1](../SymmetricConjecture2.lean#L3133) and its [specialization to Google DeepMind's statement](../DeepMindBridge.lean#L90). The guide states the general results it uses from calculus, linear algebra and measure theory, with sources for further study. Chapters 8–10 explain the separate mathematical proofs of Theorems 2, 3 and 8 of the [paper](../paper/causal-attention.pdf). The Lean verification covers Theorem 1 and the symmetric specialization in Chapter 7.
+The [first chapter](01-start.md) works through that question for two arrows. Starting with arithmetic, it introduces vectors, rates of change, attention and the meaning of “almost every.” The guide states the general results it uses from calculus, linear algebra and measure theory, with sources for further study.
+
+**How far do you need to read?** Chapters 1–6 give the complete [Lean-verified proof of Theorem 1](../SymmetricConjecture2.lean#L3133-L3160). [Chapter 7](07-deepmind.md) shows how [that theorem proves the symmetric case of Google DeepMind’s statement](../DeepMindBridge.lean#L90-L111). Neither proof uses Theorems 2, 3 or 8. Chapters 8–10 explain those additional results, which have paper proofs only.
 
 ## Read the proof
 

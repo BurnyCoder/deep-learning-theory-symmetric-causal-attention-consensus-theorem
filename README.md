@@ -4,9 +4,11 @@
 
 ## What is new
 
-**The first token determines the limit for almost every starting list, even when the list is arbitrarily long and the initial leading directions surround the origin.** [Theorem 1](paper/causal-attention.pdf#page=1) proves this for continuous causal self-attention with any fixed score matrix and a symmetric value matrix $V$ whose largest eigenvalue is positive and has at least two independent directions. Each token converges to the same unit vector, obtained by projecting the first starting token onto that leading space and dividing by the projection's length. [Lean checks the full statement](SymmetricConjecture2.lean#L3133-L3164), including existence and uniqueness for every starting list. The [source index](SOURCES.md) connects each part of the comparison to its evidence.
+**The first token determines the limit for almost every starting list, even when the list is arbitrarily long and the initial leading directions surround the origin.** [Theorem 1](paper/causal-attention.pdf#page=1) proves this for continuous causal self-attention with any fixed score matrix and a symmetric value matrix $V$ whose largest eigenvalue is positive and has at least two independent directions. Each token converges to the same unit vector, obtained by projecting the first starting token onto that leading space and dividing by the projection's length.
 
 Let $n$ count the tokens, $d$ the coordinates per token, and $m$ the dimension of the leading space. **The additional regime relative to the results below is $n>m$ and $d-m\ge 2$, without a common open half-space assumption.** A common open half-space would mean there is a direction making a positive dot product with every leading projection. The new conclusion is almost sure under independent uniform starts. Exceptional configurations can still exist.
+
+> **Lean 4 verifies the main result, Theorem 1, without using Theorems 2, 3 or 8.** The [checked proof](SymmetricConjecture2.lean#L3133-L3160) covers the additional regime above. It also proves existence and uniqueness for every starting list. Theorems 2, 3 and 8 are further results with paper proofs only. [Verification log](verification.txt#L14-L31) · [Source index](SOURCES.md)
 
 | Earlier work | What it establishes | What changes here |
 | --- | --- | --- |
@@ -35,7 +37,9 @@ This comparison concerns the cited literature and code revisions checked through
 | Theorem 3 | Vector spacing asymptotic and generic logarithmic decay exponent | [Mathematical proof in Section 5](paper/causal-attention.pdf#page=10) |
 | Theorem 8 | Extension to a semisimple real leading eigenvalue with a strict real-part gap and a common period within each lower spectral group | [Mathematical proof in Appendix A](paper/causal-attention.pdf#page=13) |
 
-The proof of Theorem 1 in [Sections 2–4.3](paper/causal-attention.pdf#page=3) follows `CSA.symmetric_conjecture_two`. It ends with the transfer to surface measure. The dimension argument in Section 4.4 starts the additional results. **Theorems 2, 3 and 8 have paper proofs only.** The full nonsymmetric Conjecture 2 is outside these results. The preprint has not undergone peer review.
+[Theorem 1 ends in Section 4.3](paper/causal-attention.tex#L636-L653). Its [Lean proof](SymmetricConjecture2.lean#L3157-L3160) shows directly that the probability of failing to reach the predicted limit is zero. [Section 4.4](paper/causal-attention.tex#L655-L665) begins a separate argument for Theorem 2, which bounds the [Hausdorff dimension of the exceptional set for exponential convergence](paper/causal-attention.tex#L206-L222). The [Lean proof of the symmetric case of DeepMind’s statement](DeepMindBridge.lean#L90-L111) uses Theorem 1 alone for the convergence result.
+
+The full nonsymmetric Conjecture 2 is outside these results. The preprint has not undergone peer review.
 
 [Section 6](paper/causal-attention.pdf#page=11) and the [statement audit](third_party/README.md) explain the scope of the second Lean theorem, `Papers.arxiv_2411_04990.symmetric_multi_top`. We compared seven definitions against the pinned source files. The [original proposition](https://github.com/google-deepmind/formal-papers-2024/blob/386f845dce130a8604f86e8df99303918c544a9f/arxiv/2411.04990/Papers/arxiv_2411_04990/Defs.lean#L691-L711) is preserved. Its specialized copy changes the name and inserts `(matrixToCLM V).toLinearMap.IsSymmetric` under the matrix quantifiers. [DeepMind's project](https://github.com/google-deepmind/formal-papers-2024/blob/386f845dce130a8604f86e8df99303918c544a9f/arxiv/2411.04990/lean-toolchain) uses Lean 4.36.0. The comparison is at the source level, with the selected definitions and proof compiled locally on [Lean 4.24.0](lean-toolchain).
 
