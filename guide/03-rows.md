@@ -4,11 +4,35 @@
 
 ## A reflection chosen once
 
-**Sources** · [Reflection in a line, whose negative gives this hyperplane reflection](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/InnerProductSpace/Projection/Reflection.lean#L100)
+**Sources** · [Reflection in a line, whose negative gives this hyperplane reflection](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/InnerProductSpace/Projection/Reflection.lean#L100) · [Reflection formula](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L2076-L2104) · [Leading projection and its norm](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L2105-L2182)
+
+The eigenbasis has put the whole leading space into a convenient set of coordinates. We still have a choice of direction within that space. Let $e=(1,0,\ldots,0)$ and temporarily let $P$ denote the operation `lead` in these coordinates. If the projection of the first start is zero then there is no preferred direction. Chapter 6 shows why we may leave those starts out of the probability argument. Here we work with a nonzero projection.
 
 In eigenbasis coordinates the first token need not point along a coordinate axis. Write $a$ for its leading projection and assume $a\ne0$. Let $r=\|a\|$, $b=re$, $w=a-b$. The **reflection** $M$ reverses the part along $w$ and leaves its perpendicular part fixed. For $w=0$ take $M=I$. Otherwise set $d_w=\langle w,w\rangle>0$, $t_x=2\langle w,x\rangle/d_w$, $Mx=x-t_xw$. Lean's convention $0/0=0$ also gives the identity in this formula at $w=0$.
 
-Linearity follows from $t_{cx+dy}=ct_x+dt_y$. Since $\langle w,Mx\rangle=\langle w,x\rangle-t_xd_w=-\langle w,x\rangle$, $t_{Mx}=-t_x$ and $M(Mx)=x-t_xw+t_xw=x$. Also
+When $w\ne0$, its unit direction is $w/\sqrt{d_w}$. The projection of $x$ onto that direction is
+
+$$
+ \left\langle \frac w{\sqrt{d_w}},x\right\rangle
+             \frac w{\sqrt{d_w}}
+ =\frac{\langle w,x\rangle}{\sqrt{d_w}\sqrt{d_w}}\,w
+ =\frac{\langle w,x\rangle}{d_w}w .
+$$
+
+Subtracting this once removes the projection. Subtracting it twice reverses it. If $x$ is already perpendicular to $w$, the subtracted vector is zero. For scalars $c,d$, distribute and divide term by term,
+
+$$
+\begin{aligned}
+ t_{cx+dy}
+ &=\frac{2(c\langle w,x\rangle+d\langle w,y\rangle)}{d_w}
+  =c\frac{2\langle w,x\rangle}{d_w}+d\frac{2\langle w,y\rangle}{d_w}
+  =ct_x+dt_y,\\
+ M(cx+dy)&=cx+dy-(ct_x+dt_y)w\\
+ &=c(x-t_xw)+d(y-t_yw)=cMx+dMy.
+\end{aligned}
+$$
+
+This proves linearity. Since $\langle w,Mx\rangle=\langle w,x\rangle-t_xd_w=-\langle w,x\rangle$, $t_{Mx}=-t_x$ and $M(Mx)=x-t_xw+t_xw=x$. Also
 
 $$
 \begin{aligned}
@@ -61,6 +85,20 @@ theorem mirror_ip (w x y : Pt ι) : ip (mirror w x) (mirror w y) = ip x y := by
 We have $\langle w,w\rangle=\|a\|^2-2\langle a,b\rangle+\|b\|^2=2(\|a\|^2-\langle b,a\rangle)=2\langle w,a\rangle$. Thus $t_a=1$ for $w\ne0$ and $Ma=a-w=b$. For $w=0$, $a=b$ already. Applying $M$ again gives $a=rMe$, hence $Me=a/r$.
 
 The vector $w$ belongs to the leading space. Thus $Pw=w$, $\langle w,Px\rangle=\langle w,x\rangle$ and $P(Mx)=Px-t_x w=M(Px)$. Also $Vw=\lambda w$ and $\langle w,Vx\rangle=\langle Vw,x\rangle=\lambda\langle w,x\rangle$. So $M(Vx)=Vx-\lambda t_xw=V(Mx)$. We now suppress the hat on the diagonal value map.
+
+Here $d_w=2\langle w,a\rangle$ because $\|b\|=\|re\|=r\|e\|=r=\|a\|$ and $\langle a,b\rangle=\langle b,a\rangle$. The two commutations use
+
+$$
+\begin{aligned}
+ t_{Px}&=2\langle w,Px\rangle/d_w
+       =2\langle w,x\rangle/d_w=t_x,\\
+ t_{Vx}&=2\langle w,Vx\rangle/d_w
+       =2\lambda\langle w,x\rangle/d_w=\lambda t_x,\\
+ V(Mx)&=V(x-t_xw)=Vx-t_xVw=Vx-t_x\lambda w.
+\end{aligned}
+$$
+
+The first identity uses $x-Px$ perpendicular to $w\in L$. In the second the symmetry of $V$ lets us move $V$ to the first argument. When $w=0$ both commutations hold because $M=I$. In particular $P(Mx_1(0))=M(Px_1(0))=Ma=re$, so the new first coordinate is positive and all other leading coordinates vanish. This is the initial condition `Oriented` used later.
 
 <details>
 <summary>Lean 4 · Aligning the projected first token and undoing the alignment · SymmetricConjecture2.lean 2105–2182</summary>
@@ -150,6 +188,12 @@ end
 
 </details>
 
+## Changing the coordinates of the entire motion
+
+**Sources** · [Score and field under reflection](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L2183-L2252) · [Original coordinate conversion](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L3006-L3042)
+
+A change of direction affects both arguments of the score. Leaving the original score formula untouched after moving the tokens would generally give different weights. We use $M^2x=M(Mx)=x$, proved above.
+
 The score must be transformed as well. Define $\tilde s(x,y)=s(Mx,My)$. Then $\tilde s(Mx,My)=s(M^2x,M^2y)=s(x,y)$. Every exponential, denominator and weight is unchanged. For the new pull $\tilde h=\sum_j p_j V Mx_j=\sum_j p_j M Vx_j=Mh$, and the new velocity is
 
 $$
@@ -158,6 +202,8 @@ $$
 $$
 
 We choose $M$ using time zero and keep it fixed, so $(Mx)'=Mx'$ with no extra derivative. This detail will matter again when we let the current token's initial value vary.
+
+For instance with three visible tokens put $\widetilde w_{ij}=\exp(\widetilde s(Mx_i,Mx_j))$. For each visible $j$, the equality of scores gives $\widetilde w_{ij}=w_{ij}$. Thus $\widetilde D_i=\sum_{j\le i}\widetilde w_{ij}=\sum_{j\le i} w_{ij}=D_i$ and $\widetilde p_{ij}=\widetilde w_{ij}/\widetilde D_i=w_{ij}/D_i=p_{ij}$. No symmetry of the score is used. Because $M$ preserves the dot product it also preserves the unit constraint, $\|Mx\|_2^2=\langle Mx,Mx\rangle=\langle x,x\rangle=1$. The inverse is the same map $M$.
 
 <details>
 <summary>Lean 4 · Transforming the scores, pulls, velocities and paths · SymmetricConjecture2.lean 2183–2252</summary>
@@ -247,6 +293,8 @@ A property holds **eventually** if it holds for every $t\ge T$ for some $T$. It 
 
 A quantity is `Bdd` if its absolute value eventually has a fixed upper bound. It is `Fast` if for some $r>0$ its absolute value is eventually at most $e^{-rt}$. The number $r$ may differ between uses. `Fast.zero` says such a quantity tends to zero, while `fast_zero` says the zero function has this property.
 
+A **tail** is the interval $[T,\infty)$ left after ignoring an initial stretch of time. A filter here is a collection of sets that includes the whole domain, contains all larger sets whenever it contains a smaller one, and is closed under finite intersections. For tails the intersection of $[T_1,\infty)$ and $[T_2,\infty)$ is $[\max(T_1,T_2),\infty)$. For neighborhoods take the smaller radius instead. A limit from one filter to another means that the inputs mapped into any required output set form an allowed input set. Lean's `∀ᶠ` means “eventually” and `∃ᶠ` means “frequently.” A frequent statement is the negation of the eventual negation. For example $f(t)>0$ arbitrarily late means that there is no final interval on which $f(t)\le0$ throughout.
+
 <details>
 <summary>Lean 4 · Quantities controlled for large time · SymmetricConjecture2.lean 33–39</summary>
 
@@ -265,6 +313,17 @@ def Fast (f : ℝ → ℝ) : Prop := ∃ r : ℝ, 0 < r ∧ Tail (fun t => |f t|
 </details>
 
 Here are the estimates needed repeatedly. For positive $C$ and $r$, $Ce^{-rt}=(Ce^{-rt/2})e^{-rt/2}\le e^{-rt/2}$ eventually, since $Ce^{-rt/2}\to0$. For two fast functions take the smaller rate $r$. Then $|f+g|\le|f|+|g|\le 2e^{-rt}$. Repeat for a finite sum. If $|b|\le B$, then $|bf|\le Be^{-rt}$. An eventually equal function obeys the same eventual bound. For $|f|\le e^{-at}$ and $g\ge e^{-bt}$ with $b<a$, $|f/g|\le e^{-at}/e^{-bt}=e^{-(a-b)t}$.
+
+**Sources** · [Exponential decay](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/SpecialFunctions/Exp.lean#L220) · [Rate estimates](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L94-L153)
+
+Here is how the constants are absorbed. For $r_1,r_2>0$ put $r=\min(r_1,r_2)$. For $t\ge0$, $-r_1t\le-rt$ and $-r_2t\le-rt$. The exponential increases with its input because its derivative is positive. Consequently
+
+$$
+ |f+g|\le|f|+|g|\le e^{-r_1t}+e^{-r_2t}
+ \le 2e^{-rt}=(2e^{-rt/2})e^{-rt/2}.
+$$
+
+Eventually $2e^{-rt/2}\le1$, so $r/2$ is a rate for $f+g$. Similarly $|bf|=|b||f|\le B e^{-rt}=(B e^{-rt/2})e^{-rt/2}$. If $B=0$ the product is zero. The same proof with $b$ constant covers multiplication by a fixed scalar. Induct on the number of terms to treat any finite sum, starting with the empty sum zero.
 
 <details>
 <summary>Lean 4 · Sums, products, constants and eventual equality · SymmetricConjecture2.lean 94–153</summary>
@@ -336,6 +395,8 @@ theorem fast_sum {ι : Type*} (I : Finset ι) (f : ι → ℝ → ℝ) (h : ∀ 
 
 </details>
 
+The next rule keeps track of the loss in the exponent. If $|f(t)|\le e^{-at}$ and $g(t)\ge e^{-bt}>0$ with $b<a$, then $|f(t)/g(t)|\le e^{-at}/e^{-bt}=e^{-at+bt}=e^{-(a-b)t}$. The retained rate $a-b$ is positive.
+
 <details>
 <summary>Lean 4 · Dividing by a slower exponential · SymmetricConjecture2.lean 349–359</summary>
 
@@ -357,7 +418,31 @@ end
 
 </details>
 
+## What an earlier row contributes
+
+**Sources** · [Compact extrema](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Topology/Order/Compact.lean#L270) · [Weights and earlier rows](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L995-L1057)
+
+A bound is **uniform** over a family of inputs if one number works for every input in the family. For a fixed row the joint closed ball of radius one includes its current token and all its earlier tokens in the maximum norm. Each denominator is positive on this whole ball. Division therefore preserves continuity there. A continuous strictly positive function on a compact nonempty set has a minimum at some point in the set. Its value at that point is positive, which is stronger than just knowing positivity separately at each input.
+
 Call a row **good** when it stays unit, tends to $e$ and every remaining coordinate $z_a$ is fast. A good prefix means every earlier row is good. A good row satisfies $1-u=(1-u^2)/(1+u)=\sum_a z_a^2/(1+u)$ eventually, with $1+u\ge1$. Thus its first coordinate also approaches its limit exponentially. On the compact ball all weights and coefficients built continuously from the current data are bounded. The self weight has a positive minimum $q_0$ since it is strictly positive everywhere there. With at least one earlier token, eventually every $u_j\ge1/2$. Fix such an earlier index $j_0$. Its weight has a positive minimum $p_0$. Thus $H\ge\lambda\sum_j p_j/2\ge\lambda p_0/2>0$. Each $G_a=\mu_a\sum_j p_j z_{ja}$ is fast.
+
+For the first-coordinate estimate, use $u^2+\sum_a z_a^2=1$ and expand $(1-u)(1+u)=1+u-u-u^2=1-u^2$. Once $u\ge0$,
+
+$$
+ 0\le 1-u=\frac{\sum_a z_a^2}{1+u}\le\sum_a z_a^2 .
+$$
+
+Each $|z_a^2|=|z_a||z_a|\le1\cdot|z_a|$. Hence the last sum is fast. For $H$ we use that all earlier first coordinates exceed $1/2$ after the largest of their finitely many starting times. Every summand is then nonnegative. For any one earlier $j_0$,
+
+$$
+ H=\lambda\sum_j p_j u_j
+ \ge\lambda p_{j_0}u_{j_0}
+ \ge\lambda p_0(1/2)=:h>0 .
+$$
+
+For $G_a$, the weights are at most one, so
+$|G_a|\le|\mu_a|\sum_j p_j|z_{ja}|\le|\mu_a|\sum_j |z_{ja}|$.
+This is fast by the estimates just proved. With an empty prefix there is no $j_0$. We treat that case separately below.
 
 <details>
 <summary>Lean 4 · Positive uniform weights and a good prefix · SymmetricConjecture2.lean 995–1057</summary>
@@ -436,6 +521,8 @@ theorem Hpos (hy : Prior y) (hx : ∀ t ≥ 0, UnitPt (x t)) :
 
 **Sources** · [one-way boundary inequality](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/Calculus/MeanValue.lean#L180) · [mean value theorem](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/Calculus/Deriv/MeanValue.lean#L118) · [limit from lower and upper limits](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Topology/Order/LiminfLimsup.lean#L194)
 
+A **level** $k$ is a height we compare with the graph of a function $f$. A crossing downward would take us from a value at least $k$ to a later value below $k$. A **barrier** is a level, possibly moving, which the function cannot cross in a given direction. The comparison result applied by Lean states that an initial ordering persists when at every point of equality the derivative of the lower function is strictly smaller than that of the upper one. Applying it to $-f$ and $-k$ reverses the order. The underlying reason is the following calculus argument.
+
 Suppose a differentiable function $f$ has $f'>0$ each time it equals a fixed level $k$ after some time. Once at or above the level it cannot go below it. Otherwise take a later point below it and the last equality before that point. This last equality exists by continuity on the closed interval. A positive derivative gives points immediately to its right above the level, forcing another equality before the lower point. This is a contradiction. Lean uses a boundary comparison theorem on $-f$. Subtracting a moving level $B(t)$ replaces the test with $f'>B'$ at $f=B$. Reversing signs gives the downward version.
 
 <details>
@@ -468,6 +555,8 @@ theorem noDown {f d : ℝ → ℝ} {k : ℝ} (hd : Tail (fun t => HasDerivAt f (
 ```
 
 </details>
+
+For a moving barrier let $g=f-B$. At equality $g=0$ and $g'=f'-B'>0$. A single late observation $f(T)>B(T)$ after the derivative test has started is enough. The fixed-level result for $g$ gives $g(t)\ge0$ for $t\ge T$. The assumption of arbitrarily late observations guarantees we can choose such a $T$ no matter where the derivative test begins.
 
 <details>
 <summary>Lean 4 · Moving levels · SymmetricConjecture2.lean 291–308</summary>
@@ -529,6 +618,8 @@ theorem noDrift {f d : ℝ → ℝ} (hb : Bdd f) (hd : Tail (fun t => HasDerivAt
 
 </details>
 
+The signs in the next two proofs matter. If the limiting derivative is $c<0$, applying the positive drift test to $-f$ gives a lower bound $(-c)/2>0$ for its derivative eventually. If $c>0$ apply it directly with $c/2$. Only zero remains. For exponential growth Lean compares $-f$ with $-B$, so its upper comparison $-f\le-B$ returns $f\ge B$.
+
 <details>
 <summary>Lean 4 · Derivative limits and positive exponential growth · SymmetricConjecture2.lean 154–198</summary>
 
@@ -584,7 +675,27 @@ theorem expRise {f d : ℝ → ℝ} (hb : Bdd f)
 
 </details>
 
+## Why one-way crossings give a limit
+
+**Sources** · [Lower and upper limits](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Topology/Order/LiminfLimsup.lean#L194) · [Intermediate value theorem](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Topology/Order/IntermediateValue.lean#L527-L540) · [Cauchy criterion](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Topology/UniformSpace/Cauchy.lean#L417) · [Crossing test in Lean](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L61-L79)
+
+A **lower bound** of a set of numbers lies below or at every member. Its greatest possible value is the **infimum**, written $\inf$. An **upper bound** lies above or at every member. Its least possible value is the **supremum**, written $\sup$. Completeness of the reals gives these numbers for nonempty sets bounded on the appropriate side. For the open interval $(0,1)$ they are $0$ and $1$, though neither endpoint belongs to the interval. Fix a time after which $|f|\le C$. For each later $T$ form
+
+$$
+ l_T=\inf\{f(t):t\ge T\},\qquad u_T=\sup\{f(t):t\ge T\}.
+$$
+
+Moving $T$ forward removes choices, so $l_T$ can only increase and $u_T$ can only decrease. Write $l=\sup_T l_T$ and $u=\inf_T u_T$. Each $l_T$ is below every $u_S$, as we see by taking any time $t\ge\max(T,S)$ and writing $l_T\le f(t)\le u_S$. Thus $l\le u$.
+
 For a bounded function the **lower limit** is the limiting value of the greatest lower bounds of its tails. The **upper limit** uses least upper bounds. If they differ, any intermediate level has values on both sides arbitrarily late. If every open interval contains a level that eventually admits only one crossing direction, choose one between these limits. Either direction contradicts the preceding argument. Thus the limits agree, which means that the function converges. This is `converge`. It does not require the function itself to move in one direction.
+
+If $l<k<u$ and eventually $f\ge k$, there would be a $T$ with $l_T\ge k$, making $l\ge k$, a contradiction. So $f<k$ arbitrarily late. Exchanging lower with upper shows $f>k$ arbitrarily late too. Choose $k$ inside $(l,u)$ with one of the two allowed derivative signs. In the positive case start at a sufficiently late value above $k$ and then choose a later value below $k$. The crossing rule forbids this. In the negative case exchange the two choices and use $-f$. Hence $l=u$. With $a=l=u$ and $\varepsilon>0$, find $T,S$ with $l_T>a-\varepsilon$ and $u_S<a+\varepsilon$. Then for $t\ge\max(T,S)$,
+
+$$
+ a-\varepsilon<l_T\le f(t)\le u_S<a+\varepsilon,
+$$
+
+which is exactly $f(t)\to a$.
 
 <details>
 <summary>Lean 4 · Convergence from a dense set of tests · SymmetricConjecture2.lean 61–79</summary>
@@ -616,6 +727,17 @@ theorem converge {f d : ℝ → ℝ} (hb : Bdd f)
 </details>
 
 One more consequence will be useful. If $|f'|\le e^{-rt}$ eventually, put $G=e^{-rt}/r$. Both $(f+G)'=f'-e^{-rt}$ and $(-f+G)'=-f'-e^{-rt}$ are nonpositive. For $b\ge a$ sufficiently late this gives $|f(b)-f(a)|\le G(a)-G(b)\le G(a)\to0$. More explicitly, given $\varepsilon>0$, choose $T$ late enough for $G(T)<\varepsilon/2$. For $x,y\ge T$ the triangle inequality gives $|f(x)-f(y)|\le |f(x)-f(T)|+|f(y)-f(T)|\le2G(T)<\varepsilon$. Such a family of values is called **Cauchy**. Completeness of the real numbers means that these values approach a real limit.
+
+For the derivative estimate, the chain rule gives $G'=(-r)e^{-rt}/r=-e^{-rt}$. The mean value theorem applied to both functions gives
+
+$$
+\begin{aligned}
+ f(b)+G(b)&\le f(a)+G(a),\\
+ -f(b)+G(b)&\le -f(a)+G(a).
+\end{aligned}
+$$
+
+Subtract the entries at $a$ and move $G(b)$ to the other side. Both $f(b)-f(a)$ and its negative are at most $G(a)-G(b)$. Their maximum is $|f(b)-f(a)|$, yielding the bound used above.
 
 <details>
 <summary>Lean 4 · Fast derivative implies a limit · SymmetricConjecture2.lean 309–348</summary>
@@ -681,6 +803,15 @@ $$
 $$
 
 The moving barrier prevents $f^2$ from rising above $B^2$. Therefore $f$ is fast.
+
+The choice of $k$ gives $c-k\ge c/2>0$ and $r-k\ge r/2>0$. At the initial time,
+
+$$
+ B(T)=\left(\frac{|f(T)|}{e^{-kT}}+1\right)e^{-kT}
+      =|f(T)|+e^{-kT}>|f(T)|.
+$$
+
+For later times $|g|\le e^{-rt}=e^{-(r-k)t}e^{-kt}<(c-k)e^{-kt}$. Since $C\ge1$ this is at most $(c-k)B$. At contact $|f|=B$ because $B>0$. In particular $2B(c-k)B=2(c-k)B^2$. The remaining coefficient is $-2c+2(c-k)=-2k$. On the other hand $B'=-kB$, so $(B^2)'=2BB'=-2kB^2$. Applying the comparison with $B^2$ above $f^2$ and taking square roots gives $|f|\le Ce^{-kt}$. Absorb $C$ into the rate as before.
 
 <details>
 <summary>Lean 4 · The stable inequality · SymmetricConjecture2.lean 244–290</summary>
@@ -748,6 +879,17 @@ $$
 
 Positive $F$ would grow without bound. Hence $F\le0$ eventually and $|f|\le e^{-rt/2}$. The two comparison proofs use only the displayed inequalities for $ff'$. This also lets us apply them to groups of coordinates.
 
+**Sources** · [Bounded solutions of the expanding inequality](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L201-L243) · [Positive comparison](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L169-L198)
+
+To see where the factor $c/2$ comes from, take $T$ so late that $e^{-rt/2}\le c/2$ thereafter. Then $e^{-rt}=(e^{-rt/2})^2\le(c/2)e^{-rt/2}$. With $F>0$ the positive square roots give $|f|>e^{-rt/2}$. The error satisfies $2|f||g|\le2|f|(c/2)|f|=cf^2$. Substitution yields
+
+$$
+ F'\ge 2cf^2-cf^2+re^{-rt}=cf^2+re^{-rt}
+ \ge cf^2\ge c(f^2-e^{-rt})=cF .
+$$
+
+If $|f|\le D$ and $t\ge0$ then $|F|\le f^2+e^{-rt}\le D^2+1$. Thus the positive growth argument applies to a bounded function. We conclude $F\le0$, meaning $f^2\le e^{-rt}$, or $|f|\le e^{-rt/2}$.
+
 <details>
 <summary>Lean 4 · The unstable inequality for bounded solutions · SymmetricConjecture2.lean 199–243</summary>
 
@@ -803,6 +945,8 @@ theorem fast_growing {f d g : ℝ → ℝ} (hb : Bdd f)
 
 </details>
 
+The two substitutions used by Lean are $ff'=f(bf+g)=bf^2+fg$ and $-|f||g|\le fg\le |f||g|$. If $b\le-c$ multiply that bound by $f^2\ge0$ and use the upper estimate on $fg$. If $b\ge c$ do the same with the lower estimate. This gives respectively the hypotheses of `fast_stable` and `fast_growing`.
+
 <details>
 <summary>Lean 4 · Substituting a scalar differential equation in both estimates · SymmetricConjecture2.lean 600–620</summary>
 
@@ -857,6 +1001,10 @@ $$
  u=\sqrt{u^2}=\sqrt{1-\sum_a z_a^2}
  \longrightarrow \sqrt{1-\sum_a0}=1 .
 $$
+
+**Sources** · [Sign from continuity](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Topology/Order/IntermediateValue.lean#L527-L540) · [First-token proof](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L1821-L1916) · [Damping with zero error](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L600-L608)
+
+The derivative sign above comes from $u'=\lambda u-\alpha u=(\lambda-\alpha)u$, so $uu'=(\lambda-\alpha)u^2$. For any $t>0$, the mean value theorem gives $u(t)^2-u(0)^2=2t u(s)u'(s)\ge0$ for some $s$ between $0$ and $t$. If $u(t)\le0$ while $u(0)>0$, continuity would give some $s$ with $u(s)=0$, which violates $u(s)^2\ge u(0)^2>0$. This proves positivity on the whole half-line, justifying every use of the quotient rule for this row.
 
 <details>
 <summary>Lean 4 · Proof for the empty prefix · SymmetricConjecture2.lean 1821–1916</summary>
@@ -976,6 +1124,8 @@ $$
 
 If $u>-a$ never occurs sufficiently late, then eventually $u\le-a$. Otherwise the lower barrier prevents any late return below $-a$ after an upward visit. If $u$ then stayed below $a$, it would have a fixed positive drift forever. Hence it reaches $a$ and cannot return below it. This proves an eventual separation from zero on either side.
 
+More explicitly, $B\ge0$ can be taken to be the absolute value of any eventual bound. From $a=h/[2(B+1)]$ obtain $(B+1)a=h/2$. Within the band $|u|\le a$ we have $bu\ge-|bu|=-|b||u|\ge-Ba$. The lower bound on $u'$ therefore holds at both boundary levels. If values above $-a$ occur arbitrarily late, apply the lower barrier and then suppose values above $a$ cease. We would have $-a\le u\le a$ on an entire tail and hence $u'\ge h/2$ there. For $t>T+4/h$ the mean value theorem gives $u(t)-u(T)\ge(h/2)(t-T)>2$, impossible for a unit vector. Thus values above $a$ occur arbitrarily late and the upper barrier applies.
+
 <details>
 <summary>Lean 4 · Scalar separation from zero · SymmetricConjecture2.lean 1086–1124</summary>
 
@@ -1025,6 +1175,8 @@ theorem splitSign {u b h : ℝ → ℝ} (hu : Bdd u) (hb : Bdd b)
 
 </details>
 
+To use the scalar result in `Row.split` substitute $u$ for the function, $\lambda q-\alpha$ for its coefficient and $H$ for the added term. Unit length gives $|u|\le1$. Compactness bounds the coefficient, `Hpos` supplies a late positive lower bound on $H$, and expanding the velocity supplies the required derivative.
+
 <details>
 <summary>Lean 4 · Applying separation to a row · SymmetricConjecture2.lean 1156–1166</summary>
 
@@ -1047,6 +1199,8 @@ theorem Row.split (r : Row N y x) (hy : Prior y) :
 </details>
 
 On the positive side $a\le u\le1$. Thus $c_j=(\mu_j-\lambda)q-H/u\le0-h=-h$. Also $|g_j|=|G_j|/u\le|G_j|/a$, which is fast. Damping gives fast $v_j$, hence fast $z_j=-uv_j$, and again $u=\sqrt{1-\sum_j z_j^2}\to1$. This proves that the positive row is good.
+
+Since $\mu_j\le\lambda$ and $q>0$ the first term of $c_j$ is nonpositive. Dividing $H\ge h$ by $0<u\le1$ gives $H/u\ge H\ge h$, so $c_j\le-h$. The forcing bound multiplies a fast function by the fixed constant $1/a$. Finally $z_j=-uv_j$ and $|u|\le1$, so the product bound and the first-row square-root calculation apply without change. No estimate here uses the number of earlier rows beyond its being finite and positive.
 
 <details>
 <summary>Lean 4 · Positive-side convergence · SymmetricConjecture2.lean 1167–1199</summary>

@@ -8,6 +8,10 @@
 
 The problem is to combine the one-row results without choosing a different exceptional set for every possible prefix and then taking an uncountable union. We also need a measurable statement. The following test uses just countably many observations. We prove it by **induction**. Check the first row and then show that, whenever all rows before one position satisfy a property, that position satisfies it too. Repeating this step reaches every position in a finite list.
 
+**Sources** · [Natural-number visit test](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L2267-L2318) · [Countable unions and intersections](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/MeasurableSpace/Defs.lean#L101-L136)
+
+A nonnegative integer is one of $0,1,2,\ldots$. There is such an integer above any fixed real number. Thus taking measurements at integer times lets us check for arbitrarily late observations with only countably many tests. The index $i$ again means a token. In this chapter the token path $x_i(t)$ is already written in the chosen eigenbasis, before the reflection.
+
 Let $X$ be a full solution. Let $M$ be the reflection determined by its first initial token, and $a_i(t)$ the first coordinate of $Mx_i(t)$. Say row $i$ is **seen** if
 
 $$
@@ -16,6 +20,8 @@ $$
 $$
 
 A good aligned row is seen because $a_i(t)\to1$. Conversely, assume the first top projection is nonzero and every row through $i$ is seen. The first is good by the first-row proof. Assume all earlier aligned rows are good. The classification gives goodness or an eventually negative first coordinate. In the latter case choose an integer $k$ after that threshold. For every $l\ge0$, $a_i(k+l)<0$, contradicting the test. This induction proves goodness. Positivity at just one fixed integer would not give the same conclusion.
+
+Check the first implication with an explicit tolerance. If $a_i(t)\to1$, choose $T$ so that $|a_i(t)-1|<1/2$ for all $t\ge T$. Then $a_i(t)>1/2>0$. Given $k$, choose an integer $l\ge\max(0,T-k)$. This ensures $k+l\ge T$. Conversely suppose the negative alternative starts at $T$ and choose an integer $k\ge T$. Then $a_i(k+l)<0$ for every $l\ge0$. This violates the requirement for that particular $k$. The induction only uses the classification after the earlier rows are already good.
 
 <details>
 <summary>Lean 4 · The integer test and induction from visits · SymmetricConjecture2.lean 2267–2318</summary>
@@ -86,6 +92,18 @@ theorem fromSeen (h : System N X) (h0 : lead N (X 0 0) ≠ 0)
 A **raw** draw $a$ is an arbitrary coordinate vector before imposing unit length. Define
 $\operatorname{seed}(a)=a/\|a\|$ for $a\ne0$, and $\operatorname{seed}(0)=e$, using Euclidean length. Each seed is unit. For nonzero $a$, $\|a\|\operatorname{seed}(a)=a$ and at zero $0\operatorname{seed}(0)=0$. Applying the rule twice changes nothing because a unit vector has length one. The map is continuous away from zero and defined separately on a measurable singleton, so it is measurable. Lean chooses one solution starting from each seeded configuration. Uniqueness has already fixed its values for nonnegative times.
 
+**Sources** · [The seed at zero and away from zero](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L2677-L2707) · [The measurable sets on a space](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/MeasurableSpace/Defs.lean#L45-L68)
+
+For $a\ne0$, set $r=\|a\|_2>0$. Then
+
+$$
+ \|\operatorname{seed}(a)\|_2=\|(1/r)a\|_2
+   =(1/r)\|a\|_2=r/r=1,\qquad
+ r\operatorname{seed}(a)=r(1/r)a=a .
+$$
+
+At zero the chosen pole $e$ has length one and $0e=0$. Thus the identity $r\operatorname{seed}(a)=a$ holds in both cases. Calling the seed rule again divides a vector of length one by one. A singleton is a set containing just one point. For an open set $U$ the preimage under the seed rule consists of the continuous preimage in the open region $a\ne0$, plus the singleton $\{0\}$ if $e\in U$. Both pieces are measurable, as is their union.
+
 <details>
 <summary>Lean 4 · The direction chosen for each raw vector · SymmetricConjecture2.lean 2677–2707</summary>
 
@@ -128,6 +146,19 @@ theorem solve (N : Net ι) (n : ℕ) : Runs N seed (solution (n := n) N) where
 </details>
 
 A `Runs` record packages a measurable initialization rule giving a direction on the same line as the raw vector, a map from starts to paths, and evidence of the start and the equations. To see why evaluation at $T\ge0$ is measurable, factor it through the actual seeded initial configuration. On the set of possible initial configurations choose one raw preimage for each. The map sending that configuration to its value at $T$ is Lipschitz by the distance estimate, independent of the choice of preimage since equal starts have zero distance. Composing this continuous map with measurable initialization gives the desired measurable evaluation. No measurability of the arbitrary choice of representatives is needed.
+
+Here is the factorization explicitly. Write $f(u)$ for the seeded list, $F(u,T)$ for the solution at time $T$, and $S$ for the image of $f$. For $p\in S$ choose an input $k(p)$ with $f(k(p))=p$. Put $g(p)=F(k(p),T)$. With the constant $C=e^{KT}$ from Chapter 2,
+
+$$
+\begin{aligned}
+ \|g(p)-g(q)\|
+ &\le C\|f(k(p))-f(k(q))\|=C\|p-q\|,\\
+ \|F(u,T)-g(f(u))\|
+ &\le C\|f(u)-f(k(f(u)))\|=C\|f(u)-f(u)\|=0 .
+\end{aligned}
+$$
+
+The first line proves continuity of $g$ on $S$. The second proves $F(u,T)=g(f(u))$. For any measurable output set, first take its preimage under $g$ and then under $f$. This is a measurable set. The choice function $k$ need never appear in these two preimage operations.
 
 <details>
 <summary>Lean 4 · Fixed-time evaluation · SymmetricConjecture2.lean 2319–2350</summary>
@@ -173,6 +204,16 @@ theorem Runs.eval (h : Runs N s F) (T : ℝ) (hT : 0 ≤ T) : Measurable (fun u 
 
 For each fixed $k,l$, the condition $a_i(k+l)>0$ is measurable. The reflection uses sums, products and a quotient with the zero case defined separately, all applied to measurable evaluations. Taking the union over $l$ and the intersection over $k$ gives the event `Visit`. A countable union represents “some” and a countable intersection represents “every.”
 
+Put $A_{kl}=\{u:a_i(k+l)>0\}$, with the dependence on raw list $u$ understood. Then
+
+$$
+ \operatorname{Visit}_i=\bigcap_{k\ge0}\ \bigcup_{l\ge0} A_{kl},
+ \qquad
+ \operatorname{Visit}_i^{\,c}=\bigcup_{k\ge0}\ \bigcap_{l\ge0} A_{kl}^{\,c}.
+$$
+
+Here $\bigcap$ takes the intersection of the indicated sets, $\bigcup$ their union, and superscript $c$ means complement. Membership in the first expression permits $l$ to depend on $k$. Failure means one $k$ for which every $l$ fails. Countability is essential because the collection of measurable sets is closed under these operations for countable lists. The event has been described entirely by evaluations at fixed times.
+
 <details>
 <summary>Lean 4 · Measurability of the visit event · SymmetricConjecture2.lean 2351–2379</summary>
 
@@ -214,9 +255,19 @@ end
 
 ## Holding the earlier paths fixed
 
-**Sources** · [Tao, Corollaries 1.7.19 and 1.7.23](https://terrytao.wordpress.com/wp-content/uploads/2012/12/gsm-126-tao5-measure-book.pdf) · [almost everywhere on a product](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Measure/Prod.lean#L403)
+**Sources** · [Tao, Corollaries 1.7.19 and 1.7.23](https://terrytao.wordpress.com/wp-content/uploads/2012/12/gsm-126-tao5-measure-book.pdf) · [almost everywhere on a product](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Measure/Prod.lean#L403) · [Order of almost-everywhere quantifiers](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Measure/Prod.lean#L664) · [Position of the variable coordinate](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Constructions/Pi.lean#L785) · [Meaning of almost everywhere](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/OuterMeasure/AE.lean#L73)
 
-The **product measure** `Law` is ordinary volume on independent raw coordinates. In Lean `∀ᵐ u ∂μ, P u` says that $P$ holds outside a $\mu$-null set. We use **Fubini's theorem** in its null-set form. If a measurable failure event has a null section in one coordinate for each fixed choice of all the others, its product measure is zero. For example, a diagonal in a square has only one point on each vertical line and consequently zero area. The operation `place` puts the variable vector back in position $i$ among the fixed other ones. Reordering the coordinates preserves the product law.
+A **section** or **slice** at fixed earlier and later inputs is the set of possible values of the one remaining input that make an event true. For three tokens, varying the middle one with fixed outside inputs $(a,c)$ gives the section $\{b:(a,b,c)\in E\}$ of an event $E$. Integrating the sizes of these sections gives the size of the event. In this context an integral with respect to a measure sums values weighted by the sizes of the sets on which they occur. In particular the integral of a function equal to zero everywhere is zero, even on a space of infinite volume.
+
+The **product measure** `Law` is the volume on lists obtained by multiplying the individual volumes on sets of separate coordinate restrictions. Such sets are called **rectangles**, even in higher dimensions. These volumes can be infinite. Each space is a countable union of finite-volume balls, a property called **sigma finiteness**. This is the size hypothesis we need to use the product integration theorem. In Lean `∀ᵐ u ∂μ, P u` says that $P$ holds outside a $\mu$-null set. We use **Fubini's theorem** in its null-set form. If a measurable failure event has a null section in one coordinate for each fixed choice of all the others, its product measure is zero. For example, a diagonal in a square has only one point on each vertical line and consequently zero area. The operation `place` puts the variable vector back in position $i$ among the fixed other ones. Reordering the coordinates preserves the product law.
+
+Let $v$ be the other inputs and $a$ the varying one. For a measurable failure event $E$, let $E_v=\{a:\operatorname{place}(i,v,a)\in E\}$. If $\mu(E_v)=0$ for every $v$, and $\nu$ is the product measure on the other inputs, the theorem gives
+
+$$
+ \operatorname{Law}(E)=\int\mu(E_v)\,d\nu(v)=\int0\,d\nu(v)=0.
+$$
+
+Lean moves position $i$ to the first slot and puts the others in the remaining slots. On a rectangle this preserves the product since $\prod_j\mu(B_j)=\mu(B_i)\prod_{j\ne i}\mu(B_j)$. Equality on rectangles gives the whole measure identity. The two almost-everywhere quantifiers may then be interchanged for this measurable event. This explains the two product-measure lemmas in `by_slices`.
 
 <details>
 <summary>Lean 4 · Inserting one coordinate and applying Fubini · SymmetricConjecture2.lean 1940–1963</summary>
@@ -251,6 +302,12 @@ theorem by_slices (i : Fin (n+1)) {P : Config ι n → Prop}
 ```
 
 </details>
+
+## The exceptional set can depend on the earlier rows
+
+**Sources** · [Initial projection test](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L2380-L2431) · [Reflection of null sets](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L2253-L2266) · [Conditional row estimate](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L2432-L2462)
+
+All the exceptional sets in Chapter 5 were for one fixed earlier history. A family indexed by every possible history could have an uncountable union. Instead we apply the section calculation to a single measurable event in the full product. We first need one condition that guarantees the reflection is defined by a nonzero leading projection. A **hyperplane** here is a space described by one independent linear equation, for instance “coordinate one is zero.”
 
 First remove raw draws where the first coordinate of the first token is zero. This hyperplane is null. All its differences also have first coordinate zero, so they omit arbitrarily small positive multiples of $e$, contradicting Steinhaus if its volume were positive. Fubini transfers this to lists. The remaining condition is slightly stronger than nonzero leading projection. If the seed's leading projection vanished, its first coordinate would vanish. Multiplication by the scalar recovering the raw vector would make the raw first coordinate zero too.
 
@@ -318,6 +375,15 @@ def Eligible (N : Net ι) (F : Batch ι n) (i : Fin (n+1)) (u : Config ι n) :=
 
 Reflections preserve null sets. In fact $M$ and its inverse are the same linear map, hence Lipschitz. Thus the raw-vector conclusion of `one_more` holds after applying a **fixed** reflection to the variable vector.
 
+For any **fixed** reflection $M$, $M^{-1}=M$. If $S$ is a set of bad reflected starts then $\{a:Ma\in S\}=M(S)$. Indeed $Ma\in S$ implies $a=M(Ma)\in M(S)$, and $a=Mb$ with $b\in S$ implies $Ma=b\in S$. The reflection is a linear map in finite dimensions and has a Lipschitz bound. Even in the maximum norm, Chapter 2 gives
+
+$$
+ \|Ma-Mb\|_\infty\le\|M(a-b)\|_2
+   =\|a-b\|_2\le\sqrt d\,\|a-b\|_\infty .
+$$
+
+The null-image estimate of Chapter 5 now makes the preimage null. This works while varying a later row because the first token, and hence $M$, has been held fixed.
+
 <details>
 <summary>Lean 4 · Almost-everywhere properties under reflection · SymmetricConjecture2.lean 2253–2266</summary>
 
@@ -348,6 +414,14 @@ For an index $i$, call a list **eligible** when the first raw coordinate above i
 2. Otherwise choose one eligible value at $i$. Use it to fix the reflected history of the earlier tokens. That history is good by the induction from visits.
 3. Changing only token $i$ leaves the earlier initial values, the reflection, the transformed score, and the earlier paths unchanged by causality. We can therefore apply `one_more` with precisely this single history to almost every reflected raw vector.
 4. If $r\,\operatorname{seed}(a)=a$, then $rM\operatorname{seed}(a)=M(r\operatorname{seed}(a))=Ma$. This is exactly the raw-vector hypothesis of `one_more`. The resulting row is good in the reflected coordinates and hence is seen.
+
+To see the exact implication being proved, write $A$ for the nonzero first-coordinate event and $V_j$ for the visit event at position $j$. For any fixed $i$ the failure event is
+
+$$
+ E_i=A\cap\left(\bigcap_{j<i}V_j\right)\cap V_i^c .
+$$
+
+An intersection with no restrictions means the whole space. If $i=1$, the previous intersection has no terms, and $A$ already guarantees $V_1$. If $i>1$ and eligibility is impossible on a section, $(E_i)_v$ is empty there. Otherwise all eligible starts in that section use the very same earlier paths by causality. Chapter 5 bounds the section by the preimage of one null set under one fixed reflection. In all cases $\mu((E_i)_v)=0$.
 
 <details>
 <summary>Lean 4 · The fixed-prefix argument on one slice · SymmetricConjecture2.lean 2432–2462</summary>
@@ -391,6 +465,15 @@ theorem Runs.slices (h : Runs N s F) (i : Fin (n+1)) (v : Fin n → Pt ι) :
 </details>
 
 Failure of this implication is the measurable intersection of eligibility with failure of the current visit. Fubini removes the bad lists for each $i$, then a finite union removes all of them. Outside that union and the first-coordinate exception, start at row one. Its implication gives a visit. If all earlier rows were visited, the next is eligible, so it is visited as well. This gives `Runs.allVisits`. Undoing $M$ sends $e$ to the normalized leading projection and gives the coordinate-space limit. The file also records a direct corollary for the chosen solution on raw starts.
+
+In formulas the full failure set is contained in $A^c\cup\bigcup_{i=1}^N E_i$. For a list in $A$ having a failed visit, take its first failed index $i$. All earlier visits hold, so the list lies in $E_i$. The bound on volume is
+
+$$
+ \operatorname{Law}\left(A^c\cup\bigcup_iE_i\right)
+ \le\operatorname{Law}(A^c)+\sum_i\operatorname{Law}(E_i)=0+0=0.
+$$
+
+A finite union is enough even though the number of possible earlier paths is infinite. We have also kept the order of quantifiers. The matrices are fixed first, then the exceptional set is removed. We do not take a union over all possible real score matrices.
 
 <details>
 <summary>Lean 4 · Induction on the full product and undoing the reflection · SymmetricConjecture2.lean 2463–2500</summary>
@@ -440,6 +523,8 @@ end
 
 </details>
 
+In `raw_consensus` take the specific family `solve N n`. Replacing the chosen solution at time zero with its defining initial value changes the first token in the target to `seed (u 0)`. The result still concerns raw draws. The next step moves it to the sphere.
+
 <details>
 <summary>Lean 4 · The raw-draw corollary · SymmetricConjecture2.lean 2708–2714</summary>
 
@@ -465,6 +550,10 @@ A unit sphere itself has zero ambient volume. Restricting an arbitrary volume-nu
 
 The **pushforward** of a measure $\mu$ by $R$, written $R_*\mu$, assigns to each set the measure of the inputs sent into it. A **restriction** to a set counts just the inputs belonging to that set. Let $\mu$ be the additive Haar volume in the original space, $R$ the coordinate change, $\nu=R_*\mu$, and $D=\{z:0<\|z\|<1\}$ in Euclidean coordinates. Let $\sigma=\mu.\mathrm{toSphere}$. Its defining radial formula assigns to a set of unit directions $S$ the number $d$ times the volume of $\{rx:x\in S,\;0<r<1\}$.
 
+**Sources** · [Radial sets and direction measure](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Constructions/HaarToSphere.lean#L57-L86) · [Restricting a product](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Constructions/Pi.lean#L406) · [Pushforward and null events](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Measure/Map.lean#L240)
+
+In notation, $(R_*\mu)(B)=\mu(\{x:Rx\in B\})$ and $(\nu|_D)(B)=\nu(B\cap D)$. The range of the coordinate map on the whole space and its range on the sphere carry different measures, so we distinguish $R$ and its restriction `dir` when needed. The factor $d$ is part of Mathlib's definition of surface measure by cone volume. For example, when $d=2$, a set of directions whose sector occupies a quarter of the disk has mass $2$ times that sector area. The whole circle has mass $2$ times the disk area. Dividing the two masses cancels the factor $2$ and gives $1/4$.
+
 For any measurable set $B$ of coordinate vectors and any input $x$ with $0<\|x\|<1$, $R(x/\|x\|)=Rx/\|Rx\|=\operatorname{seed}(Rx)$. Conversely $x=\|x\|(x/\|x\|)$, so the two descriptions give exactly the same set. We obtain
 
 $$
@@ -477,6 +566,10 @@ $$
 $$
 
 Here $R$ on unit directions is called `dir`. The vertical bar in $\nu|_D$ denotes restriction.
+
+The equality of sets behind the first line has two directions. If $x=ru$, $\|u\|_2=1$ and $0<r<1$, then $\|x\|_2=|r|\|u\|_2=r$ and $x/\|x\|_2=ru/r=u$. Conversely, if $0<\|x\|_2<1$ put $r=\|x\|_2$ and $u=x/r$. Then $\|u\|_2=\|x\|_2/r=1$ and $ru=x$. The map $R$ satisfies
+$R(x/r)=Rx/r=Rx/\|Rx\|_2$
+because it is linear and preserves Euclidean lengths. Hence the condition on $R(u)$ is exactly the condition on $\operatorname{seed}(Rx)$. This proves both inclusions without evaluating a direction at the origin.
 
 <details>
 <summary>Lean 4 · The angular identity for one token · SymmetricConjecture2.lean 2715–2775</summary>
@@ -590,6 +683,12 @@ theorem seen_norm {u : Config ι n} (h : AllSeen N u) : AllSeen N (normalize u) 
 
 </details>
 
+## Transferring the event one measure at a time
+
+**Sources** · [Comparison of Haar measures](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Measure/Haar/Unique.lean#L917) · [Restriction of a product](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Constructions/Pi.lean#L406) · [Coordinate pushforwards](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Constructions/Pi.lean#L375) · [Equality on rectangles](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Constructions/Pi.lean#L275)
+
+Write $\nu^{\otimes N}$ for the product of $N$ copies of $\nu$, and similarly for the other measures. A measure $\alpha$ is **absolutely continuous with respect to** $\beta$ when $\beta(B)=0$ implies $\alpha(B)=0$. This is exactly the direction needed to transfer a probability-one statement. On a space of infinite measure we instead say that the failure set has measure zero.
+
 The measure $\nu$ is again an additive Haar volume. Its finite product has the same null sets as the raw law. Restrict each token to $D$, which has finite volume, and push each forward by `seed`. Then `AllSeen` still holds almost everywhere. For a rectangle of conditions $B_1,\ldots,B_N$, writing $\tau=\operatorname{seed}_*(\nu|_D)$, the product of the one-token identities gives
 
 $$
@@ -599,6 +698,27 @@ $$
 $$
 
 Products here mean multiplication over the indices. Finite product measures are determined by measurable rectangles. The positive finite factor $d^N$ leaves null sets unchanged. We have proved the event for the coordinates of almost every original list of unit vectors.
+
+Here are the changes in the exceptional set, in the order used in Lean. Let $B$ be the complement of `AllSeen`, let $s$ apply `seed` to each row and put $\gamma=\nu|_D$. The domain $D$ is bounded, so $\gamma$ is finite. We have $\operatorname{Law}(B)=0$ and $s^{-1}(B)\subseteq B$ since success survives seeding. The product $\nu^{\otimes N}$ is another Haar volume in the full coordinate space. Absolute continuity gives
+
+$$
+ \nu^{\otimes N}(s^{-1}(B))\le\nu^{\otimes N}(B)=0.
+$$
+
+Restricting to $D$ in each position and pushing forward gives
+
+$$
+\begin{aligned}
+ \gamma^{\otimes N}(s^{-1}(B))
+ &=\nu^{\otimes N}(D^N\cap s^{-1}(B))=0,\\
+ \tau^{\otimes N}(B)
+ &=(s_*\gamma^{\otimes N})(B)
+   =\gamma^{\otimes N}(s^{-1}(B))=0,\\
+ (R_*\sigma)^{\otimes N}(B)&=d^N\tau^{\otimes N}(B)=d^N\cdot0=0 .
+\end{aligned}
+$$
+
+Here $D^N$ is the set of lists whose every entry is in $D$. The equality for $\tau$ follows by taking preimages of rectangular restrictions in each coordinate and multiplying. Finally $(R_*\sigma)^{\otimes N}(B)$ is precisely the product surface measure of all original lists whose coordinate images fail. This last preimage step returns the statement to the original spheres.
 
 <details>
 <summary>Lean 4 · Passing to the product of surface measures · SymmetricConjecture2.lean 2805–2854</summary>
@@ -677,6 +797,8 @@ $$
 $$
 
 The nonzero projection justified the division. Uniqueness transfers that limit to every solution with the given start.
+
+Why may we use the particular path constructed by Lean for a statement about every path? For any supplied solution $x$ with the same initial directions, `encode` gives a coordinate solution $Y$ with the same start as the chosen $X$. For each $t\ge0$, $\|Y(t)-X(t)\|\le e^{Kt}\|Y(0)-X(0)\|=e^{Kt}\cdot0=0$. Hence $Y(t)=X(t)$ for all such $t$. Two functions that agree on a whole tail have identical limit tests. Applying the continuous linear maps $M$ and $R^{-1}$ preserves the limit, giving exactly the formula above.
 
 <details>
 <summary>Lean 4 · Decoding existence, uniqueness and the limit · SymmetricConjecture2.lean 3043–3090</summary>

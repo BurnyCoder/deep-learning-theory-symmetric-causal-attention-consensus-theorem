@@ -4,23 +4,26 @@
 
 Imagine two arrows of length one. The first stays still. The second keeps turning toward it. If the second arrow points exactly backward, the part of the pull that would turn it vanishes. How much does that one exception matter when we have a whole list of moving arrows?
 
-The [first chapter](01-start.md) works through that question for two arrows. Starting with arithmetic, it introduces vectors, rates of change, attention and the meaning of “almost every.” Later chapters follow the proof of [Theorem 1](../SymmetricConjecture2.lean#L3133) and its [specialization to Google DeepMind's statement](../DeepMindBridge.lean#L90). The guide states the general results it uses from calculus, linear algebra and measure theory, with sources for further study. The [paper](../paper/causal-attention.pdf) gives a shorter presentation and additional results in Theorems 2, 3 and 8. Those additional proofs are mathematical arguments outside the Lean verification.
+The [first chapter](01-start.md) works through that question for two arrows. Starting with arithmetic, it introduces vectors, rates of change, attention and the meaning of “almost every.” Later chapters follow the proof of [Theorem 1](../SymmetricConjecture2.lean#L3133) and its [specialization to Google DeepMind's statement](../DeepMindBridge.lean#L90). The guide states the general results it uses from calculus, linear algebra and measure theory, with sources for further study. Chapters 8–10 explain the separate mathematical proofs of Theorems 2, 3 and 8 of the [paper](../paper/causal-attention.pdf). The Lean verification covers Theorem 1 and the symmetric specialization in Chapter 7.
 
 ## Read the proof
 
 | Chapter | Question | Paper | PDF page |
 | --- | --- | --- | ---: |
 | [1. How one token steers the others](01-start.md) | What does the prediction say, and how do you read it in Lean? | §1 | 2 |
-| [2. Choosing coordinates and constructing the motion](02-flow.md) | Why does the equation have a unique solution for all future times? | §2.1 | 8 |
-| [3. Making the first direction visible](03-rows.md) | What forces an arrow to choose a side and then stay there? | §§2.2–2.3 | 13 |
-| [4. Why a token on the opposite side has a limit](04-limits.md) | What prevents its direction and its distance from oscillating forever? | §3 | 17 |
-| [5. Why opposite-side limits are rare](05-volume.md) | How can a family of paths end up occupying zero volume? | §§4.1–4.2 | 21 |
-| [6. From one row to all tokens](06-consensus.md) | How do results for individual arrows imply the claim for almost every list? | §4.3 | 25 |
-| [7. Matching the Google DeepMind statement](07-deepmind.md) | Which assumptions are preserved, and how does the checked theorem imply the desired conclusion? | §6 | 29 |
+| [2. Choosing coordinates and constructing the motion](02-flow.md) | Why does the equation have a unique solution for all future times? | §2.1 | 12 |
+| [3. Making the first direction visible](03-rows.md) | What forces an arrow to choose a side and then stay there? | §§2.2–2.3 | 21 |
+| [4. Why a token on the opposite side has a limit](04-limits.md) | What prevents its direction and its distance from oscillating forever? | §3 | 29 |
+| [5. Why opposite-side limits are rare](05-volume.md) | How can a family of paths end up occupying zero volume? | §§4.1–4.2 | 36 |
+| [6. From one row to all tokens](06-consensus.md) | How do results for individual arrows imply the claim for almost every list? | §4.3 | 44 |
+| [7. Matching the Google DeepMind statement](07-deepmind.md) | Which assumptions are preserved, and how does the checked theorem imply the desired conclusion? | §6 | 51 |
+| [8. How large can the exceptional set be?](08-dimension.md) | How can we count the free coordinates in a family of failures? | §§1.1, 4.4–4.5 | 56 |
+| [9. How fast do two tokens come together?](09-spacing.md) | Why do consecutive tokens become equally spaced to first order? | §5 | 60 |
+| [10. When the lower coordinates rotate](10-periods.md) | How can sampling at fixed times recover a limiting direction? | Appendix A | 63 |
 
-On GitHub, expand **Lean 4** beneath each argument. The 93 passages include all 3,394 source lines, with the original line numbers and links to the [checked revision](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/tree/f3f0450742c90333135340a37d10726942c03bc9). A section’s **Sources** links point to background mathematics, previous results or library implementations. For a derivation made here, the accompanying Lean passage is the primary reference.
+In Chapters 1–7 on GitHub, expand **Lean 4** beneath each argument. The 93 passages include all 3,394 source lines, with the original line numbers and links to the [checked revision](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/tree/f3f0450742c90333135340a37d10726942c03bc9). A section’s **Sources** links point to background mathematics, previous results or library implementations. For a formalized derivation the accompanying Lean passage is the primary reference. The [source index](../SOURCES.md) also identifies the paper derivations and the role of each earlier result.
 
-In the [PDF](consensus-guide.pdf), the numbered **Lean** links jump to the relevant code starting on page 32. The shaded headings take you back. The right margin gives a page number to use in print. **Source** opens the exact lines online. If a browser preview ignores internal links, open the downloaded PDF in a PDF reader. Long lines wrap in print. The complete files are in compilation order, while the passages follow the order of the explanations.
+In the [PDF](consensus-guide.pdf), the numbered **Lean** links jump to the relevant code starting on page 68. The shaded headings take you back. The right margin gives a page number to use in print. **Source** opens the exact lines online. If a browser preview ignores internal links, open the downloaded PDF in a PDF reader. Long lines wrap in print. The complete files are in compilation order, while the passages follow the order of the explanations.
 
 | PDF label | Source | Purpose |
 | --- | --- | --- |
@@ -33,6 +36,8 @@ The [statement comparison](../third_party/README.md) records both upstream revis
 ## Check and build the guide
 
 From the repository root, run `python3 guide/build.py` with Python 3.10 or later. This check uses the standard library. It compares every displayed Lean passage with the cited source lines, verifies the source links, and rejects missing or repeated lines. To compile and replay the proof itself, follow the [Lean instructions](../README.md#reproduce-the-lean-checks).
+
+Use `python3 guide/check_sources.py` to check that each code block has a preceding explanation, every guide topic has sources and the [citation index](../SOURCES.md) agrees with both the guide and the paper.
 
 To rebuild the reading edition install [Pandoc](https://pandoc.org/installing.html), [TeX Live](https://tug.org/texlive/) including pdfLaTeX, and the fonts DejaVu Sans Mono, Noto Sans Math and Noto Sans Canadian Aboriginal. Run the following in a Python environment.
 

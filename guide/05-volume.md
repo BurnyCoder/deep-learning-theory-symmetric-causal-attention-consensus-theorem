@@ -4,7 +4,9 @@
 
 ## The linear approximation at rest
 
-**Sources** · [Yi, Theorem 6.2, expanding directions](https://arxiv.org/abs/2611.39030)
+**Sources** · [A derivative as a linear approximation](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/Calculus/FDeriv/Basic.lean) · [The slope derivative](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L1480-L1552) · [Expansion with a repeated eigenvalue in Yi, Theorem 6.2](https://arxiv.org/pdf/2611.39030#page=11)
+
+Here $w$ will denote the whole limiting slope $\bar v$ of Chapter 4. It may be zero. The earlier vector recording a direction along a ray has finished its job. A **rest point** of a velocity function is an input at which the velocity equals zero. The problem is now to bound the size of the set of starts reaching any such point. We first study how the difference of two nearby paths changes. A **linear approximation** replaces the change in velocity near a known input by the derivative applied to the small displacement.
 
 Fix the same good prefix for every solution in this chapter. The slope field is $F(y,v)$ with prefix $y$ and slope $v$. With the frozen prefix $p$ its coordinates are $F_i(p,v)=C_i(p,v)v_i$. At a rest point $w$ put $d_i=C_i(p,w)$, so $d_i w_i=0$. A **partial derivative** in $v$ means that the other input $p$ stays fixed. Write $A$ for this derivative of $F$ here, independently of the earlier score notation. Substituting $w+tz$ and differentiating at $t=0$ gives
 
@@ -23,7 +25,17 @@ $$
  (Az)_i=d_i z_i+w_i L(z),\qquad d_iw_i=0 .
 $$
 
-The map $z\mapsto wL(z)$ has image inside one line, so its **rank**, the dimension of that image, is at most one. For the extra top coordinate $j$ found earlier, $d_j=(\lambda-\lambda)q+HS(w)=HS(w)>0$. Thus $w_j=0$. This is precisely where a second top direction matters.
+The map $z\mapsto wL(z)$ has all its outputs, called its image, inside one line, so its **rank**, the dimension of that image, is at most one. For the extra top coordinate $j$ found earlier, $d_j=(\lambda-\lambda)q+HS(w)=HS(w)>0$. Thus $w_j=0$. This is precisely where a second top direction matters.
+
+For the differentiation, let $a(t)=C_i(p,w+tz)$ and $b(t)=w_i+tz_i$. Then $a(0)=d_i$, $a'(0)=D_vC_i(p,w)[z]$, $b(0)=w_i$ and $b'(0)=z_i$. Apply $(ab)'=a'b+ab'$ at zero to get the displayed expression. Why does one linear function $L$ suffice? If $w_i=0$, the derivative multiplying it makes no contribution. Otherwise $0=d_iw_i$ forces $d_i=0$. Choose a single nonzero $w_k$. For every nonzero $w_i$,
+
+$$
+ 0=d_i-d_k
+ =(\mu_i-\lambda)q+HS(w)-(\mu_k-\lambda)q-HS(w)
+ =(\mu_i-\mu_k)q .
+$$
+
+Since $q>0$ the two eigenvalues agree. Thus the formulas for the two functions $C_i$ and $C_k$ agree at every input and so do their derivatives. For $w=0$ the entire term $wL(z)$ vanishes. All outputs of $z\mapsto wL(z)$ are multiples of $w$, which explains the term **rank one** when the image is nonzero.
 
 <details>
 <summary>Lean 4 · Differentiation and the common rank-one term · SymmetricConjecture2.lean 1480–1552</summary>
@@ -110,7 +122,9 @@ end
 
 ## Building a test for pairs of paths
 
-**Sources** · [Axler, ch. 3, linear functionals](https://linear.axler.net/) · [finite covers and compactness](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Topology/Compactness/Compact.lean#L45)
+**Sources** · [Axler, ch. 3, linear functionals](https://linear.axler.net/) · [finite covers and compactness](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Topology/Compactness/Compact.lean#L177-L184)
+
+The symbols $Q$ and $L$ in this local calculation name a scalar test and a covector. The query map and the leading eigenspace from Chapter 1 play no role in the notation here. We call a point **unstable** in the sense used here if nearby differences in at least one direction cannot stay small indefinitely while both paths remain in a specified neighborhood. The proof constructs a numerical test with that consequence.
 
 A **bilinear form** $B(x,y)$ is a number linear in each input separately. It is symmetric if $B(x,y)=B(y,x)$. Its **quadratic form** is $Q(z)=B(z,z)$. It need not always be positive. We want one direction with $Q>0$, a number $b>0$, and the strict inequality $B(z,Az)>bQ(z)$ for each unit $z$. The benefit is the derivative identity
 
@@ -149,6 +163,23 @@ omit [NormedSpace ℝ E] in
 
 </details>
 
+**Sources** · [The quadratic derivative](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L1300-L1310) · [Bilinear bound](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/Normed/Operator/Bilinear.lean#L66)
+
+In the product rule for $B$, write $z_h=z(t+h)$ and $z=z(t)$. Add and subtract $B(z,z_h)$ before dividing by $h\ne0$.
+
+$$
+\begin{aligned}
+ \frac{B(z_h,z_h)-B(z,z)}h
+ &=\frac{B(z_h,z_h)-B(z,z_h)}h
+   +\frac{B(z,z_h)-B(z,z)}h\\
+ &=B\left(\frac{z_h-z}h,z_h\right)
+   +B\left(z,\frac{z_h-z}h\right)\\
+ &\longrightarrow B(z',z)+B(z,z')=2B(z,z').
+\end{aligned}
+$$
+
+The last step uses continuity and symmetry. Likewise $Q(cz)=B(cz,cz)=cB(z,cz)=c^2B(z,z)=c^2Q(z)$. This scaling law will let us work first with unit directions and then with arbitrary differences.
+
 <details>
 <summary>Lean 4 · Scaling and derivative of a quadratic form · SymmetricConjecture2.lean 1300–1310</summary>
 
@@ -170,6 +201,12 @@ variable [ProperSpace E]
 
 </details>
 
+## Separating the shared direction
+
+**Sources** · [Elimination in the rank-one calculation](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L1436-L1479) · [Covectors in Axler, chapter 3](https://linear.axler.net/)
+
+Here $R$ will be a new scalar coordinate. All calculations take place on the slope vectors. We seek linear measurements $T_i$ such that applying $A$ before measuring simply multiplies measurement $i$ by $d_i$.
+
 **Remove the shared term.** If $w=0$ use $R=0$. Otherwise choose $k$ with $w_k\ne0$, so $d_k=0$ and $k\ne j$. Set $Rz=z_k/w_k$. Then $Rw=1$ and
 
 $$
@@ -184,6 +221,10 @@ $$
 $$
 
 For $w=0$ this follows directly from diagonality. If all $T_i z=0$, then $z=(Rz)w$. For such a nonzero $z$, $w\ne0$, $Rz\ne0$ and $R(Az)=L((Rz)w)=(Rz)L(w)$. Write $\ell=L(w)$. The coordinate vector $e_j$ supported at $j$ satisfies $R e_j=0$ and $T_i e_j$ equals one at $i=j$ and zero otherwise.
+
+To check the last cancellation multiply $d_i w_i=0$ by $Rz$, giving $d_iw_i Rz=0$. Subtract that zero from $d_i z_i$ to get $d_i z_i-d_iw_iRz=d_i(z_i-w_i Rz)$. The command `linear_combination` supplies this exact multiplication. For the distinguished vector $e_j$, entry $j$ is one and every other entry is zero. When $w\ne0$, $k\ne j$ because $d_k=0$ and $d_j>0$, so $Re_j=(e_j)_k/w_k=0$. When $w=0$ the entire map $R$ vanishes. In either case $T_i e_j=(e_j)_i-w_i\cdot0=(e_j)_i$.
+
+For a two-coordinate example, let $w=(2,0)$, $d_1=0$, $d_2=3$. For $z=(x,y)$ we have $Az=(2L(z),3y)$, $Rz=x/2$, $T_1z=x-2(x/2)=0$ and $T_2z=y-0(x/2)=y$. The shared term has disappeared from $T_2(Az)=3y$. The measurements $T_i$ miss the first axis but $R$ still detects it.
 
 <details>
 <summary>Lean 4 · Isolating the exceptional direction in rankOne · SymmetricConjecture2.lean 1436–1479</summary>
@@ -239,6 +280,12 @@ end
 
 </details>
 
+## Making the test work in every direction
+
+**Sources** · [Choosing the weights and computing growth](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L1364-L1435) · [A uniform constant on a compact set](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L1278-L1299)
+
+The interval $(0,d_j)$ contains infinitely many different numbers, for instance $d_j/2,d_j/3,\ldots$. Removing the finite list of forbidden values still leaves a choice. The weights may have different signs. That is deliberate. It is the difference $B(z,Az)-bB(z,z)$ that we need to be strictly positive.
+
 Choose $0<b<d_j$ different from $\ell$ and from all the finitely many $d_i$. For a positive scalar $M$ define
 
 $$
@@ -257,7 +304,28 @@ $$
 \end{aligned}
 $$
 
+For each summand the calculation just used is
+
+$$
+\begin{aligned}
+ &(d_i-b)T_i z\,T_i(Az)-b(d_i-b)(T_i z)^2\\
+ &\quad=(d_i-b)T_i z\,[d_iT_i z-bT_i z]\\
+ &\quad=(d_i-b)^2(T_i z)^2=((d_i-b)T_i z)^2 .
+\end{aligned}
+$$
+
+For the term containing $R$, factoring out $(\ell-b)Rz$ gives $g(z)$. At $z=e_j$, only the $j$th term in $B(z,z)$ survives because $Re_j=0$. Its value is $M(d_j-b)1^2=M(d_j-b)>0$. If all the measurement terms vanish at a nonzero $z$, then $z=(Rz)w$. Consequently $R(Az)-bRz=(Rz)L(w)-bRz=(\ell-b)Rz$. This explains the second square in the next step.
+
 If $f(z)=0$ each $T_i z=0$ because $d_i\ne b$. For a unit $z$ in this case $g(z)=(\ell-b)Rz(\ell-b)Rz=(\ell-b)^2(Rz)^2>0$. At every other point choose $M$ large enough that $Mf+g>0$, for instance larger than $(1-g)/f$. By continuity this works in a whole neighborhood of the point. A cover of a compact set by open neighborhoods has a finite subcover. Take the largest of the finitely many required positive constants. Increasing $M$ can only help because $f\ge0$. This is Lean's `dominate` argument.
+
+The **unit sphere** in this calculation uses the norm on the space of slopes. It is compact in finite dimensions. At a point with $f=0$ choose $M=1$ because $g>0$ there. At a point with $f>0$ one may take $M=1+\max(0,(1-g)/f)$. Then $Mf+g>(1-g)+g=1$. At each point a strict inequality persists in a small open neighborhood because $f,g$ are continuous. These neighborhoods cover the sphere. If the finite subcover gives constants $M_1,\ldots,M_k$, the maximum $M$ satisfies
+
+$$
+ Mf(z)+g(z)=M_i f(z)+g(z)+(M-M_i)f(z)
+ \ge M_i f(z)+g(z)>0
+$$
+
+in neighborhood $i$. The special choice at $f=0$ avoids dividing by zero, and this finite cover avoids assuming that $f$ is bounded away from zero.
 
 <details>
 <summary>Lean 4 · One constant for all directions · SymmetricConjecture2.lean 1278–1299</summary>
@@ -290,6 +358,8 @@ theorem dominate {s : Set E} (hs : IsCompact s) {f g : E → ℝ} (hf : Continuo
 ```
 
 </details>
+
+In `makeB` each square is implemented by a product of two evaluations. Thus `sqform R x y` gives $R(x)R(y)$ and interchanging $x,y$ leaves every summand fixed. At the chosen test vector only the $j$ term survives, giving $M(d_j-b)>0$. For any nonzero $z$, rescaling to $z/\|z\|$ and multiplying the resulting strict inequality by $\|z\|^2>0$ returns the inequality for $z$.
 
 <details>
 <summary>Lean 4 · The weighted form and the proof of strict growth · SymmetricConjecture2.lean 1364–1435</summary>
@@ -375,9 +445,19 @@ theorem triangular [DecidableEq ι] (A : Vec ι →L[ℝ] Vec ι) (T : ι → Co
 
 ## The field is nonlinear and the prefix is moving
 
-**Sources** · [strict differentiability](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/Calculus/ContDiff/RCLike.lean#L68) · [bilinear operator bound](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/Normed/Operator/Bilinear.lean#L66)
+**Sources** · [strict differentiability](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/Calculus/ContDiff/RCLike.lean#L68) · [bilinear operator bound](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/Normed/Operator/Bilinear.lean#L66) · [Minimum on a compact set](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Topology/Order/Compact.lean#L270) · [Explicit error tolerance](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L1311-L1339) · [Two-point estimate](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L1340-L1362)
 
-The strict difference on the unit sphere has a positive minimum $\eta$. By $B(rz,ry)=r^2 B(z,y)$ we get $B(z,Az)-bQ(z)\ge\eta\|z\|^2$ for arbitrary $z$, including zero. The norm of the continuous bilinear form bounds $|B(z,e)|$ by $\|B\|\|z\|\|e\|$. If $\|e\|\le\varepsilon\|z\|$, then
+For $z\ne0$ put $r=\|z\|$ and $u=z/r$. Then $\|u\|=\|z\|/r=1$ and $Az=A(ru)=rAu$. Thus
+
+$$
+ B(z,Az)-bQ(z)
+ =B(ru,rAu)-bB(ru,ru)
+ =r^2[B(u,Au)-bQ(u)] .
+$$
+
+At zero the left side is zero. The function inside the brackets is continuous and positive on the compact unit sphere. Denote its minimum by $\eta>0$. The norm $\|B\|$ of a bilinear form bounds $|B(u,v)|$ for any pair of unit vectors. Applying the same rescaling to two potentially different nonzero inputs gives $|B(z,e)|\le\|B\|\|z\|\|e\|$, and if either is zero both sides vanish.
+
+Returning to the original length, we get $B(z,Az)-bQ(z)\ge\eta\|z\|^2$ for arbitrary $z$, including zero. If $\|e\|\le\varepsilon\|z\|$, then
 
 $$
  B(z,Az+e)-bQ(z)
@@ -400,6 +480,20 @@ $$
 $$
 
 Indeed the derivative along their connecting segment differs from $A$ by at most $\varepsilon$ after the neighborhoods are made small. The common prefix cancels in the input difference $(y,v)-(y,\tilde v)=(0,v-\tilde v)$. Lean uses this two-point derivative bound, called **strict differentiability**.
+
+For the actual paths, put $e=F(y,v)-F(y,\widetilde v)-A(v-\widetilde v)$, so $z'=Az+e$. On the product of the two input spaces the difference has norm
+$\max(\|y-y\|,\|v-\widetilde v\|)=\max(0,\|z\|)=\|z\|$.
+The derivative at $(p,w)$ applied to $(0,z)$ is precisely $Az$. Hence the bound uses $\|z\|$, even if the earlier tokens still have appreciable error. In particular
+
+$$
+\begin{aligned}
+ Q'&=2B(z,Az+e)=2B(z,Az)+2B(z,e)\\
+ &\ge2bQ+2\eta\|z\|^2-2|B(z,e)|\\
+ &\ge2bQ+2(\eta-\|B\|\varepsilon)\|z\|^2\ge2bQ .
+\end{aligned}
+$$
+
+The $Q\le0$ condition compares **pairs** of trajectories following the same prefix. It makes no claim that either trajectory individually has a negative value of $Q$.
 
 <details>
 <summary>Lean 4 · Stability under errors and the actual difference inequality · SymmetricConjecture2.lean 1311–1363</summary>
@@ -474,13 +568,35 @@ Since the two slopes converge, $z$ tends to their difference of limits. By conti
 
 ## How a missing direction forces zero volume
 
-**Sources** · [Tao, §1.6, Exercise 1.6.8](https://terrytao.wordpress.com/wp-content/uploads/2012/12/gsm-126-tao5-measure-book.pdf) · [Steinhaus for Haar measure](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Measure/Haar/Basic.lean#L621) · [Hausdorff measure](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Measure/Hausdorff.lean#L532) · [its Haar property](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Measure/Hausdorff.lean#L960)
+**Sources** · [Tao, §1.6, Exercise 1.6.8](https://terrytao.wordpress.com/wp-content/uploads/2012/12/gsm-126-tao5-measure-book.pdf) · [Steinhaus for Haar measure](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Measure/Haar/Basic.lean#L621) · [Hausdorff measure](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Measure/Hausdorff.lean#L532) · [its Haar property](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Measure/Hausdorff.lean#L960) · [Tao, §§1.2 and 1.4 on measure and measurable functions](https://terrytao.wordpress.com/wp-content/uploads/2012/12/gsm-126-tao5-measure-book.pdf) · [Null events in Lean](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/OuterMeasure/AE.lean#L73) · [Top-dimensional Hausdorff measure](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Measure/Hausdorff.lean#L960)
+
+A **complement** consists of the points outside a given set. Sets are **disjoint** if they share no points. A **sigma algebra** is a collection of allowed sets containing the whole space and closed under complements and countable unions. It is also closed under countable intersections since being in every set is equivalent to being outside the union of their complements. For a function $f$ the **preimage** of a set $B$ is $\{x:f(x)\in B\}$, the inputs whose output belongs to $B$. We need these notions because an assertion about almost all starting points must be stated in a way that permits measuring its exceptions.
 
 A **countable union** collects points that belong to at least one set in a list. A **measure** assigns nonnegative sizes to suitable sets, and adds them for disjoint countable unions. A set is **measurable** if the measure treats it as an event. In Euclidean space we use the Borel sets, obtained from open sets by complements and countable unions. A set is open when each of its points contains a sufficiently small surrounding ball inside the set. Closed sets are their complements. The **closure** of a set adds all its limit points. A function is measurable if preimages of measurable sets are measurable. Continuous maps between these spaces are measurable.
 
 Ordinary volume is translation invariant. An **additive Haar measure** on a finite-dimensional real vector space is a nonzero translation-invariant volume, finite on compact sets and regular in the usual sense of approximation by open and compact sets. Such volumes agree up to a positive constant. Lean's `Leb` uses the full-dimensional **Hausdorff measure**. It measures size by covering a set with arbitrarily small pieces and adding powers of their diameters, with exponent the ambient dimension. It gives the same null sets as ordinary volume.
 
+To see the role of dimension, a **diameter** is the supremum of distances between two points of a nonempty piece. Give the empty piece diameter zero. For exponent $d>0$, cover a set $S$ by countably many pieces $U_j$ of diameter at most $\delta$. Form $\sum_j\operatorname{diam}(U_j)^d$, take the infimum over these covers and then let $\delta$ decrease to zero. This defines Hausdorff size up to a conventional constant. For zero size, all that matters is the possibility of making these sums arbitrarily small at arbitrarily small scales. Taking $d$ equal to the ambient dimension gives a translation-invariant volume. We only need its null sets.
+
+**Sources** · [Steinhaus in Tao, Exercise 1.6.8](https://terrytao.wordpress.com/wp-content/uploads/2012/12/gsm-126-tao5-measure-book.pdf#page=156) · [Closure argument and positive test vector](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L1553-L1599) · [Haar version](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Measure/Haar/Basic.lean#L621)
+
 We use **Steinhaus' theorem**. For a measurable set $S$ of positive volume, its difference set $S-S=\{a-b:a,b\in S\}$ contains some ball around zero. To apply it in the ambient dimension, attach a real scalar $r$ to each unit path and record the pair $(r,v(T))$. This adds the dimension lost when passing from a vector to its direction. For the set $S$ of these pairs, the continuous function $D(r,z)=Q(z)$ is nonpositive on $S-S$. It is still nonpositive on differences of points of the closure by continuity. If the closure had positive volume, Steinhaus would force the differences to include $(0,\delta e_j)$ for sufficiently small $\delta>0$. But $Q(\delta e_j)=\delta^2 Q(e_j)>0$. The closure is null, hence so is $S$. We needed no assumption that the set of entire paths was measurable.
+
+Why take the closure first? The record set is specified by whole paths and we have not proved that it is measurable. Any two points $a,b$ of its closure are limits of sequences $a_k,b_k$ of records, obtained for example by taking points at distances below $1/k$. Subtraction and $D$ are continuous. Thus
+
+$$
+ D(a-b)=\lim_{k\to\infty}D(a_k-b_k)\le0.
+$$
+
+The closure is closed and hence measurable. If its difference set contained a ball of radius $\rho>0$ about zero, take $\delta=\rho/2$. In the maximum norm
+$\|(0,\delta e_j)\|=\max(0,\delta)=\delta<\rho$, yet
+
+$$
+ D(0,\delta e_j)=B(\delta e_j,\delta e_j)
+ =\delta^2 M(d_j-b)>0 .
+$$
+
+This contradiction proves that the measurable closure is null. Any subset of a measurable null set has outer measure zero, meaning it is covered by measurable sets of arbitrarily small size. This is sufficient even before showing measurability of any particular exceptional event.
 
 <details>
 <summary>Lean 4 · Steinhaus on the closure and the positive direction · SymmetricConjecture2.lean 1553–1599</summary>
@@ -551,6 +667,8 @@ $$
  \le e^{KT}\|x(T)-\tilde x(T)\|.
 $$
 
+In that inequality the two reversed paths see the same earlier list $y(T-s)$. Multiplying both velocities by $-1$ leaves the size of their difference unchanged. The starting values in reversed time are $x(T)$ and $\widetilde x(T)$, and the endpoints at $s=T$ are $x(0)$ and $\widetilde x(0)$. These substitutions give precisely the initial and final errors in the estimate, without assuming that arbitrary paths outside the unit sphere can be run backward.
+
 <details>
 <summary>Lean 4 · Reversing the fixed-prefix equation · SymmetricConjecture2.lean 1654–1688</summary>
 
@@ -597,6 +715,18 @@ theorem backwards (N : Net ι) (hy : Prior y) {T : ℝ} (hT : 0 ≤ T) :
 </details>
 
 A Lipschitz map between spaces of the same dimension takes null sets to null sets. In the covering definition each diameter grows by at most the Lipschitz constant, so the sum of its $d$th powers grows by at most that constant to the power $d$. Suppose two outputs of a map $g$ differ by at most a constant times the distance between the corresponding values of another map $f$. Equal $f$ values force equal $g$ values. Thus one may choose a representative input for each value of $f$, use it to define a Lipschitz map from $f$ values to $g$ values, and transfer nullity. This is `null_transfer`.
+
+**Sources** · [Pulling back a null set](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L1600-L1624) · [Lipschitz image inequality](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Measure/Hausdorff.lean#L718)
+
+Write $S$ for the family of paths with their scalar, $f$ for the record at $T$ and $g$ for the raw start. If $f(a)=f(b)$, then
+$\|g(a)-g(b)\|\le C\|f(a)-f(b)\|=C\cdot0=0$.
+Choose $k(u)\in S$ with $f(k(u))=u$ for every $u\in f(S)$. Let $H(u)=g(k(u))$. For $u,v\in f(S)$,
+
+$$
+ \|H(u)-H(v)\|\le C\|f(k(u))-f(k(v))\|=C\|u-v\|.
+$$
+
+Also $H(f(a))=g(a)$ for $a\in S$, since $f(k(f(a)))=f(a)$. Thus $g(S)\subseteq H(f(S))$. Apply the diameter bound to covers of $f(S)$ intersected with this domain. If the sum for such a cover is at most $\varepsilon/(C^d+1)$ then the sum for the image is at most $C^d\varepsilon/(C^d+1)<\varepsilon$. This explains why a map defined only on actual records suffices.
 
 <details>
 <summary>Lean 4 · A Lipschitz map defined only on a set of outputs · SymmetricConjecture2.lean 1600–1624</summary>
@@ -645,6 +775,9 @@ $$
 $$
 
 Thus these starts have zero volume. Taking the union over positive integers $m$ removes the size restriction. A countable union of null sets is null because its measure is at most the sum of their zero measures.
+
+For the second line of the estimate above, expand the vector inside the norm as
+$r x(0)-r\widetilde x(0)+r\widetilde x(0)-\widetilde r\widetilde x(0)$. The middle terms cancel. The triangle inequality and scaling give at most $|r|\|x(0)-\widetilde x(0)\|+|r-\widetilde r|\|\widetilde x(0)\|$. Apply the backward estimate and substitute $x(T)=\operatorname{south}(v(T))$. On this bounded ball the derivative bound from Chapter 2 gives the constant $K_m$. We have $|r|\le m$, $\|\widetilde x(0)\|\le1$, and both differences in the definition of $D$ are at most $D$. Hence $m e^{KT} K_m D+D=(m e^{KT}K_m+1)D$.
 
 <details>
 <summary>Lean 4 · Carrying the null set back through the chart and the flow · SymmetricConjecture2.lean 1689–1734</summary>
@@ -702,6 +835,8 @@ end
 
 </details>
 
+To apply this pullback, `patch_null` takes two trapped paths. Their slopes converge, so their difference $z$ converges. Continuity then makes $B(z,z)$ converge and hence bounded on a tail. A positive value at $T$ would imply growth by the derivative estimate $2B(z,\dot z)\ge2bB(z,z)$ with $2b>0$. This is precisely the forbidden difference used in the volume test.
+
 <details>
 <summary>Lean 4 · Applying the growth test to every pair trapped in one patch · SymmetricConjecture2.lean 1735–1779</summary>
 
@@ -757,7 +892,24 @@ theorem patch_null (hy : Prior y) {U : Set (κ → Pt ι)} {V : Set (Vec ι)} (h
 
 </details>
 
+## Covering all possible limiting points
+
+**Sources** · [Countable subcover](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Topology/Bases.lean#L822) · [Countable unions of null sets](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/OuterMeasure/Basic.lean#L113) · [From a single patch to a full row](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L1735-L1820)
+
+A **patch** is a pair of open neighborhoods chosen so that the growth inequality holds whenever the common prefix is in the first and both slopes are in the second. A record is trapped from $T$ if its path has a limiting slope, has negative first coordinate from $T$ on, and stays in the indicated neighborhoods at every such time. All pairs from one trapped set therefore satisfy the quadratic inequality. This is the precise family to which we just applied Steinhaus, time reversal and the null-set estimate.
+
 **Why countability matters.** A line is an uncountable union of single points. Every point has zero length, and the line does not. We must avoid taking one unrelated null set for every possible equilibrium. Each equilibrium has an open slope neighborhood with the growth test just proved and a corresponding neighborhood of $p$. Euclidean space has a countable base of balls with rational centers and radii. For every such ball lying in one of the slope neighborhoods choose one containing neighborhood. Every covered point lies in at least one such ball. This selects countably many neighborhoods covering all the equilibria. For a path converging to one of them the prefix and slope remain in the corresponding neighborhoods from some integer $T$ onward. Taking the union over these neighborhoods and integer times is countable.
+
+A rational number is a quotient of integers with nonzero denominator. Such numbers can be listed by increasing sum of the absolute numerator and positive denominator, allowing repetitions. Between any two different reals there is a rational number. Approximating each coordinate by such numbers gives a countable supply of centers with a center arbitrarily close to any chosen point. If an open neighborhood contains a ball of radius $\rho$ around $x$, take one such center within $\rho/4$ of $x$ and a rational radius between $\rho/4$ and $\rho/2$. Its ball contains $x$. Every point in it lies at distance at most $\rho/4+\rho/2=3\rho/4<\rho$ from $x$. This proves the claimed covering property.
+
+Number the selected patches by $k$ and the integer starting times by $l$. Denote by $E_{k,l}$ the raw starts trapped in patch $k$ after time $l$. A list of pairs $(k,l)$ can be obtained by increasing $k+l$. Every failure of goodness belongs to at least one such set by Chapter 4 and convergence of the earlier rows. Consequently the size of the failure set is at most
+
+$$
+ \mu\!\left(\bigcup_k\bigcup_l E_{k,l}\right)
+ \le\sum_k\sum_l\mu(E_{k,l})=\sum_k\sum_l0=0 .
+$$
+
+Here $\mu$ denotes the raw volume. The inequality is countable subadditivity, which follows for measurable sets by deleting earlier overlaps before adding their sizes. The outer-measure version also applies to the null subsets used above.
 
 <details>
 <summary>Lean 4 · Countably many possibilities and the one-row theorem · SymmetricConjecture2.lean 1780–1820</summary>

@@ -2,19 +2,34 @@
 
 # Why a token on the opposite side has a limit
 
+**Sources** · [Negative alternative and limiting slope](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L1205-L1238) · [Limit of a diagonal system](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L783-L815)
+
 Suppose the earlier rows are good and $u\le-a_0<0$ eventually. We will prove that the current slope $v$ tends to an equilibrium of the equation obtained by replacing every earlier row by its limit $e$. We call that substitution **freezing the prefix**. We must account for the difference between the moving and frozen equations.
 
 ## Grouping coordinates that have the same rate
 
 **Sources** · [Yi, §6, for the scalar-complement case](https://arxiv.org/abs/2611.39030) · [Mathematics in Lean, filters](https://leanprover-community.github.io/mathematics_in_lean/C11_Topology.html)
 
-Use the quotient equation $v_i'=c_i v_i+g_i$. In this chapter $i$ indexes a coordinate, not a row. Write $y$ for the prefix, $p$ for the frozen prefix, $C_i(y,v)$ for the value of $c_i$ at that pair. Each $v_i$ is bounded by $1/a_0$, each $c_i$ is bounded, and $g_i$ is fast. Because the $H/(-u)$ terms cancel,
+Use the quotient equation $v_i'=c_i v_i+g_i$. In this chapter $i$ indexes a coordinate within the current row. Write $y$ for the prefix, $p$ for the frozen prefix, $C_i(y,v)$ for the value of $c_i$ at that pair. Each $v_i$ is bounded by $1/a_0$, each $c_i$ is bounded, and $g_i$ is fast. Because the $H/(-u)$ terms cancel,
 
 $$
  c_i-c_j=(\mu_i-\lambda)q-(\mu_j-\lambda)q=(\mu_i-\mu_j)q .
 $$
 
 Equal eigenvalues give identical coefficients. If $\mu_i<\mu_j$, then $c_i-c_j\le-(\mu_j-\mu_i)q_0<0$. These inequalities remain valid even if $q$ varies in time.
+
+**Sources** · [Actual coefficients used for the negative side](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L1205-L1256) · [Bounds on the weights](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L995-L1057)
+
+Here is the bound behind this reduction. The inequality $u\le-a_0$ means $-u\ge a_0>0$. Thus $|v_i|=|z_i|/(-u)\le1/a_0$. Since $\sum_jp_j=1-q\le1$ and $|u_j|\le1$,
+
+$$
+ |H|=\lambda\left|\sum_jp_j u_j\right|
+ \le\lambda\sum_j p_j|u_j|\le\lambda(1-q)\le\lambda.
+$$
+
+It follows that $|c_i|\le|\mu_i-\lambda|+\lambda/a_0$ and $|g_i|\le|G_i|/a_0$. The forcing $G_i$ from Chapter 2 involved only earlier rows and is fast by Chapter 3. So $g_i$ is fast. If $\mu_i<\mu_j$, multiplication of $q\ge q_0$ by $\mu_i-\mu_j<0$ reverses the order. The gap $(\mu_j-\mu_i)q_0$ is fixed and strictly positive.
+
+For example, consider three remaining coordinates with eigenvalues $2,0,0$ and $\lambda=2$. Their coefficients are $H/(-u),-2q+H/(-u),-2q+H/(-u)$. The last two always have equal rates. Even though $q$ and $u$ change, the difference between the first and either of the other two is at least $2q_0$. This example only explains the grouping. The estimates below handle any finite list.
 
 For a finite set of coordinates $I$ define its **energy** $E_I=\sum_{i\in I}v_i^2$. This is a measure of squared size. It need not be conserved. It is nonnegative, bounded and has derivative
 
@@ -79,6 +94,8 @@ theorem van_mul {f g : ℝ → ℝ} (h : Bdd f) (v : Tendsto g atTop (𝓝 0)) :
 
 </details>
 
+For the empty set of coordinates the sum is zero. For indices $i,j$ the expression `energy` evaluates at time $t$ to $v_i(t)^2+v_j(t)^2$ when the indices are distinct. A set counts a repeated index just once.
+
 <details>
 <summary>Lean 4 · Definition of energy · SymmetricConjecture2.lean 534–535</summary>
 
@@ -90,6 +107,8 @@ def energy (s : Finset ι) (x : ℝ → ι → ℝ) (t : ℝ) := ∑ i ∈ s, (x
 ```
 
 </details>
+
+Each $v_i^2$ is at most $1/a_0^2$. If the set $I$ has $k$ entries then $0\le E_I\le k/a_0^2$. If the derivative formula for coordinate $i$ starts at $T_i$, choose $T$ at least as large as every $T_i$ in this finite list. The product rule gives $(v_i^2)'=v_i'v_i+v_i v_i'=2v_i v_i'$ on this common interval. The derivative of the sum is therefore the sum of those derivatives. For the empty group the sum and its derivative are zero.
 
 <details>
 <summary>Lean 4 · Differentiating the sum of squares · SymmetricConjecture2.lean 579–599</summary>
@@ -121,6 +140,12 @@ theorem energy_deriv (s : Finset ι) {x c g : ℝ → ι → ℝ}
 ```
 
 </details>
+
+## What the equation says near zero
+
+**Sources** · [Neighborhoods and filters](https://leanprover-community.github.io/mathematics_in_lean/C11_Topology.html) · [Derivative of the energy](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L579-L599) · [Conditional estimate in Lean](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L816-L860)
+
+The notation $F$ will now mean total squared size in the ratio coordinates, in place of the velocity function used in Chapter 2. At a later time we may know only that this number happens to be small. We want an estimate that applies at every such visit even if other visits are far away.
 
 Let $F=\sum_i v_i^2$. The phrase `AtZero F b a` means that, given any desired error, once time is large enough **and** $F$ is small enough, $b$ differs from $a$ by less than that error. It does not assert $F\to0$. Since $|v_i|\le\sqrt F$, the conditions force $v$ close to zero. Since $y\to p$ and $C_i$ is continuous, $2C_i(y,v)$ is then close to $2C_i(p,0)$. Lean writes the simultaneous restrictions with the intersection symbol `⊓` on filters and `comap`, which imposes a condition on an input through its output.
 
@@ -156,6 +181,15 @@ theorem tail_freq {P : ℝ → ℝ} (hn : Tail (fun t => 0 ≤ P t))
 ```
 
 </details>
+
+Fix a tolerance $\varepsilon>0$. Continuity of $(y,v)\mapsto2C_i(y,v)$ at $(p,0)$ supplies $\eta>0$ such that both $\|y-p\|_\infty<\eta$ and $\|v\|_\infty<\eta$ suffice. Choose $T$ with $\|y(t)-p\|_\infty<\eta$ for $t\ge T$. Put $\delta=(\eta/2)^2$. Whenever $F(t)\le\delta$, each coordinate satisfies
+
+$$
+ |v_i(t)|=\sqrt{v_i(t)^2}\le\sqrt{\sum_k v_k(t)^2}
+ \le\sqrt{(\eta/2)^2}=\eta/2<\eta.
+$$
+
+The maximum over all coordinates is then less than $\eta$. Therefore $t\ge T$ and $F(t)\le\delta$ imply $|2C_i(y(t),v(t))-2C_i(p,0)|<\varepsilon$. This is precisely the conditional implication. In Lean `comap` pulls the test on $F$ back to a test on the input time. The combined filter includes both the late-time and the small-size requirements.
 
 <details>
 <summary>Lean 4 · Continuity at the frozen origin · SymmetricConjecture2.lean 816–860</summary>
@@ -212,6 +246,8 @@ theorem localOrigin {v : ℝ → ι → ℝ} {y : ℝ → Y} {p : Y} (hy : Tends
 
 </details>
 
+Lean collects seven conditions in `Diagonal`. We need bounded coordinates, bounded coefficients, the conditional limit at zero for $2c_i$, fast forcing, the component equation, equal coefficients within a group and a strictly negative upper bound on the difference of a lower and a higher coefficient. The last two follow from $c_i-c_j=(\mu_i-\mu_j)q$ and the uniform lower bound on $q$.
+
 <details>
 <summary>Lean 4 · The hypotheses of Diagonal and the equal-eigenvalue group · SymmetricConjecture2.lean 621–644</summary>
 
@@ -246,6 +282,12 @@ def mass (μ : ι → ℝ) (j : ι) (x : ℝ → ι → ℝ) :=
 
 </details>
 
+## Selecting a group that stays relevant
+
+**Sources** · [Maximum of a finite set](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Data/Finset/Max.lean#L535) · [Group selection](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L645-L715) · [Derivatives of finite sums](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/Calculus/Deriv/Add.lean#L226)
+
+Call a coordinate **persistent** if it fails to tend to zero. This allows its size to fluctuate. With $j$ chosen among the persistent coordinates, we will group it with all coordinates of the same eigenvalue, even ones that go to zero.
+
 If all $v_i\to0$, the limit is already known. Otherwise choose a $j$ with $v_j$ failing to tend to zero and with the largest $\mu_j$ among such coordinates. This is possible because the index set is finite. Define
 
 $$
@@ -266,6 +308,27 @@ $$
 $$
 
 The error $E$ need only tend to zero. The stronger fast bound is needed on $G$.
+
+The exact cancellation within the group uses $b=2c_j$,
+
+$$
+\begin{aligned}
+ P'&=\sum_{i\in I}(2c_i v_i^2+2v_i g_i)\\
+   &=\sum_{i\in I}2c_jv_i^2+\sum_{i\in I}2v_i g_i
+     =2c_j\sum_{i\in I}v_i^2+G=bP+G .
+\end{aligned}
+$$
+
+For the larger sum the term $2c_i v_i^2$ becomes
+$2c_jv_i^2+2(c_i-c_j)v_i^2$ by adding and subtracting $2c_jv_i^2$. Dropping a nonpositive summand increases the right-hand side. Every retained difference tends to zero **after multiplication by the square**. Indeed, if $|c_i|\le C_i^*$ and $|c_j|\le C_j^*$,
+
+$$
+ |2(c_i-c_j)v_i^2|
+ \le 2(C_i^*+C_j^*)|v_i|^2\longrightarrow0
+ \quad\text{for }\mu_i>\mu_j .
+$$
+
+An estimate for $2v_i g_i$ follows from $|2v_i g_i|\le(2/a_0)|g_i|$. Each of these terms is fast. Only finitely many thresholds occur, so they all hold on a common tail. This accounts for every term in $E$ and $G$.
 
 <details>
 <summary>Lean 4 · Choosing the highest group that persists · SymmetricConjecture2.lean 645–715</summary>
@@ -356,6 +419,16 @@ We need $P$ to stay above a slowly falling barrier. Frequent visits above $m$ al
 
 First find $\delta>0$ such that, sufficiently late, $F<\delta$ implies $b\ge-k/2$. For $a\ge0$, use `AtZero` with error $k/2$. For $a<0$, use error $-a/2$ instead. For some sufficiently small $d>0$, whenever $F\le d$ late enough, $b<a/2<0$. Set $c=\min(d,m)>0$. At $F=c$, once $|E|<-ac/2$, we have $F'\le bc+E<(a/2)c-ac/2=0$. A crossing upward is impossible. Since $F\ge P>m\ge c$ arbitrarily late, $F$ cannot drop below $c$ after this time. Take $\delta=c$. The implication now holds because its premise is eventually false.
 
+**Sources** · [Opposite crossing sign](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L385-L410) · [Fixed barriers](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L40-L60)
+
+For $a\ge0$, $|b-a|<k/2$ gives $b>a-k/2\ge-k/2$. For $a<0$, $|b-a|<-a/2$ gives $b<a+(-a/2)=a/2$. At any contact $F=c$ the strict signs give
+
+$$
+ F'\le bF+E=bc+E\le bc+|E|<(a/2)c+(-a/2)c=0.
+$$
+
+A late value at or below $c$ could therefore never be followed by $F>c$. Yet $F\ge P>m\ge c$ occurs arbitrarily late. This rules out the low values and proves the needed conditional claim even in the negative case. Here the number $m$ is a threshold for $P$, independent of the dimension denoted by $m$ in Chapter 1.
+
 <details>
 <summary>Lean 4 · A negative limiting coefficient excludes repeated small energies · SymmetricConjecture2.lean 383–410</summary>
 
@@ -400,6 +473,15 @@ $$
  B=e^{-kt}(K+F),\qquad B'=e^{-kt}[F'-k(K+F)].
 $$
 
+In the derivative calculation $K$ and $k$ are constants, so
+
+$$
+ B'=(-k)e^{-kt}(K+F)+e^{-kt}(0+F')
+    =e^{-kt}\big[F'-k(K+F)\big].
+$$
+
+Given $F\le M$, the bound $0<B\le e^{-kt}(K+M)$ follows because $K>0$ and $F\ge0$. Since $K+M$ is fixed, this upper bound tends to zero.
+
 Since $F$ is bounded, $B\to0$. Thus $P>B$ arbitrarily late. At any late contact $P=B$ compute
 
 $$
@@ -412,6 +494,15 @@ $$
 $$
 
 For $F<\delta$, $bK+kK+kF\ge-kK/2+kK=kK/2$. For $F\ge\delta$, this sum is at least $-CK+kK+k\delta\ge kK$, since $CK=Ck\delta/(C+1)\le k\delta$. Both error terms in brackets tend to zero, so $P'>B'$ eventually at equality. The one-way crossing rule gives $P\ge B\ge Ke^{-kt}$ eventually.
+
+The step putting $G$ inside the brackets uses $G\ge-|G|\ge-e^{-rt}=-e^{-kt}e^{-(r-k)t}$. For the large-$F$ case, multiplying $K=k\delta/(C+1)$ by $C+1$ gives $CK+K=k\delta$ and therefore $CK\le k\delta$. In both cases the non-error part is at least $kK/2$. Lean uses the tolerance $kK/5$ for each error. Taking both errors smaller than that gives the explicit margin
+
+$$
+ P'-B'\ge e^{-kt}\left(\frac{kK}{2}-\frac{kK}{5}-\frac{kK}{5}\right)
+       =e^{-kt}\frac{(5-2-2)kK}{10}=e^{-kt}\frac{kK}{10}>0 .
+$$
+
+After this time take one observation with $P>m$ and $B<m$, possible because $B\to0$. Apply the moving barrier to that observation. The conclusion $P\ge B$ now holds on the entire remaining tail.
 
 <details>
 <summary>Lean 4 · A lower bound that survives the moving prefix · SymmetricConjecture2.lean 411–480</summary>
@@ -493,6 +584,12 @@ end
 
 </details>
 
+## Dividing by a length that might shrink
+
+**Sources** · [All positive rates](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L536-L556) · [Lower bound for division](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L524-L533) · [Square roots](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Data/Real/Sqrt.lean#L160-L169)
+
+The order of choices matters. First fix the rate you want to use in the denominator. The positive constant and starting time in the lower bound may then depend on that rate. There is no need for one constant to work for every rate simultaneously.
+
 For any desired $s>0$ repeat with $r$ reduced to $\min(r,s)$. Then $k\le s$ and $Ke^{-kt}\ge Ke^{-st}$ at positive times. The constant and starting time may depend on $s$. For any fast $f$ with $|f|\le e^{-\rho t}$ take $s=\rho/2$. Now
 
 $$
@@ -541,6 +638,8 @@ theorem subexp {P Q F D b g e : ℝ → ℝ} {a : ℝ}
 
 </details>
 
+The formal call uses $r=a/2$ in the bound for $P$ and $b=a/2$ in the quotient estimate. The step under the square root uses $e^{-at/2}e^{-at/2}=(e^{-at/2})^2$ and $\sqrt{x^2}=x$ for positive $x$. This gives the denominator bound required by `fast_scale`.
+
 <details>
 <summary>Lean 4 · Dividing fast errors by the group length · SymmetricConjecture2.lean 524–533</summary>
 
@@ -577,6 +676,21 @@ $$
 
 The last two terms are fast by one division and three divisions, respectively, and boundedness of $v_i$. If $\mu_i<\mu_j$, damping gives $w_i\to0$. If $\mu_i=\mu_j$, the derivative itself is fast, so $w_i$ has a limit $w_i^*$. Put $w_i^*=0$ for all other indices. For the smaller and equal eigenvalues, $v_i-Rw_i^*=R(w_i-w_i^*)\to0$ by boundedness of $R$. For larger eigenvalues we already had $v_i\to0$ and never divided those coordinates by $R$.
 
+**Sources** · [Derivative of the ratio in Lean](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L557-L578) · [Damping and summable derivatives](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L600-L620) · [Cauchy estimate](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L309-L348)
+
+To see every power of $R$ in the last expression, divide $2RR'=2c_jR^2+G$ by $2R>0$ to obtain $R'=c_jR+G/(2R)$. Substitution gives
+
+$$
+\begin{aligned}
+ \frac{c_iv_iR+g_iR-v_ic_jR-v_iG/(2R)}{R^2}
+ &=\frac{(c_i-c_j)v_iR}{R^2}
+     +\frac{g_iR}{R^2}-\frac{v_iG}{2R\cdot R^2}\\
+ &=(c_i-c_j)\frac{v_i}{R}+\frac{g_i}{R}-\frac{v_iG}{2R^3}.
+\end{aligned}
+$$
+
+For the third term the same division estimate applies successively to $G$, $G/R$, and $G/R^2$. Each time choose the denominator's lower bound using the new numerator's rate. This leaves $G/R^3$ fast. Multiplication by $-v_i/2$ preserves that property. When $\mu_i<\mu_j$, the positive damping constant is $(\mu_j-\mu_i)q_0$. When the eigenvalues agree, the entire first term is zero.
+
 <details>
 <summary>Lean 4 · Differentiating each ratio · SymmetricConjecture2.lean 557–578</summary>
 
@@ -610,6 +724,15 @@ theorem ratio_eq {P Q g f a b e : ℝ → ℝ}
 </details>
 
 Write $w$ for the fixed vector of $w_i^*$. It is nonzero, since otherwise $v_j\to0$. Equivalently $\sum_{i\in I}w_i(t)^2=P/R^2=1$ gives $\sum_{i\in I}(w_i^*)^2=1$. The points $Rw$ with $R\ge0$ form a **ray**. We have proved $v(t)-R(t)w\to0$. A point can move back and forth along one ray indefinitely. We still need the length to converge.
+
+The letter $w_i(t)$ denotes a ratio, while $w_i^*$ is a fixed number. Define $w=(w_i^*)_i$. If $|R|\le C$ then for the coordinates where ratios were taken,
+
+$$
+ |v_i-Rw_i^*|=|R|\left|\frac{v_i}R-w_i^*\right|
+ \le C|w_i(t)-w_i^*|\longrightarrow0 .
+$$
+
+For a larger eigenvalue, $w_i^*=0$ and $v_i-Rw_i^*=v_i\to0$. A maximum of finitely many errors tending to zero also tends to zero. Thus we get a vector statement. The contradiction with persistence if $w=0$ requires no lower bound independent of time on $R$.
 
 <details>
 <summary>Lean 4 · Obtaining the common ray · SymmetricConjecture2.lean 716–776</summary>
@@ -699,6 +822,8 @@ $$
 
 Here $q\le1$ and the earlier uniform $H\ge h>0$ applies for the frozen prefix. Choose $s>(\lambda-\mu_j)/(h|w_i|)$ positive. Then $\phi(s)>0$, so $\phi$ does not vanish everywhere.
 
+In more detail $S(sw)^2=1+\sum_\ell s^2w_\ell^2\ge s^2 w_i^2$ gives $S(sw)\ge\sqrt{s^2 w_i^2}=s|w_i|$ for $s>0$. Since $0<q\le1$ and $\mu_j-\lambda\le0$, $(\mu_j-\lambda)q\ge\mu_j-\lambda$. The prefix is now fixed at $p$ and each earlier first component equals one. The bound for $H$ applies uniformly to every current unit token, including the inverse image of $sw$. For $s>(\lambda-\mu_j)/(h|w_i|)$ the positive denominator gives $hs|w_i|>\lambda-\mu_j$. Adding $\mu_j-\lambda$ gives $C_j(p,sw)>0$. Multiplying by $s>0$ preserves that sign.
+
 <details>
 <summary>Lean 4 · A nonzero value of the test function · SymmetricConjecture2.lean 1058–1085</summary>
 
@@ -740,6 +865,22 @@ end
 We use the **analytic identity theorem** on the real line. A real analytic function that is zero on a nonempty open interval is zero on the whole line. One way to see the force of the hypothesis is that, at a boundary of a zero interval, every derivative vanishes by continuity. The convergent power series there extends the zeros across the boundary. Applied to $\phi$, this ensures every open interval contains a level $s$ with $\ell=\phi(s)\ne0$.
 
 At late times with $R(t)=s$, the relation $v(t)-R(t)w\to0$ forces $v(t)$ close to $sw$. Together with $y(t)\to p$ it gives $sC_j(y(t),v(t))$ close to $\ell$. Lean writes this restriction with the filter `𝓟 {t | r t = k}`. Given error $|\ell|/3$, both the coefficient term's error and $|G/(2R)|$ are eventually below that number. Thus $|R'-\ell|<2|\ell|/3$ at every late visit to $s$. The derivative has the fixed sign of $\ell$. If no late visit occurs, this conditional statement still holds.
+
+**Sources** · [Identity theorem on a connected domain](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/Analytic/Uniqueness.lean#L219) · [Testing at a fixed level](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L861-L893)
+
+The line is **connected**, meaning it cannot be split into two disjoint nonempty open parts. This is the domain hypothesis of the identity theorem. At a point inside an interval on which the function is zero, the function agrees with zero throughout a neighborhood. If it agreed on such a neighborhood, the theorem would extend the agreement to the entire line, contradicting the positive value just found. Thus every interval contains a usable test level.
+
+The symbol `𝓟` specifies the filter of all sets containing the indicated set. Intersecting the requirements “time sufficiently large” and “$R(t)=s$” restricts the claim to late contacts. On those contacts $v_i(t)-s w_i^*=v_i(t)-R(t)w_i^*\to0$. Therefore continuity gives $sC_j(y(t),v(t))\to sC_j(p,sw)=\ell$ under the same restriction. In particular
+
+$$
+\begin{aligned}
+ |R'-\ell|&=|sC_j(y,v)-\ell+G/(2R)|\\
+ &\le |sC_j(y,v)-\ell|+|G/(2R)|
+ <|\ell|/3+|\ell|/3=2|\ell|/3 .
+\end{aligned}
+$$
+
+If $\ell>0$, then $R'>\ell-2\ell/3=\ell/3>0$. If $\ell<0$, then $R'<\ell+2(-\ell)/3=\ell/3<0$. These are exactly the two derivative alternatives required for the level argument.
 
 <details>
 <summary>Lean 4 · Finding a one-way test in every interval · SymmetricConjecture2.lean 861–893</summary>
@@ -835,7 +976,15 @@ end
 
 </details>
 
+## Why the limiting point is at rest
+
+**Sources** · [A bounded function with convergent derivative](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L154-L164) · [Rest condition and row classification](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L1200-L1258)
+
+Let $\bar v$ be the vector limit just found. In the case where every coordinate already tends to zero, take $\bar v=0$. Both cases now satisfy the same final argument.
+
 Finally $v_i'=C_i(y,v)v_i+g_i\to C_i(p,\bar v)\bar v_i$. A bounded function whose derivative has a limit has derivative limit zero. Therefore $C_i(p,\bar v)\bar v_i=0$ for every $i$. The frozen prefix has all remaining coordinates zero, so its $G_i$ vanish. The last equations say precisely that $\bar v$ is an equilibrium for the frozen field. Continuity of `south` gives the token limit too.
+
+For clarity, if the derivative limit were $d>0$, eventually $|v_i'-d|<d/2$ gives $v_i'>d/2$. This contradicts the bounded-drift estimate. If $d<0$ apply the same reasoning to $-v_i$. Thus $d=0$. With the frozen prefix, $G_i=\mu_i\sum_jp_j\cdot0=0$ and $F_i(p,\bar v)=C_i(p,\bar v)\bar v_i+0=0$. This does not imply $\bar v=0$ in every coordinate. It implies $\bar v_i=0$ whenever $C_i(p,\bar v)\ne0$, which includes all remaining leading coordinates because there $C_i=HS(\bar v)>0$.
 
 <details>
 <summary>Lean 4 · Classification of every row with a good prefix · SymmetricConjecture2.lean 1200–1258</summary>

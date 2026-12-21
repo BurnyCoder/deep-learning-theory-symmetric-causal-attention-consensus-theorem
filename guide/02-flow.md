@@ -6,7 +6,21 @@
 
 **Sources** · [Axler, chs. 6–7](https://linear.axler.net/) · [ordered eigenbasis](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/InnerProductSpace/Spectrum.lean#L238) · [dimension under an injection](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/LinearAlgebra/Dimension/StrongRankCondition.lean#L496)
 
+An **eigenbasis** is a basis made of eigenvectors. Because $V$ is symmetric, the spectral theorem in Chapter 1 lets us choose these eigenvectors to be orthonormal. Start with the one having the largest eigenvalue. An **axis** is the line of multiples of one basis vector. The number of dimensions in the proof is finite, so “largest,” written $\max$, and “smallest,” written $\min$, always select entries of a nonempty finite list. For example $\max(1,3)=3$ and $\min(1,3)=1$. Lean uses `Fintype` for a type with a finite collection of elements. A type of earlier positions may be empty in the first row.
+
 The first coordinate in an eigenbasis is one direction, and the leading eigenspace can contain many. Write $e=(1,0,\ldots,0)$ for the first coordinate vector. Denote a point by $x=(u,z)$ with first coordinate $u$ and remaining coordinates $z_a$. Lean uses a finite index type `ι` for $a$, and `κ` for the earlier positions of the current token. The pair `Pt ι` carries the **maximum norm** $\max(|u|,\max_a|z_a|)$ for estimates. The sphere condition still uses $u^2+\sum_a z_a^2=1$. Each square is at most the sum, so each absolute coordinate is at most one. For $d$ coordinates, the maximum norm is at most the Euclidean norm and the latter is at most $\sqrt d$ times the maximum, by summing $d$ squares each bounded by the largest square. They give the same limits.
+
+**Sources** · [Coordinates in a finite product](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Topology/Constructions.lean#L695) · [Bounds on unit vectors](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L909-L920)
+
+To keep the two lengths distinct, use $\|x\|_2$ for the Euclidean length coming from the dot product, and $\|x\|_\infty$ for the largest absolute coordinate. Let $M=\|x\|_\infty$. Choose $j$ with $|x_j|=M$. Then
+
+$$
+ M^2=x_j^2\le\sum_{a=1}^d x_a^2
+ \le\sum_{a=1}^d M^2=d M^2,
+ \quad M\le\|x\|_2\le\sqrt d\,M.
+$$
+
+Apply these inequalities to the difference between two vectors. A Euclidean error below $\varepsilon$ gives a maximum error below $\varepsilon$. A maximum error below $\varepsilon/\sqrt d$ gives a Euclidean error below $\sqrt d\,\varepsilon/\sqrt d=\varepsilon$. For example $(3/5,4/5)$ has length $\sqrt{9/25+16/25}=1$ but maximum norm $4/5$. In the estimates below, the norm on a pair or list of coordinate objects is the maximum of their norms unless explicitly marked as Euclidean.
 
 <details>
 <summary>Lean 4 · Points, prefixes and bounds · SymmetricConjecture2.lean 894–921</summary>
@@ -47,6 +61,15 @@ theorem UnitPt.norm {x : Pt ι} (h : UnitPt x) : ‖x‖ ≤ 1 := by
 </details>
 
 A **bijection** pairs each input with a different output and reaches every output. Applying the reverse pairing undoes the original function. A coordinate change $R$ writes a vector in an orthonormal eigenbasis and separates the first coordinate. Its inverse, denoted $R^{-1}$, reconstructs the vector. The notation `≃L[ℝ]` means a continuous real linear bijection with continuous inverse. Orthonormality gives $\langle \sum_a x_a e_a,\sum_b y_b e_b\rangle=\sum_{a,b}x_ay_b\langle e_a,e_b\rangle=\sum_a x_a y_a$. This sum separates into first and remaining terms. This is the function `ip`. Distributing the sum gives its linearity. If its value on $(x,x)$ vanishes, every nonnegative square vanishes, so $x=0$.
+
+Write $e_a$ for the $a$th basis vector. The reason the double sum collapses is that $\langle e_a,e_b\rangle$ equals zero for $a\ne b$ and one for $a=b$. For each fixed $a$,
+
+$$
+ \sum_b x_a y_b\langle e_a,e_b\rangle
+ = x_a y_a\cdot1 +\sum_{b\ne a}x_a y_b\cdot0=x_a y_a .
+$$
+
+In split coordinates this gives $\operatorname{ip}((u,z),(v,w))=uv+\sum_a z_aw_a$. A linear map taking one vector to its list of coordinates has inverse $(c_a)_a\mapsto\sum_a c_ae_a$. In particular the $j$th coordinate of $x$ is $\langle e_j,x\rangle=\sum_a c_a\langle e_j,e_a\rangle=c_j$.
 
 <details>
 <summary>Lean 4 · Euclidean inner product inside the coordinate type · SymmetricConjecture2.lean 2037–2075</summary>
@@ -96,6 +119,8 @@ theorem ip_pos {x : Pt ι} (h : x ≠ 0) : 0 < ip x x := by
 ```
 
 </details>
+
+In `splitVec` Lean separates the first index. In the file the total dimension here is written as `d+1`, so the remaining indices have type `Fin d`. On a triple, splitting sends $(x_0,x_1,x_2)$ to $(x_0,(x_1,x_2))$ and `Fin.cons` puts $x_0$ back in front. Both orders of doing and undoing the split give back all coordinates. This proves both inverse identities.
 
 <details>
 <summary>Lean 4 · Separating one axis in an eigenbasis · SymmetricConjecture2.lean 2855–2895</summary>
@@ -157,6 +182,15 @@ $$
 
 Since $\mu_a-\lambda\ne0$, every such $z_a=0$. The first coordinate alone would distinguish all vectors in this eigenspace. This is an **injection**, a map with different outputs for different inputs. A list is **linearly independent** if the only way its weighted sum can be zero is to use weights all equal to zero. A basis has this property by uniqueness. An injective linear map $f$ preserves it, since $\sum c_i f(v_i)=0$ implies $f(\sum c_i v_i)=0=f(0)$ and hence $\sum c_i v_i=0$. Two numbers $a,b$ cannot be independent on the line. If either is zero it already gives a dependence, and otherwise $ba-ab=0$ uses the nonzero weights $b,-a$. Thus a space of dimension at least two cannot inject linearly into the line. Thus at least one later $\mu_a$ equals $\lambda$. The first eigenvalue is at least that later one by ordering and at most $\lambda$ by hypothesis. It equals $\lambda$.
 
+Why compare coordinates of $R(Vx)$? Since $x\in L$, $Vx=\lambda x$, so $R(Vx)=\lambda R(x)$. On the other hand $x=\sum_b x_b e_b$ gives
+
+$$
+ Vx=\sum_b x_bV e_b=\sum_b x_b\mu_b e_b
+   =\sum_b(\mu_b x_b)e_b .
+$$
+
+Equality of the two expressions at any later index is the equation used above. Under the supposition, all later coordinates of both $Rx$ and $Ry$ vanish for $x,y\in L$. Equal first coordinates would thus imply $Rx=Ry$ and $x=y$. The dimension bound encoded as `hm` gives $2\le\dim L$, while this injection gives $\dim L\le \dim\mathbb R=1$. Combining them gives the contradiction $2\le1$ discharged by `omega`.
+
 <details>
 <summary>Lean 4 · The dimension contradiction in repeated · SymmetricConjecture2.lean 3091–3128</summary>
 
@@ -207,9 +241,11 @@ variable [MeasurableSpace E] [BorelSpace E]
 
 ## A row of the equation
 
-**Sources** · [Causal model, §4](https://arxiv.org/pdf/2411.04990#page=5) · [analytic functions](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/Analytic/Basic.lean#L45) · [characterization of projection](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/InnerProductSpace/Projection/Basic.lean#L111)
+**Sources** · [Causal equation, p. 3](https://arxiv.org/pdf/2411.04990#page=3) · [analytic functions](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/Analytic/Basic.lean#L45) · [characterization of projection](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/InnerProductSpace/Projection/Basic.lean#L111) · [Power series for one variable](https://openstax.org/books/calculus-volume-2/pages/6-1-power-series-and-functions) · [Regularity of the specific functions](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L926-L946) · [Lean score and weights](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L947-L994)
 
-A row means the equation for one current token $x=(u,z)$ with earlier tokens $y_j=(u_j,z_j)$. Use $q$ for its weight on itself and $p_j$ for its weight on $y_j$. Lean's `Net` stores the eigenvalues and a score function. A **polynomial** is a finite sum of products of numbers and variables, such as $1+2x+3x^2$. A **power series** allows infinitely many such terms in increasing degree. It converges at an input when the sums through degree $n$ approach a limit as $n$ grows. The score must have **real analyticity**, meaning that near each input it agrees with a convergent power series in the changes to the input. Polynomials and exponentials are analytic. Finite sums, products, compositions and quotients with nonzero denominator preserve this property. So does square root at positive arguments. Lean uses `ContDiff ℝ ω` here. These functions have continuous derivatives. Analyticity will also prevent a certain scalar function from vanishing throughout a whole interval.
+We use a sequence, meaning an ordered list indexed by $0,1,\ldots$, to express some functions as limits of finite sums. A **polynomial** is a finite sum of products of numbers and variables, such as $1+2x+3x^2$. The **degree** of a product counts the factors that are variables, including repetitions. Thus $3x^2y$ has degree $2+1=3$. A **power series** allows infinitely many such terms in increasing degree. It converges at an input when the sums through degree $n$ approach a limit as $n$ grows. In one variable, the partial sum through degree $k$ of a power series around $a$ is $c_0+c_1(x-a)+\cdots+c_k(x-a)^k$. Near $a$ means for all $x$ with $|x-a|$ smaller than some fixed positive number. Several variables allow products of coordinate increments, grouped by the total number of factors. For the weighted sums here the denominator is a sum of positive exponentials with at least the self term.
+
+A row means the equation for one current token $x=(u,z)$ with earlier tokens $y_j=(u_j,z_j)$. Use $q$ for its weight on itself and $p_j$ for its weight on $y_j$. Lean's `Net` stores the eigenvalues and a score function. The score must have **real analyticity**, meaning that near each input it agrees with a convergent power series in the changes to the input. Polynomials and exponentials are analytic. Finite sums, products, compositions and quotients with nonzero denominator preserve this property. So does square root at positive arguments. Lean uses `ContDiff ℝ ω` here. These functions have continuous derivatives of all orders, which means they are **smooth**. A derivative of order two is the derivative of the first derivative, and each higher order repeats that operation. Analyticity will also prevent a certain scalar function from vanishing throughout a whole interval.
 
 Separate the earlier terms into $H$ and $G_a$. Let $U,Z_a$ be the components of the whole pull and $\alpha$ its dot product with $x$. Distributing the diagonal map over the weighted sum gives
 
@@ -224,6 +260,12 @@ $$
 \end{aligned}
 $$
 
+## Solving for the token from its ratios
+
+**Sources** · [Square roots](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Data/Real/Sqrt.lean#L160-L169) · [Inverse coordinates](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L922-L946) · [Quotient rule](https://openstax.org/books/calculus-volume-1/pages/3-3-differentiation-rules)
+
+In $x=(u,z)$, $u$ measures progress along the selected axis. Until we fix a side of the sphere, $z$ alone leaves two choices $u=\pm\sqrt{1-\sum_a z_a^2}$. The symbol $\pm$ means take either sign. On either side, ratios will cancel the term that keeps the length fixed. The sign of $u$ decides how to recover the vector from the ratios.
+
 To see what values on a sphere look like without the length constraint, consider its negative half $u<0$. A **chart** is a reversible change to free coordinates on part of a space. Set $v=z/(-u)$ and $S(v)=\sqrt{1+\sum_a v_a^2}$. Then
 
 $$
@@ -232,6 +274,16 @@ $$
 $$
 
 Both $S(v)$ and $1/(-u)$ are positive. Thus $u=-1/S(v)$ and $z=v/S(v)$. Conversely $(-1,v)/S(v)$ has squared length $(1+\sum_a v_a^2)/S(v)^2=1$. Lean calls this inverse `south`. The **pole** is $e$, and `north` is a prefix made entirely of poles.
+
+The sign deserves a check. Since $u<0$, $\sqrt{u^2}=-u$ and
+
+$$
+ S(v)=\sqrt{1/u^2}=\frac1{\sqrt{u^2}}=\frac1{-u},
+ \qquad -\frac1{S(v)}=u,\qquad
+ \frac{v_a}{S(v)}=\frac{z_a}{-u}(-u)=z_a.
+$$
+
+Conversely, from $u=-1/S(v)$ and $z_a=v_a/S(v)$ the recovered ratio is $(v_a/S(v))/(1/S(v))=v_a$. The formula works at $v=0$, where $S=1$ and the token is $-e$. It does not involve dividing by zero because $S^2\ge1$. On the equator $u=0$ we simply keep the original variables.
 
 <details>
 <summary>Lean 4 · The slope and its inverse · SymmetricConjecture2.lean 922–946</summary>
@@ -285,6 +337,15 @@ $$
 $$
 
 On the negative side replace $1/(-u)$ by $S(v)$. This gives the free-coordinate velocity `field`. Both $S$ and every softmax denominator stay positive. For $|u|\ge a_0>0$, $|1/(-u)|=1/|u|\le1/a_0$.
+
+Write $y$ for the earlier list and $x(v)=(-1,v)/S(v)$. The free-coordinate velocity is the function
+
+$$
+ F_a(y,v)=\big[(\mu_a-\lambda)q(y,x(v))
+                   +H(y,x(v))S(v)\big]v_a+G_a(y,x(v))S(v).
+$$
+
+It takes values in the space of the remaining coordinates, which has no unit-length condition. In the code `a.1` means the earlier list. `a.2` is the current vector in `Data` and the ratio vector in `Chart`. This prevents confusing the two inputs when comparing `vel` and `field`.
 
 <details>
 <summary>Lean 4 · Weights, components, their regularity and the chart equation · SymmetricConjecture2.lean 947–994</summary>
@@ -344,6 +405,8 @@ end
 
 </details>
 
+In `Row.quot` the assumption $u\ne0$ also gives $-u\ne0$. After the quotient rule, `field_simp` multiplies both sides by $(-u)^2$ and `ring` verifies the numerator identity above. For `Row.chart` we further know $u<0$, so substitution of the inverse coordinates is valid. For `invBdd` the inequality $|u|\ge a>0$ gives $|1/(-u)|=1/|u|\le1/a$.
+
 <details>
 <summary>Lean 4 · The quotient rule for a single row · SymmetricConjecture2.lean 1125–1155</summary>
 
@@ -386,6 +449,25 @@ theorem invBdd {a : ℝ} (ha : 0 < a) (h : Tail (fun t => a ≤ |(x t).1|)) :
 </details>
 
 Pull a score back to coordinates by defining $s_R(b,c)=\beta\langle Q R^{-1}b,K R^{-1}c\rangle$. Since $R^{-1}R x=x$, $s_R(Rx,Ry)=\beta\langle Qx,Ky\rangle$. In these coordinates the value map is $\widehat V(u,z)=(\lambda u,(\mu_a z_a)_a)$. The three fields of `Represents` say $R$ preserves dot products, intertwines the value maps ($RV=\widehat V R$), and preserves scores in this sense. It follows that $R$ preserves Euclidean lengths by taking the square root of the dot product with itself. For the projection, $R^{-1}$ of the retained coordinates is in $L$, and the discarded coordinates are perpendicular to every vector supported in $L$. These two properties characterize $Px$. Hence $R(Px)$ is exactly the retained part `lead` of $Rx$.
+
+**Sources** · [Projection uniqueness](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/InnerProductSpace/Projection/Basic.lean#L111) · [Original projection comparison](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L2942-L2966)
+
+Here is the projection argument in coordinates. Write $\rho_a$ for each eigenvalue, including the first, and $X=Rx$. Put $h_a=X_a$ when $\rho_a=\lambda$ and $h_a=0$ otherwise. For retained entries $\rho_a h_a=\lambda h_a$ by equality of the rates. For discarded entries both sides vanish. Therefore $\widehat V h=\lambda h$. With $p=R^{-1}h$,
+
+$$
+ R(Vp)=\widehat V(Rp)=\widehat V h=\lambda h=R(\lambda p),
+ \qquad Vp=\lambda p .
+$$
+
+For $y\in L$, the earlier coordinate comparison gives $(Ry)_a=0$ whenever $\rho_a\ne\lambda$. In the sum below each term has a zero first factor when the entry is retained or a zero second factor when it is discarded.
+
+$$
+ \langle x-p,y\rangle
+ =\langle Rx-Rp,Ry\rangle
+ =\sum_a (X_a-h_a)(Ry)_a=0 .
+$$
+
+Why does that determine the answer uniquely? If another $p'\in L$ has the same perpendicularity, subtract the two conditions. The difference $p'-p$ lies in $L$ and is perpendicular to every member of $L$, including itself. Hence $\|p'-p\|^2=0$, so $p'=p$. Thus $p=Px$, which gives $R(Px)=h$.
 
 <details>
 <summary>Lean 4 · Building the coordinate model and transporting projection · SymmetricConjecture2.lean 2896–2967</summary>
@@ -471,7 +553,7 @@ end
 
 ## Why a solution exists for all time
 
-**Sources** · [mean value bound](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/Calculus/MeanValue.lean#L442) · [Picard–Lindelöf](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/ODE/PicardLindelof.lean#L593) · [zero solution estimate](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/ODE/Gronwall.lean#L131) · [Grönwall for two paths](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/ODE/Gronwall.lean#L198) · [Teschl, ch. 2](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/)
+**Sources** · [mean value bound](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/Calculus/MeanValue.lean#L442) · [Picard–Lindelöf](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/ODE/PicardLindelof.lean#L593) · [zero solution estimate](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/ODE/Gronwall.lean#L131) · [Grönwall for two paths](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/ODE/Gronwall.lean#L198) · [Teschl, ch. 2](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf)
 
 The entire list is a **configuration** $X$. Its velocity $F(X)$ is the list of the row velocities. Use maximum norms for configurations, including the maximum over token indices. Collecting all scalar derivatives gives the vector derivative, and projecting a vector derivative back to any coordinate recovers its scalar derivative.
 
@@ -508,6 +590,10 @@ def System (N : Net ι) (X : ℝ → Config ι n) :=
 
 </details>
 
+For clarity, let $X_i$ denote one token path. At a fixed time $t$ set
+$D_i(h)=(X_i(t+h)-X_i(t))/h-F_i(X(t))$.
+For each coordinate of each $i$, the derivative condition says the corresponding error has absolute value below $\varepsilon$ for $0<|h|<\delta_{ia}$ with some $\delta_{ia}>0$. Take the smallest of the finitely many $\delta_{ia}$. It remains positive, and now the largest error is less than $\varepsilon$. Conversely, each coordinate error is bounded by the maximum error. This gives both directions of the derivative comparison. In the display $F_i$ denotes the whole velocity of token $i$.
+
 <details>
 <summary>Lean 4 · Combining the row derivatives · SymmetricConjecture2.lean 1636–1653</summary>
 
@@ -536,6 +622,8 @@ theorem Row.vector (r : Row N y x) (t : ℝ) (ht : 0 ≤ t) :
 
 </details>
 
+Use this rule twice, once within a token and once across tokens. `System.bound` takes the maximum of individual bounds $\|X_i\|\le1$. Then `System.vector` assembles the derivatives for all indices, with the input to each velocity restricted to its own prefix.
+
 <details>
 <summary>Lean 4 · The full velocity and its derivative along solutions · SymmetricConjecture2.lean 2010–2016</summary>
 
@@ -554,6 +642,19 @@ theorem System.vector {X : ℝ → Config ι n} (r : System N X) (t : ℝ) (ht :
 </details>
 
 A map is **Lipschitz** with constant $K$ on a set when $\|f(x)-f(y)\|\le K\|x-y\|$ for every pair there. A closed ball of radius $r$ around zero is the set $\|x\|\le r$. An **open ball** uses the strict inequality. A **neighborhood** of a point contains an open ball of positive radius around it. A set is **open** if it is a neighborhood of each of its points. A set is **compact** if every collection of open sets covering it contains a finite collection that still covers it. In finite dimensions closed balls are compact. A sequence is a list indexed by the nonnegative integers. A subsequence keeps entries at some strictly increasing list of indices. We use two consequences of compactness. Continuous real functions attain their largest and smallest values there, and every sequence there has a subsequence tending to a point of the ball. A derivative in several variables, written $Df(x)$, is the linear map giving the first-order change in the output per change in input. Its **operator norm** is the largest length of the image of a unit vector. On a closed ball, a continuous derivative has bounded norm $K$. The mean value bound along the segment between $x$ and $y$ gives the Lipschitz estimate, since that segment stays in the ball.
+
+**Sources** · [Compact balls in finite dimensions](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/Normed/Module/FiniteDimension.lean#L587) · [Continuous extrema](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Topology/Order/Compact.lean#L270) · [Mean value bound](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/Calculus/MeanValue.lean#L442)
+
+More precisely, $Df(x)$ is the linear map $A$ for which
+$\|f(x+h)-f(x)-Ah\|/\|h\|\to0$ as $h\to0$, $h\ne0$. Continuously differentiable means this map exists at each point and varies continuously with the point. For $h\ne0$, its operator norm gives
+$\|Ah\|=\|h\|\,\|A(h/\|h\|)\|\le\|h\|\,\|A\|$. If $h=0$ the same inequality reads $0\le0$. A continuous derivative on a compact ball has some finite upper bound $K$. For $0\le s\le1$, the segment from $x$ to $y$ stays in that ball since
+
+$$
+ \|(1-s)x+sy\|
+ \le(1-s)\|x\|+s\|y\|\le(1-s)r+sr=r .
+$$
+
+Along the segment the derivative in $s$ is $Df((1-s)x+sy)(y-x)$, of norm at most $K\|y-x\|$. The mean value bound over the interval of length $1$ gives $\|f(y)-f(x)\|\le K\|y-x\|$. A set containing the whole segment for each pair of its points is called **convex**.
 
 <details>
 <summary>Lean 4 · Derivative bound on a ball · SymmetricConjecture2.lean 1625–1635</summary>
@@ -576,6 +677,12 @@ end
 
 </details>
 
+## A speed limit outside the region of interest
+
+**Sources** · [Truncating real numbers](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Algebra/Order/Group/MinMax.lean#L70-L81) · [Norm differences](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/Normed/Group/Basic.lean#L544-L551) · [Cutoff in Lean](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L2501-L2573)
+
+We can change the equation away from all unit configurations, provided the new solution never leaves those configurations. We first construct the changed solution. Only afterwards do we prove that it stays where the equations agree.
+
 We need control even far from the unit sphere to apply an existence theorem easily. Define
 
 $$
@@ -583,6 +690,13 @@ $$
 $$
 
 For norm at most one, $2-\|X\|\ge1$, so $c=1$. For norm at least two, $2-\|X\|\le0$, so $c=0$. The triangle inequality $\|x+y\|\le\|x\|+\|y\|$ gives $\|X\|-\|Y\|\le\|X-Y\|$ and the reverse bound by exchanging them. Clipping a number to $[0,1]$ cannot increase a difference. Thus $|c(X)-c(Y)|\le\|X-Y\|$.
+
+To check the clipping bound, suppose $a\le b$. For $p(a)=\max(0,a)$ there are three possibilities. If $b\le0$ then $p(b)-p(a)=0$. If $a\le0\le b$ the difference is $b-0\le b-a$. If $0\le a$ it is $b-a$. Thus $|p(b)-p(a)|\le|b-a|$, also when the order is reversed. Since $\min(1,x)=1-\max(0,1-x)$, the same bound holds for the second clipping step. Finally
+
+$$
+ |(2-\|X\|)-(2-\|Y\|)|
+ =|\|Y\|-\|X\||\le\|X-Y\|.
+$$
 
 On the radius-two ball let $\|F\|\le L$ and let $K$ be a Lipschitz constant. If $X$ is inside, we have
 
@@ -596,6 +710,20 @@ $$
 $$
 
 For $Y$ outside the ball the second term is zero. Exchange the points if only $Y$ is inside. When both are outside both outputs vanish. Also $\|F_*\|\le L$ everywhere.
+
+For the last inequality, assume first that both inputs are inside. Then
+
+$$
+\begin{aligned}
+ \|(c(X)-c(Y))F(X)\|
+ &\le \|X-Y\|\,L,\\
+ \|c(Y)(F(X)-F(Y))\|
+ &\le 1\cdot K\|X-Y\|,\\
+ \|c(X)F(X)\|&=|c(X)|\|F(X)\|\le1\cdot L.
+\end{aligned}
+$$
+
+When only $X$ is inside, the term containing $F(Y)$ is multiplied by zero. No bound on $F(Y)$ outside is needed.
 
 <details>
 <summary>Lean 4 · Global bounds after clipping the velocity · SymmetricConjecture2.lean 2501–2573</summary>
@@ -680,7 +808,18 @@ theorem cutoff [ProperSpace E] {f : E → E} (h : ContDiff ℝ ω f) :
 
 </details>
 
+## Joining short solutions and preserving length
+
+**Sources** · [Picard–Lindelöf on a closed interval](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/ODE/PicardLindelof.lean#L593) · [Grönwall for zero initial error](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/ODE/Gronwall.lean#L131) · [Teschl, chapter 2](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf)
+
+A sequence is **Cauchy** when for every positive tolerance all pairs of sufficiently late entries are closer than that tolerance. A space is **complete** when every such sequence has a limit in the space. We use completeness of the reals. For a finite list of real coordinates a Cauchy sequence is Cauchy in each coordinate and hence converges in each. Taking the maximum over finitely many errors gives convergence of the whole list. This checks the completeness hypothesis of the existence theorem.
+
 The **Picard–Lindelöf theorem** used here supplies a solution to a Lipschitz velocity equation over a time interval of half-length $r$ if the available spatial ball accommodates the bound on speed times $r$. It also supplies uniqueness on overlaps from a common start. Here any $r>0$ works with spatial radius $Lr$. To define the value at time $t$ choose the solution for $r=|t|+1$. For each nearby $s$ the solutions chosen at $s$ and $t$ agree throughout their common interval around zero. In particular at $s$ they agree since $|s|<|t|+1$ for $s$ sufficiently close to $t$. So the assembled path agrees locally with a differentiable solution everywhere.
+
+In detail, let $X_r$ solve the modified equation on $(-r,r)$ with the fixed initial condition. Each such interval contains zero. If $|s-t|<1/2$, then
+$|s|\le|t|+|s-t|<|t|+1/2<|t|+1$ and $|s|<|s|+1$.
+Thus $s$ is in both intervals and uniqueness there gives
+$X_{|s|+1}(s)=X_{|t|+1}(s)$. The assembled function $s\mapsto X_{|s|+1}(s)$ agrees near $t$ with one fixed solution. This is why we use its derivative without differentiating a choice of radius.
 
 <details>
 <summary>Lean 4 · Joining solutions on overlapping intervals · SymmetricConjecture2.lean 2574–2605</summary>
@@ -724,11 +863,16 @@ end
 
 </details>
 
-For one row set $f=\|x\|^2-1$. Along the modified motion,
+For one row set $f=\|x\|_2^2-1$. In this computation all lengths of a row use the Euclidean norm. The cutoff $c(X)$ still uses the maximum norm of the full configuration. Along the modified motion,
 
 $$
- f'=2c(X)\langle x,h-\alpha x\rangle
-    =2c(X)\alpha(1-\|x\|^2)=-2c(X)\alpha f .
+\begin{aligned}
+ f'&=2\langle x,x'\rangle
+   =2\langle x,c(X)(h-\alpha x)\rangle\\
+   &=2c(X)(\langle x,h\rangle-\alpha\langle x,x\rangle)\\
+   &=2c(X)(\alpha-\alpha\|x\|_2^2)
+    =2c(X)\alpha(1-\|x\|_2^2)=-2c(X)\alpha f .
+\end{aligned}
 $$
 
 On any finite interval $[0,T]$ the continuous coefficient has absolute value bounded by some $K$. The **Grönwall estimate** says that growth bounded by $K$ times the current size magnifies initial size by at most $e^{Kt}$. In particular $f(0)=0$ and $|f'|\le K|f|$ give $|f(t)|\le e^{Kt}0=0$. Each row remains unit, so $\|X\|\le1$ in the maximum norm, $c(X)=1$ and the solution solves the unmodified equation.
@@ -809,6 +953,12 @@ theorem system_exists (N : Net ι) (u : Config ι n) (hu : ∀ i, UnitPt (u i)) 
 
 </details>
 
+## Why a start fixes its future
+
+**Sources** · [Accumulated change](https://openstax.org/books/calculus-volume-1/pages/5-3-the-fundamental-theorem-of-calculus) · [Grönwall comparison](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/ODE/Gronwall.lean#L198) · [Row uniqueness and causal dependence](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L1964-L2009)
+
+The **integral** of a continuous real function over a finite time interval is the limit of sums of height times width as the widest piece shrinks to zero. A vector integral uses each coordinate separately. The fundamental theorem of calculus identifies the accumulated derivative with the change in the original function. The triangle inequality applied to each finite sum gives the bound on the length of an integral by the integral of lengths.
+
 For clarity, the distance version of the same estimate comes from adding up velocities. Write $\int_0^t f(s)\,ds$ for accumulated change, the limit of sums of values times small interval lengths. Its derivative is $f(t)$ for continuous $f$. Let $D(t)=\|X(t)-Y(t)\|$. Subtract the initial values and the accumulated velocities and use the triangle inequality. If both solve the same equation with Lipschitz constant $K$, then
 
 $$
@@ -816,6 +966,22 @@ $$
 $$
 
 Here $:=$ names the expression on the other side. Now $(e^{-Kt}B)'=e^{-Kt}(B'-KB)\le0$, so $D(t)\le B(t)\le e^{Kt}B(0)=e^{Kt}D(0)$. At equal starts this gives uniqueness. For a fixed time it also gives continuous dependence on the start.
+
+To see the intermediate inequalities, subtract the two equations after integrating from $0$ to $t$.
+
+$$
+\begin{aligned}
+ X(t)-Y(t)
+ &=X(0)-Y(0)+\int_0^t[F(X(s))-F(Y(s))]\,ds,\\
+ D(t)&\le D(0)+\int_0^t\|F(X(s))-F(Y(s))\|\,ds\\
+ &\le D(0)+\int_0^t K\|X(s)-Y(s)\|\,ds=B(t).
+\end{aligned}
+$$
+
+We have $B(0)=D(0)$ and $B'=KD\le KB$ because $K\ge0$. The product rule gives
+$-Ke^{-Kt}B+e^{-Kt}B'=e^{-Kt}(B'-KB)\le0$.
+The mean value theorem gives $e^{-Kt}B(t)\le e^0 B(0)=D(0)$. Multiply by $e^{Kt}>0$. With equal starts $0\le D(t)\le e^{Kt}\cdot0=0$.
+For a fixed $t$, an initial error smaller than $\varepsilon e^{-Kt}$ yields a final error below $e^{Kt}\varepsilon e^{-Kt}=\varepsilon$.
 
 For one row with a fixed earlier history the same reasoning works because the Lipschitz constant can be chosen on the joint ball for the row and its earlier tokens. If two lists have equal initial entries before position $i$, their first rows coincide, then their second rows coincide, and so on through $i-1$. This is **induction**. We verify a first case and show that knowing every earlier case gives the next one. Varying the start of row $i$ cannot change its prefix at any later time.
 
@@ -875,6 +1041,8 @@ theorem System.causal {X Z : ℝ → Config ι n} (r : System N X) (s : System N
 
 </details>
 
+Now allow all initial rows to vary. Both trajectories remain in the closed ball of radius one, where the full velocity has a Lipschitz bound $K$. For any fixed $T\ge0$, the same distance estimate gives a single multiplier $C=e^{KT}>0$ for the whole configuration. In `dep` the starting time is zero, so the exponent $K(T-0)$ simplifies to $KT$.
+
 <details>
 <summary>Lean 4 · Continuous dependence for the whole configuration · SymmetricConjecture2.lean 2017–2036</summary>
 
@@ -905,6 +1073,8 @@ end
 
 </details>
 
+For equal starts `system_unique` substitutes $X(0)=Y(0)$ into this bound. The right side becomes $C\,\operatorname{dist}(Y(0),Y(0))=C\cdot0=0$. A distance is nonnegative, so it must equal zero. Thus $X(T)=Y(T)$ for the arbitrary $T\ge0$.
+
 <details>
 <summary>Lean 4 · Uniqueness for the full system · SymmetricConjecture2.lean 2672–2676</summary>
 
@@ -919,6 +1089,12 @@ theorem system_unique {Y : ℝ → Config ι n} (h : System N X) (k : System N Y
 ```
 
 </details>
+
+## Returning to the original coordinates
+
+**Sources** · [Linear changes of coordinates](https://linear.axler.net/) · [Composing derivatives](https://openstax.org/books/calculus-volume-1/pages/3-6-the-chain-rule) · [Transporting the velocity and both solution directions](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L3006-L3042)
+
+We need both directions of this calculation. One takes a constructed path back to the original coordinates. The other converts a path someone else supplies into one to which the uniqueness estimate applies.
 
 Finally a coordinate change preserves the equation. For each visible $j$, the score equality gives identical $p_{ij}$ and $R(Vx_j)=\widehat V R x_j$. Linearity gives $Rh_i=\sum_j p_{ij}\widehat V R x_j$. Therefore
 

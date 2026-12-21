@@ -1,4 +1,4 @@
-[All chapters](README.md) · [Previous](06-consensus.md) · [Printable guide](consensus-guide.pdf)
+[All chapters](README.md) · [Previous](06-consensus.md) · [Next](08-dimension.md) · [Printable guide](consensus-guide.pdf)
 
 # Matching the Google DeepMind statement
 
@@ -11,6 +11,22 @@ A **conjecture** is a proposed mathematical statement. Writing it as a Lean `Pro
 The upstream project uses Lean 4.36.0. This proof uses 4.24.0. The comparison uses a local copy of the precise declarations needed here, compiled under 4.24.0. We compare the source text with the pinned revisions. This checks the selected source declarations across versions. The proof uses the local versions of the imported libraries. The original paper's prose and projection subscript can be read differently. DeepMind's [explanation, item 9](https://github.com/google-deepmind/formal-papers-2024/blob/386f845dce130a8604f86e8df99303918c544a9f/arxiv/2411.04990/README.md) chooses projection onto $L$, as do we.
 
 The law of a random point is the measure assigning each event its probability. The **uniform law** divides surface area by total area. `univ` denotes the whole space and `volume` ordinary volume. `Metric.sphere 0 1` is the collection of points at distance one from zero. The expression `matrixToCLM` turns a matrix into a continuous linear map. `Finset.Iic k` collects all indices less than or equal to $k$. DeepMind's tangent projection divides by squared length to allow general nonzero vectors.
+
+**Sources** · [Original model and projection convention](https://arxiv.org/pdf/2411.04990#page=5) · [Selected definitions with parameters](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/third_party/README.md)
+
+To derive the general tangent projection, let $x\ne0$ and let $y$ be the proposed velocity. Find a number $a$ for which $y-ax$ is perpendicular to $x$.
+
+$$
+\begin{aligned}
+ 0&=\langle x,y-ax\rangle=\langle x,y\rangle-a\langle x,x\rangle
+   =\langle x,y\rangle-a\|x\|^2,\\
+ a\|x\|^2&=\langle x,y\rangle,\qquad
+ a=\frac{\langle x,y\rangle}{\|x\|^2},\\
+ \operatorname{tangentProj}(x,y)&=y-\frac{\langle x,y\rangle}{\|x\|^2}x .
+\end{aligned}
+$$
+
+The positivity of $\|x\|^2$ justifies division. A point on a unit sphere always satisfies it. A matrix on $d$ coordinates is a function of two indices. `Matrix (Fin d) (Fin d)` gives those two index types. A **sphere-valued path** returns both a vector and a proof that this vector has unit length. The derivative in the definition below is taken after extracting that vector. A parameter in braces is inferred from context, including which $d$ and $n$ are involved.
 
 <details>
 <summary>Lean 4 · The uniform law, matrices, causal sum, field and solution · DeepMindStatement.lean 1–64</summary>
@@ -86,7 +102,30 @@ def IsCausalAttentionSolution {d n : ℕ} (β : ℝ) (Q K V : Matrix (Fin d) (Fi
 
 </details>
 
-A **submodule** over the reals is a vector subspace. The symbol $L^\perp$ denotes vectors perpendicular to all of $L$. Invariance of this complement means $Vz\in L^\perp$ whenever $z\in L^\perp$. The **strict bound** says $\langle Vz,z\rangle<\lambda\|z\|^2$ for nonzero such vectors. The **characteristic polynomial** is the determinant of $sI-V$ as a function of $s$. The determinant measures signed volume scaling and is zero precisely when a square map collapses some nonzero direction. Thus roots of this polynomial are eigenvalues, allowing complex coordinates. A complex number is $a+bi$ with $i^2=-1$ and real part $a$. The complex-root premise bounds those real parts by $\lambda$. In Lean `charpoly.map` converts coefficients to complex numbers, `aeval` evaluates the polynomial and `z.re` takes the real part.
+## Reading the spectral and probability hypotheses
+
+**Sources** · [Upstream proposition](https://github.com/google-deepmind/formal-papers-2024/blob/386f845dce130a8604f86e8df99303918c544a9f/arxiv/2411.04990/Papers/arxiv_2411_04990/Defs.lean#L691-L711) · [Symmetric restriction](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/DeepMindStatement.lean#L89-L110) · [Axler, chapters 5 and 9](https://linear.axler.net/) · [Characteristic roots and spectrum](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/LinearAlgebra/Matrix/Charpoly/Eigs.lean#L72)
+
+Here $\mathbb N$ denotes the nonnegative integers. The variables $d,n$ count coordinates and tokens. The premise $2\le d$ permits a leading space of dimension at least two. The premise $1\le n$ makes the first index meaningful. A **complex number** is a pair of real numbers written $a+bi$ with $i^2=-1$. The number $a$ is its real part. We need these numbers to read one hypothesis of DeepMind's original statement, even though the argument on symmetric matrices only compares real eigenvalues.
+
+A **determinant** assigns a number to a square matrix. One definition is the unique rule linear in each column separately that vanishes when two columns coincide and gives one on the identity matrix. Swapping two columns changes its sign. For two columns $(a,c)$ and $(b,d)$ the formula is $ad-bc$. A basic theorem of linear algebra says the determinant vanishes exactly when the columns are linearly dependent. In that case there are coefficients, not all zero, whose weighted sum of columns is zero. Putting these coefficients into a vector $v$ gives precisely a nonzero solution of the matrix equation with right side zero.
+
+A **submodule** over the reals is a vector subspace. The symbol $L^\perp$ denotes vectors perpendicular to all of $L$. Invariance of this complement means $Vz\in L^\perp$ whenever $z\in L^\perp$. The **strict bound** says $\langle Vz,z\rangle<\lambda\|z\|^2$ for nonzero such vectors. The **characteristic polynomial** is the determinant of $sI-V$ as a function of $s$. The determinant measures signed volume scaling and is zero precisely when a square map collapses some nonzero direction. Thus roots of this polynomial are eigenvalues, allowing complex coordinates. The complex-root premise bounds those real parts by $\lambda$. In Lean `charpoly.map` converts coefficients to complex numbers, `aeval` evaluates the polynomial and `z.re` takes the real part.
+
+For a polynomial $p$, a **root** is a number $s$ for which $p(s)=0$. Using the determinant property gives a chain of equivalences over the complex numbers,
+
+$$
+\begin{aligned}
+ \det(sI-V)=0
+ &\ \Longleftrightarrow\ (sI-V)v=0\text{ for some }v\ne0\\
+ &\ \Longleftrightarrow\ sv-Vv=0\text{ for some }v\ne0\\
+ &\ \Longleftrightarrow\ Vv=sv\text{ for some }v\ne0 .
+\end{aligned}
+$$
+
+Each double arrow means both directions hold. For a diagonal example $V=\operatorname{diag}(2,2,-1)$, the matrix $sI-V$ has entries $s-2,s-2,s+1$ on the diagonal. By linearity in the columns its determinant is $(s-2)(s-2)(s+1)$ times the determinant of the identity, hence $(s-2)^2(s+1)$. The roots are $2$ and $-1$. Their real parts are at most $2$. On the complementary third axis $z=(0,0,t)$ with $t\ne0$ we also have $\langle Vz,z\rangle=-t^2<2t^2=2\|z\|^2$.
+
+The order of the logical requirements is important. First fix $d,n$ and the matrices. Then impose the spectral conditions. Under their product of uniform laws, almost every initial list must have the following property. For every choice of first index equal to zero and every supplied projected vector equal to the true projection, if that vector is nonzero then **every** solution from that start has the stated limit in **every** position. The exceptional set is chosen before the solution is supplied. Lean's `let` introduces a local abbreviation, so the line naming $\xi$ adds no hypothesis.
 
 Read the two definitions below in order. With the new name, the only inserted premise is `(matrixToCLM V).toLinearMap.IsSymmetric`. It belongs inside the quantifiers over matrices. Adding symmetry outside the scope of the quantified $V$ could give an unrelated statement.
 
@@ -163,6 +202,10 @@ $$
 
 The map `before` retains the same integer. Its value lies below $k$ because the input does. Equal outputs force equal input integers and hence equal indices. Each earlier index is obtained by taking its integer with the proof that it is below $k$. This supplies the full bijection in `inclusive_sum`. The empty earlier sum at $k=0$ gives zero.
 
+For instance the current index $k=2$ in a list of length four can see $0,1,2$ and cannot see $3$. Its earlier-index type is `Fin 2`. Splitting the sum gives
+$f(0)+f(1)+f(2)=f(2)+(f(0)+f(1))$.
+The symbols $f(0),f(1),f(2)$ may be numbers or vectors. The equality uses only the rules for adding and rearranging finitely many terms. Here is why the argument is valid in arbitrary length. A Lean finite index stores an integer together with a proof that it is below the bound. Two indices with the same integer are equal. The forward map changes only the proof of the bound, using $j<k<n+1$ to get $j<n+1$. The inverse starts from an earlier index and uses its proof of $j<k$. Composing these maps in either order preserves the integer and hence the index.
+
 <details>
 <summary>Lean 4 · Splitting the inclusive sum by a bijection · DeepMindBridge.lean 1–33</summary>
 
@@ -219,6 +262,21 @@ $$
 
 The projected pull is $h_k-(\langle x_k,h_k\rangle/\|x_k\|^2)x_k=h_k-(\langle x_k,h_k\rangle/1)x_k=h_k-\langle x_k,h_k\rangle x_k$. This proves equality of the two velocities on the sphere. The all-real-time hypothesis supplies the equation at each $t\ge0$. Taking the underlying vector of every sphere point preserves its derivative and supplies unit norm. The initial state is its value at zero. This is the implication we need, with no reverse implication about negative times required.
 
+**Sources** · [Equality of velocities and path conversion](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/DeepMindBridge.lean#L34-L57) · [Original row velocity](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L2987-L3002) · [Definition used upstream](https://github.com/google-deepmind/formal-papers-2024/blob/386f845dce130a8604f86e8df99303918c544a9f/arxiv/2411.04990/Papers/arxiv_2411_04990/Defs.lean#L248-L273)
+
+Writing $h_k$ for the common pull and using $\|x_k\|=1$ gives
+
+$$
+\begin{aligned}
+ \operatorname{tangentProj}(x_k,h_k)
+ &=h_k-\frac{\langle x_k,h_k\rangle}{\|x_k\|^2}x_k\\
+ &=h_k-\frac{\langle x_k,h_k\rangle}{1^2}x_k
+   =h_k-\langle x_k,h_k\rangle x_k .
+\end{aligned}
+$$
+
+This proves equality of the two velocities at the states where it is used. At time zero forgetting the sphere proof returns exactly the initial vector. At each time the sphere proof gives unit length. At every nonnegative time the upstream derivative hypothesis is available because it holds at every real time, including zero. Replace its velocity using the equality above. These are precisely the three fields of `CSAFlow`. The argument requires only this direction of implication.
+
 <details>
 <summary>Lean 4 · Equality on the sphere and conversion of paths · DeepMindBridge.lean 34–57</summary>
 
@@ -274,6 +332,17 @@ $$
 
 But $r>\lambda$ and $\|v\|^2>0$. This contradiction proves `hmax`. DeepMind's complement-invariance and complex-root premises remain in the statement. This argument obtains the needed upper bound using symmetry and the strict bound alone.
 
+**Sources** · [Exact bound proved in the bridge](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/DeepMindBridge.lean#L58-L75) · [General theorem and its hypotheses](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L3133-L3144)
+
+Subtracting $r\langle u,v\rangle$ from both sides produces
+
+$$
+ \lambda\langle u,v\rangle-r\langle u,v\rangle
+   =r\langle u,v\rangle-r\langle u,v\rangle=0 .
+$$
+
+Factor the left side and divide by $\lambda-r$, which is nonzero because $r>\lambda$. This proves $\langle u,v\rangle=0$ for every $u\in L$. At the last step one need not even divide by $\|v\|^2$. Multiplying $\lambda\le r$ by the nonnegative $\|v\|^2$ gives $\lambda\|v\|^2\le r\|v\|^2$, contradicting $r\|v\|^2<\lambda\|v\|^2$. The vector is nonzero because eigenvectors are required to be nonzero. That requirement is indispensable to invoke the strict inequality.
+
 <details>
 <summary>Lean 4 · The upper bound from orthogonality · DeepMindBridge.lean 58–75</summary>
 
@@ -309,6 +378,20 @@ private theorem top_bound {E : Type} [NormedAddCommGroup E] [InnerProductSpace �
 Let $\sigma$ be surface area and $c=1/\sigma(\text{whole sphere})$. Each probability is $c$ times area. On a product of $N$ sets $B_i$ this gives
 $\prod_i(c\sigma(B_i))=(\prod_i c)(\prod_i\sigma(B_i))=c^N\prod_i\sigma(B_i)$. Thus the product of the uniform laws is precisely $c^N$ times the product of the area measures. In particular any area-product null event has probability $c^N\cdot0=0$.
 
+**Sources** · [Surface mass in positive dimension](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Constructions/HaarToSphere.lean#L57-L86) · [Product on rectangles](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/Constructions/Pi.lean#L275-L290) · [Proof of the normalization factor](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/DeepMindBridge.lean#L76-L87)
+
+In dimension $d\ge2$ the sphere measure has finite positive total mass. Its cone formula on all directions gives $d$ times the volume of the open unit ball, a positive finite number. Thus $c$ is finite and positive. For example, with three factors,
+
+$$
+\begin{aligned}
+  (c\sigma(B_1))(c\sigma(B_2))(c\sigma(B_3))
+  &=c\,c\,c\,\sigma(B_1)\sigma(B_2)\sigma(B_3)\\
+  &=c^3\sigma(B_1)\sigma(B_2)\sigma(B_3).
+\end{aligned}
+$$
+
+For $N$ factors the same regrouping yields $c^N$. Both finite measures therefore agree on all measurable rectangles, which determines the product measure. This proves equality of measures, so we may apply the scalar null-event rule even though the event concerns trajectories rather than independent conditions on individual tokens.
+
 <details>
 <summary>Lean 4 · Product of normalized surface measures · DeepMindBridge.lean 76–87</summary>
 
@@ -332,6 +415,12 @@ private theorem uniform_product (n : ℕ) [NeZero d] :
 </details>
 
 Zero tokens contradict the positive-length premise. For $n+1$ tokens, substitute the given eigenspace for $L$ and use the upper bound just proved. Take the second conclusion of `CSA.symmetric_conjecture_two` with ordinary volume. Transfer it to the normalized product. For an input in this event substitute the given first index $i_0=0$ and $y_1=Px_0(0)$. The local theorem already ensures nonvanishing almost surely. DeepMind instead asks for the limit conditional on $y_1\ne0$. Convert the supplied path by `to_csa_flow` and substitute its prescribed start. Its limit is exactly $\|y_1\|^{-1}y_1$ at every index. This is `symmetric_multi_top`.
+
+**Sources** · [The symmetric statement](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/DeepMindStatement.lean#L89-L110) · [Final specialization](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/DeepMindBridge.lean#L90-L115) · [Verification record](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/verification.txt)
+
+Here is how the last proof commands correspond to these steps. `cases n` separates zero from the successor of a number $k$. The zero case would require $1\le0$. In the successor case the core theorem expects the parameter $k$ because its list type already adds one. The dimension bound $2\le d$ rules out $d=0$ and supplies the instance `NeZero d` needed for the sphere law. After `subst L` the variable $L$ everywhere denotes the eigenspace. The suffix `.2` takes the almost-everywhere conclusion of the main theorem. The two premise names beginning `_h` mark assumptions that remain in scope but are unused.
+
+The measure calculation lets `filter_upwards` fix one start satisfying that conclusion. Substituting $i_0$ and $y_1$ leaves the normalized projection with no extra choice. If the supplied start is $x_0$ and $x(0)=x_0$, the conversion lemma first produces a flow from $x(0)$. Rewriting the equality makes it a flow from $x_0$. The limit clause now applies to that very path and the arbitrary requested index $j$. This completes the proof with the original order of quantifiers.
 
 <details>
 <summary>Lean 4 · The checked symmetric specialization · DeepMindBridge.lean 88–115</summary>
@@ -381,4 +470,4 @@ end
 
 ---
 
-[All chapters](README.md) · [Previous](06-consensus.md) · [Printable guide](consensus-guide.pdf)
+[All chapters](README.md) · [Previous](06-consensus.md) · [Next](08-dimension.md) · [Printable guide](consensus-guide.pdf)

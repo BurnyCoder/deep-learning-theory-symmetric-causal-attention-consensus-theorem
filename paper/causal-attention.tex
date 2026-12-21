@@ -69,12 +69,12 @@
 A causal attention head gives each token access to itself and its predecessors.
 When does the first token determine the limit of the entire sequence?
 For the continuous flow on a product of spheres, we prove the symmetric case
-of Conjecture~2 of Karagodin, Polyanskiy and Rigollet. If the largest eigenvalue
+of Conjecture~2 of Karagodin, Polyanskiy and Rigollet~\cite{KPR}. If the largest eigenvalue
 of the symmetric value matrix is positive and has multiplicity at least two, then for
 each fixed score matrix and any finite sequence length, almost every initial
 configuration converges to the normalized leading projection of the first token.
 This covers sequences longer than the dimension of the leading eigenspace
-even when the leading projections share no open half-space. A spectral
+even when the leading projections share no open half-space, extending the symmetric cases in~\cite{Yi}. A spectral
 argument shows that a token which stays on the opposite side of the limit
 as its predecessors converge must approach an unstable equilibrium.
 The Lean~4 formalization verifies well-posedness and the almost-everywhere
@@ -124,7 +124,7 @@ The distinction between convergence to a limit and convergence to one
 another matters here. For instance, with \(V=\diag(1,1,0.82,0.35,-0.4,-0.8)\)
 a generic token pair closes at exponential rate \(0.5\), while the maximum
 distance to the common limit decays at rate \(0.18\). The first number
-comes from the causal mask and the second from the spectral gap.
+comes from the causal mask and the second from the spectral gap (Theorem~\ref{thm:spacing}).
 
 \subsection{Which cases are already known?}\label{sec:prior}
 Karagodin, Polyanskiy and Rigollet~\cite[Theorem~4.1]{KPR} proved
@@ -136,11 +136,11 @@ Their Conjecture~2 allows a more general orthogonal splitting
   \ip{By}{y}\le(\lambda-\delta)\norm y^2\qquad(y\in L^\perp)
 \end{equation}
 for some \(\delta>0\). This is the uniform form of the strict inequality
-for nonzero \(y\), by compactness. We use the authors' phrase
+for nonzero \(y\), by compactness of the unit sphere when \(L^\perp\ne0\)~\cite{ScalarTools}. We use the authors' phrase
 \textquotedblleft normalized \(L\)-component\textquotedblright~\cite[Conjecture~2]{KPR}
 in the sense of \eqref{eq:limit}. As in~\cite[item~9 of the accompanying README]{DM},
 we project onto \(L\) despite the complementary-space subscript in the
-displayed formula of~\cite{KPR}. For symmetric \(V\), the spectral theorem
+displayed formula of~\cite{KPR}. For symmetric \(V\), the spectral theorem~\cite{Axler}
 gives \eqref{eq:deficit}. The inequality also permits rotations on
 \(L^\perp\).
 
@@ -149,7 +149,9 @@ Under \eqref{eq:deficit}, a common open half-space for the leading projections
 suffices for convergence. This gives almost-sure consensus when \(n\le m\).
 Yi also proves it for any \(n\) when \(d-m=1\), identifies expanding
 directions at nonconsensus equilibria, and studies a token following an
-already constant prefix. For a convergent trajectory, Yi's
+already constant prefix. For a one-dimensional complement, Yi also
+uses convergence on a circle and exclusion of unstable limits for a
+moving prefix~\cite[Theorem~6.5 and Appendix~B]{Yi}. For a convergent trajectory, Yi's
 Proposition~6.6 gives exponential decay at every rate below
 \(\min(\delta,\lambda/2)\) and examples showing the importance of both
 scales. We use the positive-side capture argument of that paper. The issue
@@ -161,8 +163,7 @@ For example, take \(V=\diag(1,1,1/2,-1)\) and \(n=3\). Three nonzero leading
 projections at angles \(0,2\pi/3,4\pi/3\) cannot lie in a common open
 half-plane. This obstruction persists on an open set because their
 triangle contains zero in its interior. Here \(n>m\) and \(d-m=2\).
-For independent uniform starts on \(\mathbb S^3\), rotational invariance
-makes the normalized leading projections independent and uniform on the
+For independent uniform starts on \(\mathbb S^3\), rotational invariance of surface measure~\cite{MeasureTools} makes the normalized leading projections independent and uniform on the
 circle. Wendel's formula~\cite{Wendel} gives probability
 \(2^{1-n}\sum_{j=0}^{m-1}\binom{n-1}{j}=3/4\) that a common open
 half-plane exists. Theorem~\ref{thm:main} gives almost-sure consensus
@@ -245,6 +246,7 @@ Sections~\ref{sec:row}--\ref{sec:dimension} follow the proof of
 Theorem~\ref{thm:main} in Lean, grouping the lemmas by their role.
 The \href{\repourl/tree/main/guide}{companion guide} gives the
 calculations and corresponding Lean declarations together.
+The \href{\repourl/blob/main/SOURCES.md}{source index} maps individual arguments to their proofs and references.
 We use physical time throughout the symmetric proof. Only after proving
 Theorem~\ref{thm:main} do we pass to the additional arguments for
 Theorems~\ref{thm:sharp} and~\ref{thm:spacing} and the extension in
@@ -271,7 +273,7 @@ in~\eqref{eq:csa}, and put
  c(X)=\min\{1,\max\{0,2-\norm X_\infty\}\},\qquad F_*(X)=c(X)F(X).
 \]
 On the radius-two ball \(F\) is bounded by \(M\) and Lipschitz with
-constant \(K\), by analyticity and compactness. Clipping is 1-Lipschitz.
+constant \(K\), by analyticity and compactness~\cite{ScalarTools,AnalysisTools}. Clipping is 1-Lipschitz~\cite{ScalarTools}.
 If \(X\) is in this ball, write
 \[
  F_*(X)-F_*(Y)=(c(X)-c(Y))F(X)+c(Y)(F(X)-F(Y)).
@@ -420,7 +422,7 @@ These are analytic functions. All \(v_a,c_a\) are bounded,
  c_a-c_b=(\mu_a-\mu_b)q,\qquad q\ge q_0>0.
 \]
 The following energy estimate allows division even when the dominant
-group becomes small.
+group becomes small. We use the finiteness of the spectrum~\cite{Axler}.
 
 \begin{lemma}[Persistent group]\label{lem:ray}
 Suppose some \(v_a\) does not tend to zero. Choose \(j\) with largest
@@ -499,18 +501,18 @@ If \(w=0\) this would give \(v_j\to0\), contrary to the choice of \(j\)
 
 Now \(\phi(s)=sC_j(Y_*,sw)\) is real analytic. For \(s>0\),
 \(C_j(Y_*,sw)\ge-(\lambda-\mu_j)+hs\norm w\), so \(\phi\) is
-nonzero somewhere. The analytic identity theorem~\cite{AnalysisTools}
+nonzero somewhere. The analytic identity theorem~\cite{AnalysisTools,LimitTools}
 gives in every interval a level \(s\) with \(\phi(s)\ne0\).
 At late visits \(R=s\), \(v-sw\to0\) and \(Y\to Y_*\). Thus
 \(\dot R-\phi(s)\to0\) at those visits. They permit only one
 crossing direction. Distinct lower and upper limits would require
-crossings in both directions at such an intermediate level.
+crossings in both directions at such an intermediate level~\cite{LimitTools}.
 Consequently \(R\) converges, and so does \(v\)
 (\proofline{861}{localTests}, \proofline{783}{Diagonal.limit}).
 
 In either case write \(\bar v=\lim v\). The derivative of each bounded
 coordinate has limit \(C_a(Y_*,\bar v)\bar v_a\), necessarily zero
-by the mean value theorem. The frozen forcing vanishes. For
+by the mean value theorem~\cite{AnalysisTools}. The frozen forcing vanishes. For
 \(\mu_a=\lambda\) the coefficient \(HS(\bar v)>0\), so the associated
 coordinate of \(\bar v\) vanishes. The inverse chart now gives
 \(PX=-\xi/S(\bar v)\) and the frozen velocity is zero
@@ -584,7 +586,7 @@ small \(\tau>0\), contradicting \(Q_0(\tau e_j)=\tau^2 Q_0(e_j)>0\)
 (\proofline{1585}{cone\_null}).
 
 On records of norm at most \(m_0\), let \(K_0\) bound the Lipschitz
-constant of the inverse chart. Applying Gr\"onwall to the two paths
+constant of the inverse chart. Applying Gr\"onwall~\cite{AnalysisTools} to the two paths
 at reversed times \(T-t\) gives
 \[
  \norm{r x_i(0)-\tilde r\tilde x_i(0)}
@@ -594,7 +596,7 @@ Thus equal records give equal raw starts, and the induced map is
 Lipschitz. It carries a volume-null set to a volume-null set in the
 same dimension~\cite{Falconer}. Take a countable union over integer
 bounds \(m_0\) (\proofline{1693}{pullback}). The open slope patches
-cover the rest points and admit a countable subcover. Every failure
+cover the rest points and admit a countable subcover~\cite{MeasureTools}. Every failure
 of goodness converges in one such patch by Proposition~\ref{prop:bad},
 with the prefix in its required neighborhood from some integer \(T\)
 on. Taking the countable union proves that for almost every raw
@@ -609,7 +611,7 @@ constructed in Section~\ref{sec:row}. Each fixed-time evaluation is
 measurable by factoring through the seeded starts and applying the
 distance bound there (\proofline{2327}{Runs.eval}). The first raw
 vector has nonzero first coordinate almost everywhere, since a
-hyperplane is null. This ensures a nonzero leading projection.
+hyperplane is null~\cite{VolumeTools}. This ensures a nonzero leading projection.
 Call a row visited when its reflected first coordinate is positive
 at arbitrarily large integer times. This is a countable intersection
 over integers \(k\ge0\) of countable unions over integers \(l\ge0\)
@@ -625,7 +627,7 @@ at \(i\). For \(i=1\) it follows from the first-row proof. Otherwise,
 if any choice satisfies the premise, use one such choice to fix a good
 reflected prefix. Causality fixes it and the reflection throughout
 this slice. Reflection is its own Lipschitz inverse, so it preserves
-null sets. The one-row result applies to almost every reflected raw
+null sets~\cite{Falconer}. The one-row result applies to almost every reflected raw
 vector, since \(M(r x_i(0))=rMx_i(0)\). Hence the implication holds
 almost everywhere on each slice. Fubini~\cite{Tao,MeasureTools} and finite
 induction give all visits almost everywhere for the product of raw
@@ -642,7 +644,7 @@ since \(R(x/\norm x)=Rx/\norm{Rx}\). The raw assertion transfers to
 \(\nu^{\otimes n}\) by \mlref{MeasureTheory/Measure/Haar/Unique}{917}{absolute continuity of Haar measures}, then
 to the restriction to \(D^n\). Seeding a second time changes neither
 the initial unit states nor the nonvanishing test. Taking products of
-the radial identity on rectangles contributes only the factor \(d^n\).
+the radial identity on rectangles~\cite{VolumeTools} contributes only the factor \(d^n\).
 Thus all visits hold for almost every surface start
 (\proofline{2739}{angular}, \proofline{2805}{surface\_visits}).
 Undo \(M\) and \(R\) to obtain \eqref{eq:limit}, and apply uniqueness
@@ -665,7 +667,7 @@ on a Lipschitz graph over a subset of \(\R^{D-k}\) in a local chart.
 \end{lemma}
 \begin{proof}
 Split the derivative into the expanding and remaining real generalized
-eigenspaces, \(M_u\oplus M_c\). Scaling real Jordan chains~\cite{Axler} gives norms
+eigenspaces, \(M_u\oplus M_c\). Scaling real Jordan chains~\cite{Axler,Teschl} gives norms
 and constants \(a>b>1\) with
 \(\norm{M_u h}\ge a\norm h\) and \(\norm{M_c h}\le b\norm h\).
 Use the maximum product norm. Take a small bounded convex coordinate
@@ -689,7 +691,7 @@ convergence fails. Lemma~\ref{lem:capture} and Proposition~\ref{prop:bad}
 give convergence of this prefix to an equilibrium on the negative side.
 Use the time-one map \(G_i\) of the original flow on \(\M_i\), a
 diffeomorphism independent of \(\xi\) by completeness on the compact
-product of spheres and smooth dependence~\cite{Teschl}.
+product of spheres and smooth dependence~\cite[Chs.~2 and 6]{Teschl}.
 The earlier rows have zero last-token derivative. Hold them fixed,
 and use the slope chart aligned with this particular equilibrium.
 In the \(m-1\) directions with \(\mu_a=\lambda\) the equilibrium
@@ -697,7 +699,7 @@ has \(v_a=0\) and its variation satisfies
 \(\delta\dot v_a=HS(v)\,\delta v_a\), since the coefficient derivative
 multiplies zero. Thus the triangular derivative of \(G_i\) has at
 least \(m-1\) eigenvalues equal to \(\exp(HS(v))>1\).
-Apply Lemma~\ref{lem:graph} at all such equilibria. Second countability
+Apply Lemma~\ref{lem:graph} at all such equilibria. Second countability~\cite{MeasureTools}
 gives a countable subcover of their neighborhoods. Each converging orbit
 eventually remains in one chosen neighborhood containing its limit.
 Pulling the graphs back by \(G_i^{-k}\) for \(k=0,1,\ldots\) therefore
@@ -750,7 +752,7 @@ For \(m=1\) this parametrization describes an open set, so almost-sure consensus
 Finally, if \(\lambda\le0\), take \(Px_1(0)\ne0\) and \(u_2(0)<0\).
 Equation~\eqref{eq:first} gives \(u_1(t)>0\) and \(x_1(t)\to\xi\).
 The inhomogeneous term \(\lambda p_{21}u_1\) in the \(u_2\)-equation
-is nonpositive, so variation of constants gives \(u_2(t)<0\) for all
+is nonpositive, so variation of constants~\cite[Eq.~(3.97)]{Teschl} gives \(u_2(t)<0\) for all
 finite \(t\). This open set cannot reach consensus for any \(A\).
 \end{proof}
 
@@ -773,7 +775,7 @@ the general ratio equation gives
 \end{equation}
 Set \(R=\max_i(\norm{Z_i}+\norm{D_i})\).
 Since \(x_i=\Nor(\xi+Y_1+D_i+Z_i)\), the tokens coincide when \(R=0\),
-whatever the small value of \(Y_1\). Smoothness therefore gives
+whatever the small value of \(Y_1\). The mean value estimate~\cite{ScalarTools} therefore gives
 \(c_{ij}=1/i+O(R)\) uniformly near consensus. We already know that
 \(R+\norm{Y_1}=O(e^{-\epsilon t})\) for some \(\epsilon>0\).
 
@@ -786,11 +788,11 @@ with all real parts strictly below \(-\nu\), so its semigroup is
 \(O(e^{-(\nu+\delta')t})\) for some \(\delta'>0\) (omit this system
 if \(E=\{0\}\)). The discarded terms are
 \(O(R^2+R\norm{Y_1})=O(e^{-\epsilon t}R)\).
-Variation of constants~\cite{Teschl} yields a constant \(K\) with
+Variation of constants~\cite[Eq.~(3.97)]{Teschl} yields a constant \(K\) with
 \[
  e^{\nu t}R(t)\le K+K\int_{t_0}^t e^{-\epsilon r}e^{\nu r}R(r)\,dr .
 \]
-Gr\"onwall's inequality~\cite{AnalysisTools} gives \(R=O(e^{-\nu t})\). In the \(D\)-system
+Gr\"onwall's inequality~\cite[Lemma~2.7]{Teschl} gives \(R=O(e^{-\nu t})\). In the \(D\)-system
 the rescaled forcing is now \(O(e^{-\epsilon t})\). Its convolution
 with \(O(e^{-\delta't})\) vanishes, so \(D_i=o(e^{-\nu t})\).
 
@@ -824,11 +826,11 @@ and exponential convergence,
 The integrand is \(O(e^{-\epsilon t})\) after reducing \(\epsilon\)
 if needed. For fixed \(x_1(0)\) with \(Px_1(0)\ne0\), the map
 \(x_2(0)\mapsto z_2(0)\) is the restriction of a linear map of rank
-\(m-1\ge1\). Its zero set on the sphere is null. Fubini gives \(b\ne0\)
+\(m-1\ge1\). Its zero set on the sphere is null~\cite{VolumeTools,MeasureTools}. Fubini~\cite{Tao} gives \(b\ne0\)
 almost surely.
 
 \paragraph{Returning to the sphere.}
-Taylor expansion around the moving point \(\xi+Y_1\) gives
+Taylor expansion~\cite{LimitTools} around the moving point \(\xi+Y_1\) gives
 \[
  x_i-x_1=D\Nor_{\xi+Y_1}(D_i+Z_i)+O(e^{-2\nu t}).
 \]
@@ -915,7 +917,7 @@ in~\cite{DM} divides by \(\norm{x_i}^2=1\). Every sphere-valued
 solution in~\cite{DM} satisfies the equation at all real times and
 therefore supplies a \code{CSAFlow} on nonnegative times.
 Finally the product of uniform laws is
-\(\sigma(\Sn)^{-n}\sigma^{\otimes n}\), by equality on rectangles,
+\(\sigma(\Sn)^{-n}\sigma^{\otimes n}\), by equality on rectangles~\cite{VolumeTools},
 where \(\sigma\) comes from Lebesgue volume. Thus the almost-everywhere
 limit applies. Setting the first index to zero and the projected vector
 to \(P x_1(0)\) yields exactly the required conditional conclusion.
@@ -936,7 +938,7 @@ Theorem~\ref{thm:spacing} describe different observables. With
 \(V=\diag(1,1,.82,.35,-.4,-.8)\), at \(t=46\) the first pair is
 about \(5.8\times10^{-10}\) apart, while the largest distance to the
 limit is about \(5.7\times10^{-5}\). The second panel uses signed
-projections so that the orientation of the spacings is visible.
+projections so that the orientation of the spacings is visible~\cite{Numerics}.
 
 \begin{figure}[H]
  \centering
@@ -990,7 +992,7 @@ Triangle & Symmetric & .500002 & .180002 & .18 & .01942\\
 \end{tabular*}
 \end{table}
 
-Across the six runs the largest unit-norm drift was below
+Across the six runs~\cite{Numerics} the largest unit-norm drift was below
 \(2\times10^{-13}\). Tightening both tolerances by a factor of four
 changed each fitted pair rate by less than \(2\times10^{-7}\).
 These are finite-time diagnostics on one shared draw. The last digits
@@ -1003,7 +1005,7 @@ and \(A=2I\). The simulations cannot establish a measure-zero claim.
 
 \section{Scope and open question}
 For symmetric values the result covers \(n>m\) and \(d-m\ge2\) without
-any common-half-space assumption.
+any common-half-space assumption (Theorem~\ref{thm:main}, cf.~\cite[Theorems~6.4--6.5]{Yi}).
 A simple leading eigenvalue can support an open basin of disagreement
 for suitable scores. With a repeated leading eigenvalue, the angular
 directions inside the leading space instead supply a codimension bound.
@@ -1025,7 +1027,7 @@ the manuscript. This preprint has not undergone peer review.
 \section{Nonsymmetric values with periodic spectral groups}\label{app:extension}
 Let \(V\) be real with a real semisimple eigenvalue \(\lambda\) strictly
 above the real parts of its other distinct eigenvalues. Semisimplicity
-means that all Jordan blocks for \(\lambda\) have size one. Take the
+means that all Jordan blocks for \(\lambda\) have size one~\cite{Axler}. Take the
 real spectral decomposition
 \[
  \R^d=L\oplus E,\qquad V=\lambda I_L\oplus B,\qquad
@@ -1061,7 +1063,7 @@ the original assumptions in dimensions \(d\le5\). More generally,
 failure of \eqref{eq:period} requires distinct conjugate pairs with equal
 sums. The product of squared differences between all distinct indexed
 unordered pair sums of roots of the characteristic polynomial is symmetric
-in the roots, hence polynomial in the matrix entries. It is nonzero
+in the roots, hence polynomial in the matrix entries~\cite{SymPolys,Axler}. It is nonzero
 for diagonal matrices with distinct powers of three. Its zero set is
 Lebesgue null in the space of lower blocks~\cite{Mityagin}. This generic observation
 does not settle a statement about every fixed value matrix.
@@ -1077,7 +1079,7 @@ still applies. On the positive side \(\Gamma\ge h/\norm P\) and
 the propagator of the \(Y_i\)-equation from \(r\) to \(t\) is
 \(\exp(C\int_r^t q)\exp(-\int_r^t\Gamma)\).
 The first factor is bounded by the real Jordan form~\cite{Axler,Teschl}.
-Variation of constants with exponentially small forcing gives
+Variation of constants~\cite[Eq.~(3.97)]{Teschl} with exponentially small forcing gives
 exponential decay of both ratios in~\eqref{eq:positive}, hence
 exponential capture by \(\xi\).
 
@@ -1221,14 +1223,14 @@ complementary component solves
 additional scalar factor is positive. Thus \(\Phi_T\) takes the arc into
 itself and fixes its endpoints. Its restriction in the parameter
 \(\theta\) is a continuous strictly increasing bijection \(F\), by
-injectivity and the intermediate value theorem. The parametrization is
+injectivity and the intermediate value theorem~\cite{LimitTools}. The parametrization is
 regular and real analytic even at the endpoints, as \(\xi,e\) are
 independent. Analytic dependence of the flow on initial conditions~\cite{Carrillo},
 applied locally along a finite orbit segment, gives real analyticity
 of \(F\) up to the endpoints. At \(u_i=0\) the
 derivative of \(u_i\) is positive. A sign change back to negative is
 impossible, so \(F(\pi/2)>\pi/2\). Hence \(F\) has only finitely many
-fixed points on the compact interval.
+fixed points on the compact interval~\cite{LimitTools}.
 
 To make the last passage to a limit explicit, write \(Y_k\) for the actual
 sampled prefix and \(Y(\theta)\) for its counterpart on the arc. We have
@@ -1433,8 +1435,8 @@ Revision \texttt{386f845d},
 
 \bibitem{FX}
 fxeqxmulfx. \emph{Transformer}, Lean~4 proofs of leading-subspace consensus.
-\href{https://github.com/fxeqxmulfx/transformer/blob/7cb8ba2158e4b546eaa25aea351f2876daf7af43/src/Transformer/Causal/MainTheorem.lean\#L129-L162}{MainTheorem.lean,
-revision \texttt{7cb8ba21}, 20 October 2026} and
+\href{https://github.com/fxeqxmulfx/transformer/blob/9cda45b7fb29ec7a11673868aa22d850bc908b98/src/Transformer/Causal/MainTheorem.lean\#L139-L170}{MainTheorem.lean,
+revision \texttt{9cda45b7}} and
 \href{https://github.com/fxeqxmulfx/transformer/blob/9cda45b7fb29ec7a11673868aa22d850bc908b98/review/causal_subspace_two_tokens.md}{proof notes, revision \texttt{9cda45b7}}.
 
 \bibitem{Carrillo}
@@ -1443,12 +1445,12 @@ S.~A.~Carrillo.
 \emph{Comptes Rendus Math\'ematique} 359(9), 1155--1159, 2021.
 
 \bibitem{Axler}
-S.~Axler. \href{https://linear.axler.net/}{\emph{Linear Algebra Done Right}},
+S.~Axler. \href{https://linear.axler.net/LADR4e.pdf}{\emph{Linear Algebra Done Right}},
 4th ed., Springer, 2024. Chs.~6--9 (orthogonality, spectral theorem and Jordan form).
 
 \bibitem{Teschl}
-G.~Teschl. \href{https://www.mat.univie.ac.at/~gerald/ftp/book-ode/}{\emph{Ordinary Differential Equations and Dynamical Systems}}.
-AMS, Graduate Studies in Mathematics 140, 2012. Chs.~2--3 (existence, dependence on initial data and linear systems).
+G.~Teschl. \href{https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf}{\emph{Ordinary Differential Equations and Dynamical Systems}}.
+AMS, Graduate Studies in Mathematics 140, 2012. Chs.~2, 3 and 6 (existence, linear systems and flows).
 
 \bibitem{AnalysisTools}
 The mathlib Community. Mathlib~4.24.0.
@@ -1457,6 +1459,22 @@ The mathlib Community. Mathlib~4.24.0.
 \mlref{Analysis/Calculus/MeanValue}{180}{boundary comparison},
 \mlref{Analysis/Analytic/Uniqueness}{219}{analytic identity theorem},
 \mlref{Analysis/Calculus/ContDiff/RCLike}{68}{strict differentiability}.
+
+\bibitem{ScalarTools}
+The mathlib Community. Mathlib~4.24.0.
+\mlref{Analysis/Normed/Group/Basic}{544}{Reverse triangle inequality},
+\mlref{Algebra/Order/Group/MinMax}{70}{clipping},
+\mlref{Analysis/Normed/Operator/Bilinear}{66}{bilinear norm bound},
+\mlref{Topology/Order/Compact}{270}{extreme values} and
+\mlref{Analysis/Calculus/MeanValue}{442}{mean value estimate}.
+
+\bibitem{LimitTools}
+The mathlib Community. Mathlib~4.24.0.
+\mlref{Topology/Order/IntermediateValue}{527}{Intermediate values},
+\mlref{Topology/Order/LiminfLimsup}{194}{limits from upper and lower limits},
+\mlref{Topology/UniformSpace/Cauchy}{417}{Cauchy convergence},
+\mlref{Analysis/Analytic/IsolatedZeros}{25}{isolated zeros} and
+\mlref{Analysis/Calculus/Taylor}{382}{Taylor remainder on a segment}.
 
 \bibitem{Tao}
 T.~Tao. \href{https://terrytao.wordpress.com/wp-content/uploads/2012/12/gsm-126-tao5-measure-book.pdf}{\emph{An Introduction to Measure Theory}}.
@@ -1470,6 +1488,12 @@ The mathlib Community. Mathlib~4.24.0.
 \mlref{MeasureTheory/Measure/Prod}{403}{product null sets},
 \mlref{MeasureTheory/Constructions/HaarToSphere}{57}{sphere measure},
 \mlref{MeasureTheory/Constructions/Pi}{375}{product pushforward}.
+
+\bibitem{VolumeTools}
+The mathlib Community. Mathlib~4.24.0.
+\mlref{MeasureTheory/Measure/Lebesgue/EqHaar}{171}{Proper linear subspaces are null},
+\mlref{MeasureTheory/Measure/Haar/Unique}{917}{absolute continuity of Haar measures} and
+\mlref{MeasureTheory/Constructions/Pi}{275}{product measures from rectangles}.
 
 \bibitem{Falconer}
 K.~Falconer. \emph{Fractal Geometry: Mathematical Foundations and Applications},
@@ -1490,6 +1514,11 @@ SciPy developers. \href{https://docs.scipy.org/doc/scipy/reference/generated/sci
 \href{\repourl/blob/\proofnumerics/experiments/check_attention.py}{simulation},
 \href{\repourl/blob/\proofnumerics/experiments/plot_spacing.py}{plot},
 \href{\repourl/blob/\proofnumerics/experiments/results.txt}{output}.
+
+\bibitem{SymPolys}
+E.~W. Weisstein, with contributions by M.~Goebel.
+\href{https://mathworld.wolfram.com/FundamentalTheoremofSymmetricFunctions.html}{Fundamental theorem of symmetric functions}.
+\emph{Wolfram MathWorld}.
 
 \bibitem{Mityagin}
 B.~S.~Mityagin. The zero set of a real analytic function.
