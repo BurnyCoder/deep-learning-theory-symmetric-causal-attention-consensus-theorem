@@ -1,6 +1,6 @@
 name = "symmetric_conjecture_two"
 version = "1.0.0"
-defaultTargets = ["SymmetricConjecture2"]
+defaultTargets = ["SymmetricConjecture2", "DeepMindBridge"]
 
 [[require]]
 name = "mathlib"
@@ -9,3 +9,9 @@ rev = "v4.24.0"
 
 [[lean_lib]]
 name = "SymmetricConjecture2"
+
+[[lean_lib]]
+name = "DeepMindStatement"
+
+[[lean_lib]]
+name = "DeepMindBridge"
