@@ -29,7 +29,7 @@ We use three facts. An open ball in $D$ real coordinates has dimension $D$. A co
 
 A **chart** gives reversible coordinates on one patch. At least one coordinate of a unit vector is nonzero. Near that vector keep its sign and reconstruct that coordinate as
 $$
-x_j=\operatorname{sign}(x_j)\sqrt{1-\sum_{a\ne j}x_a^2}.
+x_j=\mathrm{sign}(x_j)\sqrt{1-\sum_{a\ne j}x_a^2}.
 $$
 The square root has bounded derivative on smaller patches away from zero. Thus one sphere gives $d-1$ free coordinates and $n$ spheres give $D=n(d-1)$. A space locally described by such smooth coordinates is a **smooth manifold**. A deficit in dimension relative to $D$ is called **codimension**.
 

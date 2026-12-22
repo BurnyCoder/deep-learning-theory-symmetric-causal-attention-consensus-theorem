@@ -275,9 +275,9 @@ A **subspace** contains zero and is closed under addition and multiplication by 
 
 An **eigenvector** of $V$ is a nonzero vector $v$ for which $Vv=\mu v$. Its scale factor $\mu$ is an **eigenvalue**. All vectors obeying that equation, including zero, form its **eigenspace**. The real spectral theorem, a tool from linear algebra, gives an orthonormal basis of eigenvectors for every symmetric $V$. In that basis the matrix is **diagonal**, meaning it multiplies the coordinates separately.
 
-Let $\lambda$ be the largest eigenvalue, $L$ its eigenspace and $m$ its dimension. **Orthogonal projection** $P$ onto $L$ keeps the coordinates belonging to $\lambda$ and sets all others to zero. The discarded part is perpendicular to every vector in $L$. For $V=\operatorname{diag}(2,2,-1)$ and $x=(3,4,12)/13$, we have $\|x\|^2=(9+16+144)/169=1$, $Px=(3,4,0)/13$, $\|Px\|=5/13$ and $\mathcal N(Px)=(3,4,0)/5$.
+Let $\lambda$ be the largest eigenvalue, $L$ its eigenspace and $m$ its dimension. **Orthogonal projection** $P$ onto $L$ keeps the coordinates belonging to $\lambda$ and sets all others to zero. The discarded part is perpendicular to every vector in $L$. For $V=\mathrm{diag}(2,2,-1)$ and $x=(3,4,12)/13$, we have $\|x\|^2=(9+16+144)/169=1$, $Px=(3,4,0)/13$, $\|Px\|=5/13$ and $\mathcal N(Px)=(3,4,0)/5$.
 
-In that example $\operatorname{diag}(2,2,-1)$ multiplies the first two coordinates by $2$ and the third by $-1$. The three coordinate axes have eigenvalues $2,2,-1$. To check the leading space, solve $V(a,b,c)=2(a,b,c)$. The last equation is $-c=2c$, so $3c=0$ and $c=0$. The other two hold for every $a,b$. Thus $L$ is the plane of vectors $(a,b,0)$. With $P$ keeping this plane, the length of $(3,4,0)/13$ is $\sqrt{3^2+4^2}/13=5/13$. Dividing multiplies by $13/5$ and leaves $(3,4,0)/5$.
+In that example $\mathrm{diag}(2,2,-1)$ multiplies the first two coordinates by $2$ and the third by $-1$. The three coordinate axes have eigenvalues $2,2,-1$. To check the leading space, solve $V(a,b,c)=2(a,b,c)$. The last equation is $-c=2c$, so $3c=0$ and $c=0$. The other two hold for every $a,b$. Thus $L$ is the plane of vectors $(a,b,0)$. With $P$ keeping this plane, the length of $(3,4,0)/13$ is $\sqrt{3^2+4^2}/13=5/13$. Dividing multiplies by $13/5$ and leaves $(3,4,0)/5$.
 
 ## What the probability statement promises
 

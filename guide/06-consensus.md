@@ -90,19 +90,19 @@ theorem fromSeen (h : System N X) (h0 : lead N (X 0 0) ≠ 0)
 **Sources** · [continuous dependence](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Analysis/ODE/Gronwall.lean#L198) · [Tao, §1.4, measurable functions](https://terrytao.wordpress.com/wp-content/uploads/2012/12/gsm-126-tao5-measure-book.pdf)
 
 A **raw** vector $a$ is an arbitrary coordinate vector before imposing unit length. Define
-$\operatorname{seed}(a)=a/\|a\|$ for $a\ne0$, and $\operatorname{seed}(0)=e$, using Euclidean length. Each seed is unit. For nonzero $a$, $\|a\|\operatorname{seed}(a)=a$ and at zero $0\operatorname{seed}(0)=0$. Applying the rule twice changes nothing because a unit vector has length one. The map is continuous away from zero and defined separately on a measurable singleton, so it is measurable. Lean chooses one solution starting from each seeded configuration. Uniqueness has already fixed its values for nonnegative times.
+$\mathrm{seed}(a)=a/\|a\|$ for $a\ne0$, and $\mathrm{seed}(0)=e$, using Euclidean length. Each seed is unit. For nonzero $a$, $\|a\|\,\mathrm{seed}(a)=a$ and at zero $0\,\mathrm{seed}(0)=0$. Applying the rule twice changes nothing because a unit vector has length one. The map is continuous away from zero and defined separately on a measurable singleton, so it is measurable. Lean chooses one solution starting from each seeded configuration. Uniqueness has already fixed its values for nonnegative times.
 
 **Sources** · [The seed at zero and away from zero](https://github.com/BurnyCoder/deep-learning-theory-symmetric-causal-attention-consensus-theorem/blob/f3f0450742c90333135340a37d10726942c03bc9/SymmetricConjecture2.lean#L2677-L2707) · [The measurable sets on a space](https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/MeasureTheory/MeasurableSpace/Defs.lean#L45-L68)
 
 For $a\ne0$, set $r=\|a\|_2>0$. Then
 
 $$
- \|\operatorname{seed}(a)\|_2=\|(1/r)a\|_2
+ \|\mathrm{seed}(a)\|_2=\|(1/r)a\|_2
    =(1/r)\|a\|_2=r/r=1,\qquad
- r\operatorname{seed}(a)=r(1/r)a=a .
+ r\,\mathrm{seed}(a)=r(1/r)a=a .
 $$
 
-At zero the chosen pole $e$ has length one and $0e=0$. Thus the identity $r\operatorname{seed}(a)=a$ holds in both cases. Calling the seed rule again divides a vector of length one by one. A singleton is a set containing just one point. For an open set $U$ the preimage under the seed rule consists of the continuous preimage in the open region $a\ne0$, plus the singleton $\{0\}$ if $e\in U$. Both pieces are measurable, as is their union.
+At zero the chosen pole $e$ has length one and $0e=0$. Thus the identity $r\,\mathrm{seed}(a)=a$ holds in both cases. Calling the seed rule again divides a vector of length one by one. A singleton is a set containing just one point. For an open set $U$ the preimage under the seed rule consists of the continuous preimage in the open region $a\ne0$, plus the singleton $\{0\}$ if $e\in U$. Both pieces are measurable, as is their union.
 
 <details>
 <summary>Lean 4 · The direction chosen for each raw vector · SymmetricConjecture2.lean 2677–2707</summary>
@@ -207,9 +207,9 @@ For each fixed $k,l$, the condition $a_i(k+l)>0$ is measurable. The reflection u
 Put $A_{kl}=\{u:a_i(k+l)>0\}$, with the dependence on raw list $u$ understood. Then
 
 $$
- \operatorname{Visit}_i=\bigcap_{k\ge0}\ \bigcup_{l\ge0} A_{kl},
+ \mathrm{Visit}_i=\bigcap_{k\ge0}\ \bigcup_{l\ge0} A_{kl},
  \qquad
- \operatorname{Visit}_i^{\,c}=\bigcup_{k\ge0}\ \bigcap_{l\ge0} A_{kl}^{\,c}.
+ \mathrm{Visit}_i^{\,c}=\bigcup_{k\ge0}\ \bigcap_{l\ge0} A_{kl}^{\,c}.
 $$
 
 Here $\bigcap$ takes the intersection of the indicated sets, $\bigcup$ their union, and superscript $c$ means complement. Membership in the first expression permits $l$ to depend on $k$. Failure means one $k$ for which every $l$ fails. Countability is essential because the collection of measurable sets is closed under these operations for countable lists. The event has been described entirely by evaluations at fixed times.
@@ -261,10 +261,10 @@ A **section** or **slice** at fixed earlier and later inputs is the set of possi
 
 The **product measure** `Law` is the volume on lists obtained by multiplying the individual volumes on sets of separate coordinate restrictions. Such sets are called **rectangles**, even in higher dimensions. These volumes can be infinite. Each space is a countable union of finite-volume balls, a property called **sigma finiteness**. This is the size hypothesis we need to use the product integration theorem. In Lean `∀ᵐ u ∂μ, P u` says that $P$ holds outside a $\mu$-null set. We use **Fubini's theorem** in its null-set form. If a measurable failure event has a null section in one coordinate for each fixed choice of all the others, its product measure is zero. For example, a diagonal in a square has only one point on each vertical line and consequently zero area. The operation `place` puts the variable vector back in position $i$ among the fixed other ones. Reordering the coordinates preserves the product law.
 
-Let $v$ be the other inputs and $a$ the varying one. For a measurable failure event $E$, let $E_v=\{a:\operatorname{place}(i,v,a)\in E\}$. If $\mu(E_v)=0$ for every $v$, and $\nu$ is the product measure on the other inputs, the theorem gives
+Let $v$ be the other inputs and $a$ the varying one. For a measurable failure event $E$, let $E_v=\{a:\mathrm{place}(i,v,a)\in E\}$. If $\mu(E_v)=0$ for every $v$, and $\nu$ is the product measure on the other inputs, the theorem gives
 
 $$
- \operatorname{Law}(E)=\int\mu(E_v)\,d\nu(v)=\int0\,d\nu(v)=0.
+ \mathrm{Law}(E)=\int\mu(E_v)\,d\nu(v)=\int0\,d\nu(v)=0.
 $$
 
 Lean moves position $i$ to the first slot and puts the others in the remaining slots. On a rectangle this preserves the product since $\prod_j\mu(B_j)=\mu(B_i)\prod_{j\ne i}\mu(B_j)$. Equality on rectangles gives the whole measure identity. The two almost-everywhere quantifiers may then be interchanged for this measurable event. This explains the two product-measure lemmas in `by_slices`.
@@ -413,7 +413,7 @@ For an index $i$, call a list **eligible** when the first raw coordinate above i
 1. If $i$ is first, the first-row argument gives the implication. If no eligible choice exists the implication is true for every choice.
 2. Otherwise choose one eligible value at $i$. Use it to fix the reflected history of the earlier tokens. That history is good by the induction from visits.
 3. Changing only token $i$ leaves the earlier initial values, the reflection, the transformed score, and the earlier paths unchanged by causality. We can therefore apply `one_more` with precisely this single history to almost every reflected raw vector.
-4. If $r\,\operatorname{seed}(a)=a$, then $rM\operatorname{seed}(a)=M(r\operatorname{seed}(a))=Ma$. This is exactly the raw-vector hypothesis of `one_more`. The resulting row is good in the reflected coordinates and hence is seen.
+4. If $r\,\mathrm{seed}(a)=a$, then $rM\,\mathrm{seed}(a)=M(r\,\mathrm{seed}(a))=Ma$. This is exactly the raw-vector hypothesis of `one_more`. The resulting row is good in the reflected coordinates and hence is seen.
 
 To see the exact implication being proved, write $A$ for the nonzero first-coordinate event and $V_j$ for the visit event at position $j$. For any fixed $i$ the failure event is
 
@@ -469,8 +469,8 @@ Failure of this implication is the measurable intersection of eligibility with f
 In formulas the full failure set is contained in $A^c\cup\bigcup_{i=1}^N E_i$. For a list in $A$ having a failed visit, take its first failed index $i$. All earlier visits hold, so the list lies in $E_i$. The bound on volume is
 
 $$
- \operatorname{Law}\left(A^c\cup\bigcup_iE_i\right)
- \le\operatorname{Law}(A^c)+\sum_i\operatorname{Law}(E_i)=0+0=0.
+ \mathrm{Law}\left(A^c\cup\bigcup_iE_i\right)
+ \le\mathrm{Law}(A^c)+\sum_i\mathrm{Law}(E_i)=0+0=0.
 $$
 
 A finite union is enough even though the number of possible earlier paths is infinite. We have also kept the order of quantifiers. The matrices are fixed first, then the exceptional set is removed. We do not take a union over all possible real score matrices.
@@ -554,14 +554,14 @@ In the radial calculation and in the final normalization, every length is Euclid
 
 In notation, $(R_*\mu)(B)=\mu(\{x:Rx\in B\})$ and $(\nu|_D)(B)=\nu(B\cap D)$. The range of the coordinate map on the whole space and its range on the sphere carry different measures, so we distinguish $R$ and its restriction `dir` when needed. The factor $d$ is part of Mathlib's definition of surface measure by cone volume. For example, when $d=2$, a set of directions whose sector occupies a quarter of the disk has mass $2$ times that sector area. The whole circle has mass $2$ times the disk area. Dividing the two masses cancels the factor $2$ and gives $1/4$.
 
-For any measurable set $B$ of coordinate vectors and any input $x$ with $0<\|x\|<1$, $R(x/\|x\|)=Rx/\|Rx\|=\operatorname{seed}(Rx)$. Conversely $x=\|x\|(x/\|x\|)$, so the two descriptions give exactly the same set. We obtain
+For any measurable set $B$ of coordinate vectors and any input $x$ with $0<\|x\|<1$, $R(x/\|x\|)=Rx/\|Rx\|=\mathrm{seed}(Rx)$. Conversely $x=\|x\|(x/\|x\|)$, so the two descriptions give exactly the same set. We obtain
 
 $$
 \begin{aligned}
  (R_*\sigma)(B)
  &=d\,\mu\{x:0<\|x\|<1,\ R(x/\|x\|)\in B\}\\
- &=d\,\nu\{z:z\in D,\ \operatorname{seed}(z)\in B\}\\
- &=d\,(\operatorname{seed}_*(\nu|_D))(B).
+ &=d\,\nu\{z:z\in D,\ \mathrm{seed}(z)\in B\}\\
+ &=d\,(\mathrm{seed}_*(\nu|_D))(B).
 \end{aligned}
 $$
 
@@ -569,7 +569,7 @@ Here $R$ on unit directions is called `dir`. The vertical bar in $\nu|_D$ denote
 
 The equality of sets behind the first line has two directions. If $x=ru$, $\|u\|_2=1$ and $0<r<1$, then $\|x\|_2=|r|\|u\|_2=r$ and $x/\|x\|_2=ru/r=u$. Conversely, if $0<\|x\|_2<1$ put $r=\|x\|_2$ and $u=x/r$. Then $\|u\|_2=\|x\|_2/r=1$ and $ru=x$. The map $R$ satisfies
 $R(x/r)=Rx/r=Rx/\|Rx\|_2$
-because it is linear and preserves Euclidean lengths. Hence the condition on $R(u)$ is exactly the condition on $\operatorname{seed}(Rx)$. This proves both inclusions without evaluating a direction at the origin.
+because it is linear and preserves Euclidean lengths. Hence the condition on $R(u)$ is exactly the condition on $\mathrm{seed}(Rx)$. This proves both inclusions without evaluating a direction at the origin.
 
 <details>
 <summary>Lean 4 · The angular identity for one token · SymmetricConjecture2.lean 2715–2775</summary>
@@ -689,7 +689,7 @@ theorem seen_norm {u : Config ι n} (h : AllSeen N u) : AllSeen N (normalize u) 
 
 Write $\nu^{\otimes N}$ for the product of $N$ copies of $\nu$, and similarly for the other measures. A measure $\alpha$ is **absolutely continuous with respect to** $\beta$ when $\beta(B)=0$ implies $\alpha(B)=0$. This is exactly the direction needed to transfer a probability-one statement. On a space of infinite measure we instead say that the failure set has measure zero.
 
-The measure $\nu$ is again an additive Haar volume. Its finite product has the same null sets as the raw law. Restrict each token to $D$, which has finite volume, and push each forward by `seed`. Then `AllSeen` still holds almost everywhere. For a rectangle of conditions $B_1,\ldots,B_N$, writing $\tau=\operatorname{seed}_*(\nu|_D)$, the product of the one-token identities gives
+The measure $\nu$ is again an additive Haar volume. Its finite product has the same null sets as the raw law. Restrict each token to $D$, which has finite volume, and push each forward by `seed`. Then `AllSeen` still holds almost everywhere. For a rectangle of conditions $B_1,\ldots,B_N$, writing $\tau=\mathrm{seed}_*(\nu|_D)$, the product of the one-token identities gives
 
 $$
  \prod_{i=1}^N(R_*\sigma)(B_i)
@@ -699,7 +699,7 @@ $$
 
 Products here mean multiplication over the indices. These product measures have finite total mass and are determined by measurable rectangles. The positive finite factor $d^N$ leaves null sets unchanged. We have proved the event for the coordinates of almost every original list of unit vectors.
 
-Here are the changes in the exceptional set, in the order used in Lean. Let $B$ be the complement of `AllSeen`, let $s$ apply `seed` to each row and put $\gamma=\nu|_D$. The domain $D$ is bounded, so $\gamma$ is finite. We have $\operatorname{Law}(B)=0$ and $s^{-1}(B)\subseteq B$ since success survives seeding. The product $\nu^{\otimes N}$ is another Haar volume in the full coordinate space. Absolute continuity gives
+Here are the changes in the exceptional set, in the order used in Lean. Let $B$ be the complement of `AllSeen`, let $s$ apply `seed` to each row and put $\gamma=\nu|_D$. The domain $D$ is bounded, so $\gamma$ is finite. We have $\mathrm{Law}(B)=0$ and $s^{-1}(B)\subseteq B$ since success survives seeding. The product $\nu^{\otimes N}$ is another Haar volume in the full coordinate space. Absolute continuity gives
 
 $$
  \nu^{\otimes N}(s^{-1}(B))\le\nu^{\otimes N}(B)=0.
@@ -789,8 +789,8 @@ A unit input already equals its seed. Decoding the chosen coordinate solution by
 $$
 \begin{aligned}
  x_i(t)&\longrightarrow R^{-1}Me
- = R^{-1}\left(\frac{\operatorname{lead}(Rx_1(0))}
-                      {\|\operatorname{lead}(Rx_1(0))\|}\right)\\
+ = R^{-1}\left(\frac{\mathrm{lead}(Rx_1(0))}
+                      {\|\mathrm{lead}(Rx_1(0))\|}\right)\\
  &=\frac{R^{-1}R(Px_1(0))}{\|R(Px_1(0))\|}
  =\frac{Px_1(0)}{\|Px_1(0)\|}.
 \end{aligned}

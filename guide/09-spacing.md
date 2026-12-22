@@ -107,7 +107,7 @@ e^{\nu t}(x_i-x_1)=DN_{\xi+Y_1}(e^{\nu t}D_i+e^{\nu t}Z_i)+O(e^{-\nu t})
 $$
 Subtract the expression for $j$ to get $(i-1)b-(j-1)b=(i-j)b$.
 
-For $E\ne\{0\}$ define $\Delta=\lambda-\max\operatorname{spec}B$, the difference from the largest lower eigenvalue. In an orthonormal eigenbasis $Y_1(t)=e^{Ct}Y_1(0)$ multiplies each component by $e^{-(\lambda-\mu)t}$. Hence $\|Y_1(t)\|$ lies between the length of its initial slowest component times $e^{-\Delta t}$ and $\|Y_1(0)\|e^{-\Delta t}$. The first constant is nonzero outside another null subspace. The derivative above is the identity on $E$, so normalization preserves these bounds up to constant factors. For $E=\{0\}$ set $\Delta=+\infty$ and $x_1=\xi$.
+For $E\ne\{0\}$ define $\Delta=\lambda-\max\mathrm{spec}\,B$, the difference from the largest lower eigenvalue. In an orthonormal eigenbasis $Y_1(t)=e^{Ct}Y_1(0)$ multiplies each component by $e^{-(\lambda-\mu)t}$. Hence $\|Y_1(t)\|$ lies between the length of its initial slowest component times $e^{-\Delta t}$ and $\|Y_1(0)\|e^{-\Delta t}$. The first constant is nonzero outside another null subspace. The derivative above is the identity on $E$, so normalization preserves these bounds up to constant factors. For $E=\{0\}$ set $\Delta=+\infty$ and $x_1=\xi$.
 
 Let $F=\max_i\|x_i-\xi\|$. The triangle inequality gives $\|x_2-x_1\|\le2F$ and $F\le\|x_1-\xi\|+\max_i\|x_i-x_1\|$. Almost surely $b\ne0$. Hence for all sufficiently large $t$, $\|x_2-x_1\|\ge\|b\|e^{-\nu t}/2$. If the slowest group exists, its initial component is also nonzero almost surely. With $r=\min(\Delta,\nu)$ these bounds imply $c e^{-rt}\le F(t)\le K e^{-rt}$ eventually for some $c,K>0$. Taking logs and multiplying by $-1/t$ reverses the order, giving
 $$

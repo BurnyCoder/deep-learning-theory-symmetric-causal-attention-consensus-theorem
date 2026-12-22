@@ -22,7 +22,7 @@ $$
    =\langle x,y\rangle-a\|x\|^2,\\
  a\|x\|^2&=\langle x,y\rangle,\qquad
  a=\frac{\langle x,y\rangle}{\|x\|^2},\\
- \operatorname{tangentProj}(x,y)&=y-\frac{\langle x,y\rangle}{\|x\|^2}x .
+ \mathrm{tangentProj}(x,y)&=y-\frac{\langle x,y\rangle}{\|x\|^2}x .
 \end{aligned}
 $$
 
@@ -123,7 +123,7 @@ $$
 \end{aligned}
 $$
 
-Each double arrow means both directions hold. For a diagonal example $V=\operatorname{diag}(2,2,-1)$, the matrix $sI-V$ has entries $s-2,s-2,s+1$ on the diagonal. By linearity in the columns its determinant is $(s-2)(s-2)(s+1)$ times the determinant of the identity, hence $(s-2)^2(s+1)$. The roots are $2$ and $-1$. Their real parts are at most $2$. On the complementary third axis $z=(0,0,t)$ with $t\ne0$ we also have $\langle Vz,z\rangle=-t^2<2t^2=2\|z\|^2$.
+Each double arrow means both directions hold. For a diagonal example $V=\mathrm{diag}(2,2,-1)$, the matrix $sI-V$ has entries $s-2,s-2,s+1$ on the diagonal. By linearity in the columns its determinant is $(s-2)(s-2)(s+1)$ times the determinant of the identity, hence $(s-2)^2(s+1)$. The roots are $2$ and $-1$. Their real parts are at most $2$. On the complementary third axis $z=(0,0,t)$ with $t\ne0$ we also have $\langle Vz,z\rangle=-t^2<2t^2=2\|z\|^2$.
 
 The order of the logical requirements is important. First fix $d,n$ and the matrices. Then impose the spectral conditions. Under their product of uniform laws, almost every initial list must have the following property. For every choice of first index equal to zero and every supplied projected vector equal to the true projection, if that vector is nonzero then **every** solution from that start has the stated limit in **every** position. The exceptional set is chosen before the solution is supplied. Lean's `let` introduces a local abbreviation, so the line naming $\xi$ adds no hypothesis.
 
@@ -197,7 +197,7 @@ Take a positive number of tokens and write it as $n+1$. The Lean indices run fro
 $$
  \sum_{j\le k} f(j)=f(k)+\sum_{j<k}f(j)
  =f(k)+\sum_{j\,\in\,\mathrm{Fin}(k.\mathrm{val})}
- f(\operatorname{before}(k,j)).
+ f(\mathrm{before}(k,j)).
 $$
 
 The map `before` retains the same integer. Its value lies below $k$ because the input does. Equal outputs force equal input integers and hence equal indices. Each earlier index is obtained by taking its integer with the proof that it is below $k$. This supplies the full bijection in `inclusive_sum`. The empty earlier sum at $k=0$ gives zero.
@@ -268,7 +268,7 @@ Writing $h_k$ for the common pull and using $\|x_k\|=1$ gives
 
 $$
 \begin{aligned}
- \operatorname{tangentProj}(x_k,h_k)
+ \mathrm{tangentProj}(x_k,h_k)
  &=h_k-\frac{\langle x_k,h_k\rangle}{\|x_k\|^2}x_k\\
  &=h_k-\frac{\langle x_k,h_k\rangle}{1^2}x_k
    =h_k-\langle x_k,h_k\rangle x_k .

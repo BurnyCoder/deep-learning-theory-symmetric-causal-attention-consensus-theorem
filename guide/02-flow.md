@@ -69,7 +69,7 @@ $$
  = x_a y_a\cdot1 +\sum_{b\ne a}x_a y_b\cdot0=x_a y_a .
 $$
 
-In split coordinates this gives $\operatorname{ip}((u,z),(v,w))=uv+\sum_a z_aw_a$. A linear map taking one vector to its list of coordinates has inverse $(c_a)_a\mapsto\sum_a c_ae_a$. In particular the $j$th coordinate of $x$ is $\langle e_j,x\rangle=\sum_a c_a\langle e_j,e_a\rangle=c_j$.
+In split coordinates this gives $\mathrm{ip}((u,z),(v,w))=uv+\sum_a z_aw_a$. A linear map taking one vector to its list of coordinates has inverse $(c_a)_a\mapsto\sum_a c_ae_a$. In particular the $j$th coordinate of $x$ is $\langle e_j,x\rangle=\sum_a c_a\langle e_j,e_a\rangle=c_j$.
 
 <details>
 <summary>Lean 4 · Euclidean inner product inside the coordinate type · SymmetricConjecture2.lean 2037–2075</summary>
@@ -1073,7 +1073,7 @@ end
 
 </details>
 
-For equal starts `system_unique` substitutes $X(0)=Y(0)$ into this bound. The right side becomes $C\,\operatorname{dist}(Y(0),Y(0))=C\cdot0=0$. A distance is nonnegative, so it must equal zero. Thus $X(T)=Y(T)$ for the arbitrary $T\ge0$.
+For equal starts `system_unique` substitutes $X(0)=Y(0)$ into this bound. The right side becomes $C\,\mathrm{dist}(Y(0),Y(0))=C\cdot0=0$. A distance is nonnegative, so it must equal zero. Thus $X(T)=Y(T)$ for the arbitrary $T\ge0$.
 
 <details>
 <summary>Lean 4 · Uniqueness for the full system · SymmetricConjecture2.lean 2672–2676</summary>
