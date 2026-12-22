@@ -1,0 +1,13 @@
+Seven declaration excerpts compared against pinned files listed in audit/README.md. The hashes identify the full inputs.
+618e15b5dc90150c1513c099ad3adc6e3a227526e70c0b16c5e5f03f1cacabad  Defs.lean
+d4b5fa5516c9c270fbca18dc2ea86a6bf4874292cb012e53a58185b891231553  Basic.lean
+Tau 72-80 matches local lines 26-34
+Defs 101-103 matches local lines 40-42
+Defs 155-157 matches local lines 44-46
+Defs 231-233 matches local lines 48-50
+Defs 248-254 matches local lines 52-58
+Defs 269-273 matches local lines 60-64
+Defs 691-711 matches local lines 66-86
+Only the name and one symmetry premise differ.
+Negative control with the nonzero condition reversed in a copy of Defs.lean
+Different source at Defs 691-711

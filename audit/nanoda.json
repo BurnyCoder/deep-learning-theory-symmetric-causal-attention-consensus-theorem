@@ -1,0 +1,24 @@
+{
+  "use_stdin": true,
+  "num_threads": 4,
+  "stack_size_bytes": 67108864,
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "unpermitted_axiom_hard_error": true,
+  "nat_extension": true,
+  "string_extension": true,
+  "print_success_message": true,
+  "print_axioms": true,
+  "pp_to_stdout": true,
+  "pp_declars": [
+    "CSA.symmetric_conjecture_two",
+    "Papers.arxiv_2411_04990.symmetric_multi_top"
+  ],
+  "pp_options": {
+    "proofs": false,
+    "width": 100
+  }
+}

@@ -1,0 +1,78 @@
+Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+42779d67b81608af8a12aa4328d2ab47ca201925b3b2bd68369587b5340bb434 lean-toolchain
+27f8fad831f09462b1649f681f8147ebed6ea5d708540ed2e32a284b5dc9576c lakefile.toml
+21564afa9c47d085593432f99ce5a5b1fa7170860d9f4747428d821d3c9c43c0 lake-manifest.json
+660f8dd9f04b6907e9f7e846dc67c374bdb562e5589e1dbfe00f33113bc3f13d third_party/check_statement.py
+935219e7748bc1edf78593c2a563d13f29a210427bb68d0f83a80104393e9c75 audit/check.sh
+d291b2f9b23a1b8c2ce53e17e4def604e45b8d288d0a81895161899516f37ae4 audit/nanoda.json
+96eb1373edc6fbeae218ba077cf8ff8d80284ea2f9f19cd5f3e56b60f750155b DeepMindBridge.lean
+0d356f3c3307644fb416516676ea845d29d0efac3ab9383a35edd3dccf83b061 DeepMindStatement.lean
+5e7f512fde623a8808ab405bead5482debdee1245139a19254c4d8a216fdcd14 ReplayProof.lean
+780414c5de742d2cbfc36a67769113bfbc0375c131430e022d09cff8a015adba SymmetricConjecture2.lean
+912b52461ab9a9c23885820c6aed9e385b17ecd8a065e1bc8a423d68ce5416bf audit/AllTime.lean
+4b65917ba38b5b0061a057ba98aa5d477e3fb917ce59aa55edfc2350f45a3011 audit/CheckPaper.lean
+4997707b6b71bc576eac24c4acd793b12d45367ec6e667fa6438292c47b007fe audit/InspectModules.lean
+5752dc0c9adc3e5495fc3ca2917f89e27d8ee333b97e10f36b5904548f7253fe audit/Specification.lean
+7b61e455ec773368db33c90a4bbb0b89004d55583e782b43a1a8f4a068c58ae8 audit/Witness.lean
+Tau 72-80 matches local lines 26-34
+Defs 101-103 matches local lines 40-42
+Defs 155-157 matches local lines 44-46
+Defs 231-233 matches local lines 48-50
+Defs 248-254 matches local lines 52-58
+Defs 269-273 matches local lines 60-64
+Defs 691-711 matches local lines 66-86
+Only the name and one symmetry premise differ.
+CSA.symmetric_conjecture_two {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  {V : E →ₗ[ℝ] E} {l : ℝ} [MeasurableSpace E] [BorelSpace E] (hV : V.IsSymmetric) (hp : 0 < l)
+  (hmax : ∀ (r : ℝ), Module.End.HasEigenvalue V r → r ≤ l) (hm : 2 ≤ Module.finrank ℝ ↥(Module.End.eigenspace V l))
+  (β : ℝ) (Q K : E →ₗ[ℝ] E) (n : ℕ) (μ : MeasureTheory.Measure E) [μ.IsAddHaarMeasure] :
+  (∀ (u : Fin (n + 1) → CSA.Sph E),
+      (∃ x, CSA.CSAFlow β Q K V u x) ∧
+        ∀ (x y : ℝ → Fin (n + 1) → E), CSA.CSAFlow β Q K V u x → CSA.CSAFlow β Q K V u y → ∀ t ≥ 0, x t = y t) ∧
+    ∀ᵐ (u : Fin (n + 1) → CSA.Sph E) ∂MeasureTheory.Measure.pi fun x => μ.toSphere,
+      CSA.proj V l ↑(u 0) ≠ 0 ∧
+        ∀ (x : ℝ → Fin (n + 1) → E),
+          CSA.CSAFlow β Q K V u x →
+            ∀ (i : Fin (n + 1)),
+              Filter.Tendsto (fun t => x t i) Filter.atTop (nhds (CSA.normalized (CSA.proj V l ↑(u 0))))
+'CSA.symmetric_conjecture_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Papers.arxiv_2411_04990.symmetric_multi_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AttentionAudit.paper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AttentionAudit.all_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AttentionAudit.Example.specialized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AttentionAudit.Example.positive_measure_without_half_space' depends on axioms: [propext, Classical.choice, Quot.sound]
+SymmetricConjecture2: 500 declarations replayed
+DeepMindStatement: 26 declarations replayed
+DeepMindBridge: 10 declarations replayed
+Papers.arxiv_2411_04990.symmetric_multi_top: 1 root(s), axioms #[propext, Classical.choice, Quot.sound]
+Three research modules: 536 root(s), axioms #[propext, Quot.sound, Classical.choice]
+Specification: 20 declarations replayed
+CheckPaper: 19 declarations replayed
+AllTime: 7 declarations replayed
+Witness: 42 declarations replayed
+Including audit modules: 624 root(s), axioms #[propext, Quot.sound, Classical.choice]
+CSA.symmetric_conjecture_two: 1 root(s), axioms #[propext, Classical.choice, Quot.sound]
+AttentionAudit.core_checked: 1 root(s), axioms #[propext, Classical.choice, Quot.sound]
+AttentionAudit.paper: 1 root(s), axioms #[propext, Classical.choice, Quot.sound]
+AttentionAudit.all_time: 1 root(s), axioms #[propext, Classical.choice, Quot.sound]
+AttentionAudit.Example.specialized: 1 root(s), axioms #[propext, Classical.choice, Quot.sound]
+AttentionAudit.Example.positive_measure_without_half_space: 1 root(s), axioms #[propext, Classical.choice, Quot.sound]
+Kernel replay, dependency and type checks passed.
+Control with an extra False premise passed compilation, target axiom check and original replay.
+Expected rejection by InspectModules.lean — Wrong type for Papers.arxiv_2411_04990.symmetric_multi_top
+Expected rejection by InspectModules.lean — Local axiom unusedControl
+Expected rejection by InspectModules.lean — Unapproved transitive axiom sorryAx
+Exporting from DeepMindBridge — CSA.symmetric_conjecture_two Papers.arxiv_2411_04990.symmetric_multi_top
+axiom propext {a b : Sort 0} : Iff a b → Eq a b
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Sort 0} {a b : α} :
+  r a b → Eq (Quot.mk r a) (Quot.mk r b)
+Checked 46785 declarations with no errors
+Expected rejection by Nanoda — type mismatch in altered proof term.
+Exporting from Witness — CSA.symmetric_conjecture_two Papers.arxiv_2411_04990.symmetric_multi_top AttentionAudit.core_checked AttentionAudit.mass_one AttentionAudit.positive_denominator AttentionAudit.paper AttentionAudit.all_time AttentionAudit.Example.specialized AttentionAudit.Example.positive_measure_without_half_space
+axiom propext {a b : Sort 0} : Iff a b → Eq a b
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Sort 0} {a b : α} :
+  r a b → Eq (Quot.mk r a) (Quot.mk r b)
+Checked 47334 declarations with no errors
+All requested checks passed (external=1, controls=1).
